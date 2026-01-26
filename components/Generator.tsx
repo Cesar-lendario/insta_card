@@ -71,6 +71,10 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [downloadProgress, setDownloadProgress] = useState<{current: number; total: number} | null>(null);
   
+  // Touch state for swipe navigation
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [touchEnd, setTouchEnd] = useState<number | null>(null);
+  
   const cardRef = useRef<HTMLDivElement>(null);
   const topicRef = useRef<HTMLTextAreaElement>(null);
   const customImagePromptRef = useRef<HTMLTextAreaElement>(null);
@@ -100,6 +104,37 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
       setActiveSlideIndex(0);
     }
   }, [activeSlideIndex, result]);
+
+  // Swipe Handlers
+  const minSwipeDistance = 50;
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    setTouchEnd(null); // Reset
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const onTouchMove = (e: React.TouchEvent) => {
+    setTouchEnd(e.targetTouches[0].clientX);
+  };
+
+  const onTouchEnd = () => {
+    if (!touchStart || !touchEnd) return;
+    
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > minSwipeDistance;
+    const isRightSwipe = distance < -minSwipeDistance;
+    
+    if (result && result.length > 1) {
+        if (isLeftSwipe) {
+            // Next Slide
+            setActiveSlideIndex(prev => (prev === result.length - 1 ? 0 : prev + 1));
+        }
+        if (isRightSwipe) {
+            // Previous Slide
+            setActiveSlideIndex(prev => (prev === 0 ? result.length - 1 : prev - 1));
+        }
+    }
+  };
 
   const handleGenerate = async (isVariation: boolean = false) => {
     if (!topic.trim()) {
@@ -870,6 +905,9 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             <div 
               className="relative w-full rounded-xl overflow-hidden shadow-2xl bg-slate-900 group"
               style={{ aspectRatio: format === 'story' ? '9/16' : '4/5' }}
+              onTouchStart={onTouchStart}
+              onTouchMove={onTouchMove}
+              onTouchEnd={onTouchEnd}
             >
               {downloadProgress && (
                 <div 
@@ -901,7 +939,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                 <img 
                   src={activeCard.imageUrl} 
                   alt="Card Gerado" 
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover select-none pointer-events-none"
                   crossOrigin="anonymous"
                   onLoad={() => setIsImageLoading(false)}
                   onError={(e) => {
@@ -935,11 +973,35 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
               
               {/* Carousel Navigation */}
               {result && result.length > 1 && (
-                <div data-html2canvas-ignore="true" className="z-30">
-                  <button onClick={() => setActiveSlideIndex(p => (p === 0 ? result.length - 1 : p - 1))} className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 dark:bg-black/50 text-slate-800 dark:text-white p-2 rounded-full shadow-md hover:scale-110 transition-transform"><ChevronLeft/></button>
-                  <button onClick={() => setActiveSlideIndex(p => (p === result.length - 1 ? 0 : p + 1))} className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 dark:bg-black/50 text-slate-800 dark:text-white p-2 rounded-full shadow-md hover:scale-110 transition-transform"><ChevronRight/></button>
-                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
-                    {result.map((_, i) => <button key={i} onClick={() => setActiveSlideIndex(i)} className={`w-2 h-2 rounded-full transition-all ${activeSlideIndex === i ? 'bg-white scale-125' : 'bg-white/50'}`}></button>)}
+                <div data-html2canvas-ignore="true" className="z-50 pointer-events-none absolute inset-0">
+                   {/* Left Arrow */}
+                  <button 
+                      onClick={() => setActiveSlideIndex(p => (p === 0 ? result.length - 1 : p - 1))} 
+                      className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 dark:bg-black/50 text-slate-800 dark:text-white p-2 rounded-full shadow-md hover:scale-110 transition-transform pointer-events-auto"
+                      aria-label="Anterior"
+                  >
+                      <ChevronLeft/>
+                  </button>
+
+                  {/* Right Arrow */}
+                  <button 
+                      onClick={() => setActiveSlideIndex(p => (p === result.length - 1 ? 0 : p + 1))} 
+                      className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 dark:bg-black/50 text-slate-800 dark:text-white p-2 rounded-full shadow-md hover:scale-110 transition-transform pointer-events-auto"
+                      aria-label="Próximo"
+                  >
+                      <ChevronRight/>
+                  </button>
+
+                  {/* Dots Indicator */}
+                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 pointer-events-auto">
+                    {result.map((_, i) => (
+                        <button 
+                            key={i} 
+                            onClick={() => setActiveSlideIndex(i)} 
+                            className={`w-2 h-2 rounded-full transition-all ${activeSlideIndex === i ? 'bg-white scale-125' : 'bg-white/50'}`}
+                            aria-label={`Ir para slide ${i + 1}`}
+                        ></button>
+                    ))}
                   </div>
                 </div>
               )}
