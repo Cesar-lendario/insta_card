@@ -4,9 +4,7 @@ import react from '@vitejs/plugin-react';
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   // Load env file based on mode
-  // FIX: Cast `process` to `any` to resolve a TypeScript type error on `process.cwd()`.
-  // This file runs in a Node.js environment, so `process.cwd()` is valid.
-  const env = loadEnv(mode, (process as any).cwd(), '');
+  const env = loadEnv(mode, process.cwd(), '');
 
   return {
     plugins: [react()],
@@ -16,6 +14,15 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       outDir: 'dist',
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            vendor: ['react', 'react-dom'],
+            gemini: ['@google/genai'],
+            utils: ['html2canvas', 'lucide-react']
+          }
+        }
+      }
     }
   };
 });
