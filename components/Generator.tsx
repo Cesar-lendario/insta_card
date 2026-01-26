@@ -504,12 +504,12 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             textContent = (
                 <div className="relative flex items-center justify-center">
                     <div className="absolute inset-0 rounded-full border-2 border-dashed border-white/50 animate-spin-slow" style={{ animationDuration: '20s' }}></div>
-                    <div className="bg-transparent p-6 rounded-full border border-white/20 flex flex-col items-center justify-center aspect-square text-center shadow-xl">
-                        <h2 className="text-xl md:text-2xl font-black text-white leading-none mb-1" style={{ fontFamily: '"Montserrat", sans-serif' }}>
+                    <div className="bg-transparent p-10 rounded-full border border-white/20 flex flex-col items-center justify-center aspect-square text-center shadow-xl bg-black/10 backdrop-blur-[2px]">
+                        <h2 className="text-4xl md:text-6xl font-black text-white leading-none mb-2" style={{ fontFamily: '"Montserrat", sans-serif' }}>
                             {card.headline}
                         </h2>
-                        {card.subHeadline && <div className="h-px w-full bg-white/30 my-2"></div>}
-                        {card.subHeadline && <h3 className="text-sm font-bold text-yellow-400 uppercase tracking-wide">{card.subHeadline}</h3>}
+                        {card.subHeadline && <div className="h-0.5 w-1/2 bg-white/50 my-2"></div>}
+                        {card.subHeadline && <h3 className="text-lg md:text-xl font-bold text-yellow-400 uppercase tracking-wide">{card.subHeadline}</h3>}
                     </div>
                 </div>
             ); break;
@@ -550,7 +550,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
     return (
         <>
             <div className={`absolute w-full pointer-events-none transition-all duration-300 ${gradientClass}`}></div>
-            <div className={`absolute left-0 w-full px-8 flex pointer-events-none z-10 transition-all duration-300 ${textPositionClass}`}>
+            <div className={`absolute left-0 w-full px-8 flex flex-col pointer-events-none z-10 transition-all duration-300 ${textPositionClass}`}>
                 {textContent}
             </div>
         </>
