@@ -1,19 +1,19 @@
-import { GoogleGenAI, Type } from "@google/genai";
+import { GoogleGenAI } from "@google/genai";
 import { BusinessProfile, GeneratedContent, CardFormat, TextStyleId } from "../types";
 
-// Declaration for TypeScript to recognize process.env as configured in vite.config.ts
+// Declaration for TypeScript to recognize process.env
 declare const process: {
   env: {
     API_KEY: string;
   };
 };
 
-// Initialize the GoogleGenAI client as per the guidelines
+// Inicializa o cliente Gemini
+// A chave API deve vir de process.env.API_KEY
 const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
 /**
- * Generates card text (Caption, Hashtags, Titles) using the Gemini API.
- * This function requests a structured JSON response.
+ * Gera o texto do card (Legenda, Hashtags, Títulos) usando a API do Gemini.
  */
 export const generateCardText = async (
   profile: BusinessProfile,
@@ -26,70 +26,48 @@ export const generateCardText = async (
     const businessName = profile.name || "Empresa";
     const businessIndustry = profile.industry || "Serviços Gerais";
     const businessContext = profile.description ? `Contexto da Empresa: ${profile.description}` : "";
-    const businessWebsite = profile.website ? `Site da Empresa (para referência de estilo e informações): ${profile.website}` : "";
-
+    
     const variationInstruction = isVariation
       ? "IMPORTANTE: Este é um pedido de VARIAÇÃO. Gere manchetes e legendas com estilo, palavras e emojis completamente diferentes da versão anterior."
       : "";
 
-    const systemInstruction = `
-      Você é um especialista em Marketing Digital e Social Media no idioma ${language}.
-      Seu objetivo é criar conteúdo viral e engajador para Instagram.
-      
-      Empresa: ${businessName} (${businessIndustry})
-      ${businessContext}
-      ${businessWebsite}
-      
-      IMPORTANTE SOBRE A IMAGEM:
-      Você deve gerar um "imagePrompt" em INGLÊS para um gerador de imagens IA.
-      1. Se o tópico for um objeto/veículo/produto (ex: "Caminhão", "Carro", "Peça"), descreva APENAS o objeto em alta qualidade. NÃO inclua pessoas a menos que explicitamente solicitado.
-      2. Traduza o objeto principal para inglês (ex: "Dump Truck" em vez de Caminhão Basculante).
-      3. Se o tópico for abstrato, crie uma cena visual concreta.
-      4. Adicione "NO PEOPLE" na descrição se não houver necessidade humana.
-    `;
+    const systemInstruction = `Você é um especialista em Marketing Digital e Social Media no idioma ${language}.
+        Seu objetivo é criar conteúdo viral e engajador para Instagram para a empresa: ${businessName} (${businessIndustry}).
+        ${businessContext}
 
-    const userPrompt = `
-      Tópico do Post: ${topic}
-      Tom de Voz: ${tone}
-      Idioma: ${language}
-      ${variationInstruction}
-    `;
+        INSTRUÇÕES DE RESPOSTA:
+        Você DEVE retornar APENAS um objeto JSON válido seguindo este esquema:
+        {
+          "headline": "Título curto e impactante para a imagem (Max 5 palavras)",
+          "subHeadline": "Subtítulo ou Chamada para Ação curta (Max 8 palavras)",
+          "caption": "Legenda completa para o post, engajadora e bem formatada com quebras de linha.",
+          "hashtags": ["#hashtag1", "#hashtag2", ...],
+          "imagePrompt": "Descrição visual técnica da cena em INGLÊS para um gerador de imagens IA (Stable Diffusion/Flux). Foco no objeto principal. Adicione 'NO PEOPLE' se não precisar de humanos."
+        }`;
 
-    const responseSchema = {
-      type: Type.OBJECT,
-      properties: {
-        headline: { type: Type.STRING, description: 'Título curto e impactante para a imagem (Max 5 palavras)' },
-        subHeadline: { type: Type.STRING, description: 'Subtítulo ou Chamada para Ação curta (Max 8 palavras)' },
-        caption: { type: Type.STRING, description: 'Legenda completa para o post, engajadora e bem formatada.' },
-        hashtags: {
-          type: Type.ARRAY,
-          items: { type: Type.STRING }
-        },
-        imagePrompt: { type: Type.STRING, description: "Descrição visual técnica da cena em INGLÊS, focada no objeto principal. Ex: 'A heavy duty yellow dump truck on a construction site dirt road, cinematic lighting, realistic, 8k. NO PEOPLE.'" }
-      },
-      required: ['headline', 'subHeadline', 'caption', 'hashtags', 'imagePrompt']
-    };
+    const prompt = `Tópico do Post: ${topic}
+        Tom de Voz: ${tone}
+        ${variationInstruction}
+        
+        Gere o conteúdo em JSON agora.`;
 
     const response = await ai.models.generateContent({
       model: 'gemini-3-flash-preview',
-      contents: userPrompt,
+      contents: prompt,
       config: {
         systemInstruction: systemInstruction,
-        responseMimeType: "application/json",
-        responseSchema: responseSchema,
-        temperature: 0.7,
-      }
+        responseMimeType: 'application/json',
+      },
     });
 
-    const jsonText = response.text?.trim();
-    if (!jsonText) {
-      throw new Error("Resposta JSON vazia da API Gemini.");
-    }
-    return JSON.parse(jsonText);
+    if (!response.text) throw new Error("Sem resposta de texto do Gemini.");
+
+    const jsonStr = response.text.trim();
+    return JSON.parse(jsonStr);
 
   } catch (error) {
     console.error("Erro ao gerar texto com Gemini:", error);
-    // Static fallback in case of API error
+    // Fallback estático
     return {
       headline: topic.length > 20 ? `${topic.substring(0, 18)}...` : topic,
       subHeadline: "Confira!",
@@ -101,8 +79,7 @@ export const generateCardText = async (
 };
 
 /**
- * Generates the card image using the Gemini API.
- * Returns a base64 data URL for the generated image.
+ * Gera a imagem do card usando a API do Gemini (gemini-2.5-flash-image).
  */
 export const generateCardImage = async (
   profile: BusinessProfile,
@@ -115,7 +92,6 @@ export const generateCardImage = async (
   aiOptimizedPrompt?: string
 ): Promise<string> => {
   try {
-    // For the 'feed' format, use '3:4' as it's the closest portrait aspect ratio supported by the Gemini API to the desired 4:5.
     const aspectRatio = format === 'story' ? '9:16' : '3:4';
 
     let atmosphere = "studio lighting, clean background, sharp focus";
@@ -169,7 +145,7 @@ export const generateCardImage = async (
 
 
 /**
- * Generates a script for a multi-slide carousel post.
+ * Gera um roteiro para carrossel usando a API do Gemini.
  */
 const generateCarouselScript = async (
   profile: BusinessProfile,
@@ -179,69 +155,56 @@ const generateCarouselScript = async (
   slidesCount: number
 ): Promise<{ main_caption: string; hashtags: string[]; slides: { headline: string; sub_headline: string; image_prompt: string }[] }> => {
   
-  const systemInstruction = `
-    Você é um roteirista de conteúdo especialista em Marketing Digital para o Instagram no idioma ${language}.
-    Sua tarefa é pegar um tópico principal e desdobrá-lo em uma narrativa coesa para um post em carrossel de ${slidesCount} slides.
-    Crie uma jornada para o usuário, onde o primeiro slide chama a atenção, os slides do meio desenvolvem o tópico, e o último conclui com uma chamada para ação.
+  const systemInstruction = `Você é um roteirista de conteúdo especialista em Marketing Digital para o Instagram no idioma ${language}.
+      Sua tarefa é criar um roteiro de carrossel de ${slidesCount} slides para a empresa: ${profile.name} (${profile.industry}).
+      Contexto: ${profile.description}
 
-    Empresa: ${profile.name} (${profile.industry})
-    Contexto: ${profile.description}
+      INSTRUÇÕES DE RESPOSTA:
+      Retorne APENAS um objeto JSON válido seguindo este esquema:
+      {
+        "main_caption": "A legenda principal e completa para todo o post.",
+        "hashtags": ["#tag1", "#tag2"],
+        "slides": [
+          {
+            "headline": "Título do slide (Max 5 palavras)",
+            "sub_headline": "Subtítulo do slide (Max 8 palavras)",
+            "image_prompt": "Descrição visual detalhada em INGLÊS para a imagem deste slide."
+          }
+        ] // O array deve ter exatamente ${slidesCount} itens
+      }`;
 
-    IMPORTANTE SOBRE AS IMAGENS:
-    Para cada slide, você DEVE gerar um 'image_prompt' em INGLÊS para um gerador de imagens IA.
-    1. O prompt deve descrever uma cena visual única e atraente que corresponda ao texto do slide.
-    2. Adicione "NO PEOPLE" se não houver necessidade de pessoas na cena.
-    3. Mantenha os prompts consistentes com a identidade da empresa, mas visualmente variados entre si.
-  `;
+  const prompt = `Tópico Principal: "${topic}"
+      Tom de Voz: ${tone}
+      Número de Slides: ${slidesCount}
+      
+      Gere o roteiro JSON agora.`;
 
-  const userPrompt = `
-    Tópico Principal: "${topic}"
-    Tom de Voz: ${tone}
-    Idioma: ${language}
-    Número de Slides: ${slidesCount}
-    
-    Por favor, gere o roteiro completo no formato JSON.
-  `;
+  try {
+    const response = await ai.models.generateContent({
+      model: 'gemini-3-flash-preview',
+      contents: prompt,
+      config: {
+        systemInstruction: systemInstruction,
+        responseMimeType: 'application/json',
+      },
+    });
 
-  const responseSchema = {
-    type: Type.OBJECT,
-    properties: {
-      main_caption: { type: Type.STRING, description: 'A legenda principal e completa para todo o post do carrossel.' },
-      hashtags: { type: Type.ARRAY, items: { type: Type.STRING } },
-      slides: {
-        type: Type.ARRAY,
-        minItems: slidesCount,
-        maxItems: slidesCount,
-        items: {
-          type: Type.OBJECT,
-          properties: {
-            headline: { type: Type.STRING, description: 'Título curto e impactante para este slide específico (Max 5 palavras).' },
-            sub_headline: { type: Type.STRING, description: 'Subtítulo ou texto de apoio para este slide (Max 8 palavras).' },
-            image_prompt: { type: Type.STRING, description: 'Descrição visual detalhada em INGLÊS para a imagem deste slide.' }
-          },
-          required: ['headline', 'sub_headline', 'image_prompt']
-        }
-      }
-    },
-    required: ['main_caption', 'hashtags', 'slides']
-  };
+    if (!response.text) throw new Error("Sem resposta de texto do Gemini.");
 
-  const response = await ai.models.generateContent({
-    model: 'gemini-3-flash-preview',
-    contents: userPrompt,
-    config: {
-      systemInstruction: systemInstruction,
-      responseMimeType: "application/json",
-      responseSchema: responseSchema,
-      temperature: 0.8,
-    }
-  });
-
-  const jsonText = response.text?.trim();
-  if (!jsonText) {
-    throw new Error("Resposta JSON vazia da API Gemini para o roteiro do carrossel.");
+    return JSON.parse(response.text.trim());
+  } catch (error) {
+    console.error("Erro ao gerar roteiro com Gemini:", error);
+     // Fallback for script
+     return {
+        main_caption: "Confira este carrossel incrível!",
+        hashtags: ["#erro", "#tente_novamente"],
+        slides: Array(slidesCount).fill({
+            headline: "Conteúdo",
+            sub_headline: "Slide Placeholder",
+            image_prompt: "Placeholder image"
+        })
+     };
   }
-  return JSON.parse(jsonText);
 };
 
 const getDefaultTextStyle = (tone: string): TextStyleId => {
@@ -277,7 +240,6 @@ const generateSingleCard = async (
     hashtags: textData.hashtags,
     timestamp: Date.now(),
     format,
-    // Default design settings for a new card
     textColor: 'white',
     textPosition: 'bottom',
     textStyle: getDefaultTextStyle(tone),
@@ -314,7 +276,6 @@ const generateInstaCardCarousel = async (
     hashtags: script.hashtags,
     timestamp: Date.now(),
     format: format,
-    // Default design settings for each new card in the carousel
     textColor: 'white',
     textPosition: 'bottom',
     textStyle: defaultTextStyle,
@@ -324,7 +285,7 @@ const generateInstaCardCarousel = async (
 
 
 /**
- * Main Orchestrator - Dispatches to single or carousel generation
+ * Main Orchestrator
  */
 export const generateCards = async (
   profile: BusinessProfile,
@@ -341,7 +302,7 @@ export const generateCards = async (
     return generateInstaCardCarousel(profile, topic, format, tone, language, carouselSlidesCount);
   }
 
-  // Handle manual photo mode (always single)
+  // Handle manual photo mode
   if (customImagePrompt && customImagePrompt.startsWith('manual_upload:')) {
       const imageUrl = customImagePrompt.replace('manual_upload:', '');
       const textData = await generateCardText(profile, topic, tone, language, isVariation);
@@ -361,7 +322,5 @@ export const generateCards = async (
       }];
   }
 
-  // Default to single card generation
-  const singleCard = await generateSingleCard(profile, topic, format, tone, language, customImagePrompt, isVariation);
-  return [singleCard];
+  return [await generateSingleCard(profile, topic, format, tone, language, customImagePrompt, isVariation)];
 };
