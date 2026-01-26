@@ -1,0 +1,69 @@
+import React from 'react';
+
+// Exportado do Generator.tsx para ser usado globalmente
+export type TextStyleId = 'modern' | 'retail' | 'luxury' | 'viral' | 'neon' | 'handwritten' | 'minimal' | 'badge' | 'sign';
+
+export interface BusinessProfile {
+  name: string;
+  industry: string;
+  description?: string; // New context field
+  website?: string;
+  primaryColor: string;
+  secondaryColor: string;
+  logoUrl?: string;
+  slogan?: string;
+}
+
+export type CardFormat = 'feed' | 'story' | 'reel' | 'carousel';
+
+export interface CardRequest {
+  topic: string; // The core message or promotion
+  format: CardFormat;
+  tone: string;
+}
+
+export interface GeneratedContent {
+  id: string;
+  imageUrl: string;
+  headline: string;
+  subHeadline?: string; // New field for secondary text on image
+  caption: string;
+  hashtags: string[];
+  timestamp: number;
+  format: CardFormat;
+  // Per-card design settings
+  textColor: 'white' | 'black' | 'brand';
+  textPosition: 'top' | 'center' | 'bottom';
+  textStyle: TextStyleId;
+  logoPosition: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+}
+
+export interface NavigationItem {
+  name: string;
+  icon: React.ReactNode;
+  id: string;
+}
+
+// Estado para o componente Gerador, a ser persistido em App.tsx
+export interface GeneratorState {
+  mode: 'ai' | 'upload' | 'prompt';
+  topic: string;
+  customImagePrompt: string;
+  format: CardFormat;
+  carouselSlidesCount: number;
+  tone: string;
+  language: string;
+  isGenerating: boolean;
+  isTextGenerating: boolean;
+  result: GeneratedContent[] | null;
+  errorMsg: string | null;
+  uploadedImage: string | null;
+  editableHeadline: string;
+  editableSubHeadline: string;
+  editableCaption: string;
+  // These now represent the ACTIVE slide's settings in the UI
+  textColor: 'white' | 'black' | 'brand';
+  textPosition: 'top' | 'center' | 'bottom';
+  textStyle: TextStyleId;
+  logoPosition: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+}
