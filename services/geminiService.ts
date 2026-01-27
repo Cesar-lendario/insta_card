@@ -22,10 +22,31 @@ const callGrokAPI = async (systemPrompt: string, userPrompt: string): Promise<st
 };
 
 /**
- * Gera URL de imagem usando Picsum (imagens profissionais gratuitas)
+ * Chama a API de imagens via Vercel Serverless Function (evita CORS)
+ * Usa o modelo grok-2-image-1212 da xAI
+ */
+const callImageAPI = async (prompt: string): Promise<string> => {
+  const response = await fetch("/api/generate-image", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ prompt })
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.error || `Image API Error: ${response.status}`);
+  }
+
+  const data = await response.json();
+  return data.imageUrl;
+};
+
+/**
+ * Fallback: Gera URL de imagem usando Picsum
  */
 const getImageFromPicsum = (width: number, height: number): string => {
-  // Usar seed baseado no timestamp para garantir imagem única
   const seed = Date.now() + Math.floor(Math.random() * 10000);
   return `https://picsum.photos/seed/${seed}/${width}/${height}`;
 };
@@ -100,8 +121,7 @@ Gere o conteúdo em JSON agora.`;
 };
 
 /**
- * Gera uma imagem usando Picsum (imagens profissionais de alta qualidade)
- * Nota: A API de imagens da xAI não está disponível, então usamos Picsum como solução
+ * Gera uma imagem usando a API de Imagens da xAI (grok-2-image-1212)
  */
 export const generateCardImage = async (
   profile: BusinessProfile,
@@ -113,12 +133,37 @@ export const generateCardImage = async (
   isVariation: boolean = false,
   aiOptimizedPrompt?: string
 ): Promise<string> => {
-  // Dimensões baseadas no formato
-  const width = format === 'story' ? 1080 : 1080;
-  const height = format === 'story' ? 1920 : 1080;
-  
-  // Usar Picsum para imagens de alta qualidade
-  return getImageFromPicsum(width, height);
+  try {
+    // Criar prompt para a imagem
+    let atmosphere = "professional lighting, clean composition";
+    const t = tone.toLowerCase();
+
+    if (t.includes('luxuoso')) atmosphere = "golden hour lighting, elegant, premium, sophisticated, luxury";
+    else if (t.includes('minimalista')) atmosphere = "soft light, minimalist, clean, white space, simple";
+    else if (t.includes('divertido')) atmosphere = "vibrant colors, energetic, playful, bright, fun";
+    else if (t.includes('urgente')) atmosphere = "high contrast, bold, dramatic, attention-grabbing, urgent";
+
+    let finalPrompt = "";
+    if (customPrompt && !customPrompt.startsWith('manual_upload:')) {
+      finalPrompt = `${customPrompt}, ${atmosphere}, professional photography, no text, no watermark, high quality`;
+    } else if (aiOptimizedPrompt) {
+      finalPrompt = `${aiOptimizedPrompt}, ${atmosphere}, professional photography, no text, no watermark, high quality`;
+    } else {
+      finalPrompt = `Professional photo of ${topic}, ${profile.industry || 'business'} context, ${atmosphere}, high quality, no text, no watermark`;
+    }
+
+    // Chamar a API de Imagens xAI via Vercel
+    const imageUrl = await callImageAPI(finalPrompt);
+    return imageUrl;
+
+  } catch (error: any) {
+    console.error("Erro ao gerar imagem com xAI:", error);
+    
+    // Fallback: usar Picsum
+    const width = format === 'story' ? 1080 : 1080;
+    const height = format === 'story' ? 1920 : 1080;
+    return getImageFromPicsum(width, height);
+  }
 };
 
 
