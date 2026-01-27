@@ -26,7 +26,7 @@ export default async function handler(req, res) {
   try {
     const { prompt } = req.body;
 
-    // Usar o modelo correto: grok-2-image-1212
+    // Usar o modelo correto: grok-2-image (baseado no Aurora)
     const response = await fetch("https://api.x.ai/v1/images/generations", {
       method: "POST",
       headers: {
@@ -34,7 +34,7 @@ export default async function handler(req, res) {
         "Authorization": `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: "grok-2-image-1212",
+        model: "grok-2-image",
         prompt: prompt,
         n: 1,
         size: "1024x1024"
