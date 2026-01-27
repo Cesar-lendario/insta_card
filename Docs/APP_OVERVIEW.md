@@ -1,107 +1,200 @@
 # InstaCard Generator - Documentação Técnica
 
 ## 1. Visão Geral
-O **InstaCard Generator** é uma aplicação web Full-Stack (atualmente rodando client-side com persistência local) projetada para Pequenas e Médias Empresas (PMEs). O objetivo é permitir que empreendedores gerem cards profissionais para Instagram (Feed, Stories e Carrosséis) utilizando Inteligência Artificial Generativa para criar tanto o visual (imagem) quanto o texto (legenda, hashtags e manchetes).
+O **InstaCard Generator** é uma aplicação web Full-Stack projetada para Pequenas e Médias Empresas (PMEs). O objetivo é permitir que empreendedores gerem cards profissionais para Instagram (Feed, Stories e Carrosséis) utilizando Inteligência Artificial Generativa para criar tanto o visual (imagem) quanto o texto (legenda, hashtags e manchetes).
 
 ## 2. Stack Tecnológica
 
 ### Frontend
 - **Framework:** React 18+ (via Vite)
 - **Linguagem:** TypeScript
-- **Estilização:** Tailwind CSS (com suporte a Dark Mode)
+- **Estilização:** Tailwind CSS (com suporte a Dark Mode via PostCSS)
 - **Ícones:** Lucide React
 - **Fontes:** Google Fonts (Inter, Anton, Bebas Neue, Montserrat, etc.)
 
-### Inteligência Artificial
-- **SDK:** `@google/genai` (Google GenAI SDK)
-- **Geração de Texto/Roteiros:** Modelo `gemini-3-flash-preview`
-- **Geração de Imagens:** Modelo `gemini-2.5-flash-image`
+### Inteligência Artificial (xAI/Grok)
+- **Geração de Texto:** Modelo `grok-3` via API `/v1/chat/completions`
+- **Geração de Imagens:** Modelo `grok-2-image-1212` (baseado em FLUX.1) via API `/v1/images/generations`
+- **Formato de Imagem:** Base64 (evita problemas de CORS)
+
+### Backend (Vercel Serverless Functions)
+- **`/api/generate-text.js`:** Proxy para API de texto do Grok (evita CORS)
+- **`/api/generate-image.js`:** Proxy para API de imagens do Grok (retorna base64)
 
 ### Utilitários
 - **Captura de Tela:** `html2canvas` (para converter os componentes DOM em imagens para download)
 - **Compactação:** `JSZip` (via CDN) para baixar carrosséis em formato .zip
 - **Build Tool:** Vite
+- **Deploy:** Vercel
 
 ## 3. Estrutura do Projeto
 
 ```
 /
-├── components/          # Componentes React da UI
-│   ├── Generator.tsx    # Núcleo da aplicação: controla o fluxo de geração e preview
-│   ├── Sidebar.tsx      # Navegação lateral
-│   ├── ProfileForm.tsx  # Formulário de cadastro da identidade da marca
-│   ├── History.tsx      # Exibição dos cards gerados anteriormente
-│   ├── LandingPage.tsx  # Página inicial para usuários não logados
-│   └── ...
+├── api/                     # Vercel Serverless Functions
+│   ├── generate-text.js     # Proxy para API de texto (Grok 3)
+│   ├── generate-image.js    # Proxy para API de imagens (Grok 2 Image)
+│   └── chat.js              # API de chat auxiliar
+├── components/              # Componentes React da UI
+│   ├── Generator.tsx        # Núcleo da aplicação: controla o fluxo de geração e preview
+│   ├── Sidebar.tsx          # Navegação lateral
+│   ├── ProfileForm.tsx      # Formulário de cadastro da identidade da marca
+│   ├── History.tsx          # Exibição dos cards gerados anteriormente
+│   ├── LandingPage.tsx      # Página inicial para usuários não logados
+│   └── Logo.tsx             # Componente de logo
 ├── services/
-│   └── geminiService.ts # Camada de serviço que comunica com a API do Google Gemini
+│   └── geminiService.ts     # Camada de serviço que comunica com as APIs via Vercel
 ├── hooks/
 │   └── useAutoResizeTextarea.ts # Hook para UX de inputs de texto
-├── types.ts             # Definições de tipos TypeScript globais (BusinessProfile, GeneratedContent, etc.)
-├── constants.ts         # Constantes como perfis padrão, tons de voz e formatos
-├── App.tsx              # Componente raiz, gerenciamento de rotas simples e estado global
-└── index.html           # Ponto de entrada, configuração de fontes e scripts CDN
+├── public/
+│   └── favicon.svg          # Ícone do app
+├── types.ts                 # Definições de tipos TypeScript globais
+├── constants.ts             # Constantes como perfis padrão, tons de voz e formatos
+├── App.tsx                  # Componente raiz, gerenciamento de rotas e estado global
+├── index.tsx                # Entry point da aplicação
+├── index.css                # Estilos base do Tailwind
+├── index.html               # Template HTML
+├── tailwind.config.js       # Configuração do Tailwind CSS
+├── postcss.config.js        # Configuração do PostCSS
+├── vite.config.ts           # Configuração do Vite
+├── vercel.json              # Configuração do deploy na Vercel
+└── env.example              # Exemplo de variáveis de ambiente
 ```
 
 ## 4. Funcionalidades Principais
 
 ### A. Modos de Geração (`Generator.tsx`)
-1.  **Auto (IA):** O usuário fornece apenas um tópico. A IA gera o prompt da imagem e todo o texto.
-2.  **Descrição (Prompt):** O usuário descreve manualmente como quer a imagem. A IA gera a imagem baseada nisso e o texto baseado no tópico.
-3.  **Foto (Upload):** O usuário faz upload de uma imagem própria. A IA analisa o contexto (implícito pelo tópico) e gera apenas os textos e overlays.
+1. **Auto (IA):** O usuário fornece apenas um tópico. A IA gera o prompt da imagem e todo o texto.
+2. **Descrição (Prompt):** O usuário descreve manualmente como quer a imagem. A IA gera a imagem baseada nisso e o texto baseado no tópico.
+3. **Foto (Upload):** O usuário faz upload de uma imagem própria. A IA gera apenas os textos e overlays.
 
 ### B. Identidade Visual (`ProfileForm.tsx`)
 O app persiste um objeto `BusinessProfile` contendo:
--   Cores da marca (Primária/Secundária).
--   Logotipo.
--   Ramo de atividade e descrição de contexto (usado no System Prompt da IA).
--   Estilo de texto preferido.
+- Cores da marca (Primária/Secundária).
+- Logotipo.
+- Ramo de atividade e descrição de contexto (usado no System Prompt da IA).
+- Estilo de texto preferido.
 
 ### C. Geração de Carrosséis
 O sistema suporta a criação de carrosséis de múltiplos slides.
--   Gera um roteiro JSON estruturado via `gemini-3-flash-preview`.
--   Gera múltiplas imagens em paralelo via `gemini-2.5-flash-image`.
--   Permite download em lote (ZIP).
+- Gera um roteiro JSON estruturado via `grok-3`.
+- Gera múltiplas imagens em paralelo via `grok-2-image-1212`.
+- Permite download em lote (ZIP).
 
 ### D. Customização Visual
 O usuário pode alterar em tempo real no preview:
--   **Estilos de Texto:** Moderno, Varejo, Luxo, Viral, Neon, Manual, Minimalista, Selo, Aviso.
--   **Posicionamento:** Topo, Centro, Base.
--   **Cores do Texto:** Branco, Preto, Cor da Marca.
+- **Estilos de Texto:** Moderno, Varejo, Luxo, Viral, Neon, Manual, Minimalista, Selo, Aviso.
+- **Posicionamento:** Topo, Centro, Base.
+- **Cores do Texto:** Branco, Preto, Cor da Marca.
 
-## 5. Integração com Gemini API (`services/geminiService.ts`)
+## 5. Integração com xAI/Grok API (`services/geminiService.ts`)
 
-A lógica de IA está centralizada neste serviço.
+A lógica de IA está centralizada neste serviço, que se comunica via Vercel Serverless Functions para evitar problemas de CORS.
 
--   **Autenticação:** Utiliza `process.env.API_KEY`.
--   **generateCardText:** Cria manchetes, legendas e prompts de imagem. Retorna JSON estrito.
--   **generateCardImage:** Cria imagens baseadas no prompt gerado ou fornecido. Aplica "atmosferas" baseadas no tom de voz (ex: Luxuoso = Golden Hour).
--   **generateCards:** Orquestrador que decide se gera um card único ou um carrossel.
+### Fluxo de Requisições
+```
+Frontend → Vercel Serverless Function → xAI API
+                    ↓
+              Resposta processada
+                    ↓
+                Frontend
+```
 
-## 6. Dados e Persistência
+### Funções Principais
+- **`generateCardText`:** Chama `/api/generate-text` → Grok 3 → Retorna JSON com manchetes, legendas, hashtags e prompt de imagem.
+- **`generateCardImage`:** Chama `/api/generate-image` → Grok 2 Image → Retorna imagem em base64.
+- **`generateCards`:** Orquestrador que decide se gera um card único ou um carrossel.
+
+### Modelos Utilizados
+| Função | Modelo | Endpoint |
+|--------|--------|----------|
+| Texto | `grok-3` | `/v1/chat/completions` |
+| Imagem | `grok-2-image-1212` | `/v1/images/generations` |
+
+## 6. Configuração de Ambiente
+
+### Variáveis de Ambiente (Vercel)
+
+| Variável | Descrição | Obrigatória |
+|----------|-----------|-------------|
+| `XAI_API_KEY` | Chave da API xAI/Grok | ✅ Sim |
+
+### Como Configurar na Vercel
+1. Acesse o dashboard do projeto na Vercel
+2. Vá em **Settings** → **Environment Variables**
+3. Adicione `XAI_API_KEY` com sua chave da xAI
+4. Faça redeploy
+
+### Obter API Key
+- Acesse: https://console.x.ai/
+- Crie uma API Key com acesso aos modelos `grok-3` e `grok-2-image-1212`
+
+## 7. Dados e Persistência
 
 Atualmente, o aplicativo opera sem um banco de dados backend tradicional. A persistência é feita via `localStorage` do navegador:
--   `instacard_auth`: Estado de login simples (booleano).
--   `instacard_profile`: Dados da empresa.
--   `instacard_theme`: Preferência de tema (Dark/Light).
--   `instacard_generatorState`: Estado do último card criado.
+- `instacard_auth`: Estado de login simples (booleano).
+- `instacard_profile`: Dados da empresa.
+- `instacard_theme`: Preferência de tema (Dark/Light).
+- `instacard_generatorState`: Estado do último card criado.
 
-## 7. Como Atualizar e Manter
+## 8. Deploy
 
-1.  **Adicionar novos Estilos de Texto:**
-    -   Atualize `types.ts` (`TextStyleId`).
-    -   Adicione a lógica de renderização em `components/Generator.tsx` (função `renderTextOverlay`).
-    -   Adicione o botão no array `TEXT_STYLES`.
+### Vercel (Recomendado)
 
-2.  **Alterar Modelos de IA:**
-    -   Vá para `services/geminiService.ts`.
-    -   Altere as strings do modelo (ex: de `'gemini-3-flash-preview'` para uma versão mais nova).
+1. **Via CLI:**
+   ```bash
+   npm i -g vercel
+   vercel login
+   vercel
+   ```
 
-3.  **Configuração de Ambiente:**
-    -   O projeto espera que a chave da API seja injetada via variável de ambiente `API_KEY` no processo de build (definido no `vite.config.ts`).
+2. **Via Dashboard:**
+   - Importe o repositório do GitHub
+   - Configure a variável `XAI_API_KEY`
+   - Deploy automático!
 
-## 8. Problemas Conhecidos / Melhorias Futuras
+### Build Local
+```bash
+npm install
+npm run build
+npm run preview
+```
 
--   **Proxy de Imagens:** Imagens geradas pelo Gemini ou Placehold podem ter problemas de CORS ao usar `html2canvas`. O código atual tenta mitigar isso, mas uma solução via Proxy Server seria ideal para produção.
--   **Autenticação Real:** Implementar Firebase Auth ou Supabase.
--   **Histórico Persistente:** Mover o histórico do LocalStorage para um banco de dados.
+## 9. Como Atualizar e Manter
+
+### Adicionar novos Estilos de Texto
+1. Atualize `types.ts` (`TextStyleId`).
+2. Adicione a lógica de renderização em `components/Generator.tsx` (função `renderTextOverlay`).
+3. Adicione o botão no array `TEXT_STYLES`.
+
+### Alterar Modelos de IA
+1. Vá para `api/generate-text.js` e altere o modelo de texto.
+2. Vá para `api/generate-image.js` e altere o modelo de imagem.
+
+### Modelos Disponíveis na xAI
+- **Texto:** `grok-3`, `grok-3-mini`, `grok-2-1212`
+- **Imagem:** `grok-2-image-1212`
+
+## 10. Problemas Conhecidos / Melhorias Futuras
+
+- ✅ ~~Proxy de Imagens (CORS)~~ - Resolvido usando base64
+- ✅ ~~Migração para Vercel~~ - Concluída
+- **Autenticação Real:** Implementar Firebase Auth ou Supabase.
+- **Histórico Persistente:** Mover o histórico do LocalStorage para um banco de dados.
+- **Otimização de Imagens:** Comprimir imagens base64 para reduzir payload.
+
+## 11. Changelog
+
+### v1.1.0 (Janeiro 2026)
+- Migração completa de Google Gemini para xAI/Grok
+- Implementação de Vercel Serverless Functions para evitar CORS
+- Geração de imagens via `grok-2-image-1212` (FLUX.1)
+- Geração de texto via `grok-3`
+- Tailwind CSS via PostCSS (removido CDN)
+- Code splitting para otimização de bundle
+- Documentação atualizada
+
+### v1.0.0 (Inicial)
+- Versão inicial com Google Gemini
+- Geração de cards para Feed, Stories e Carrosséis
+- Customização visual em tempo real
