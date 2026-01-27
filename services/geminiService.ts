@@ -79,7 +79,7 @@ export const generateCardText = async (
 };
 
 /**
- * Gera a imagem do card usando a API do Gemini (gemini-2.5-flash-image).
+ * Gera a imagem do card usando a API Imagen 3 do Google.
  */
 export const generateCardImage = async (
   profile: BusinessProfile,
@@ -92,7 +92,7 @@ export const generateCardImage = async (
   aiOptimizedPrompt?: string
 ): Promise<string> => {
   try {
-    const aspectRatio = format === 'story' ? '9:16' : '3:4';
+    const aspectRatio = format === 'story' ? '9:16' : '1:1';
 
     let atmosphere = "studio lighting, clean background, sharp focus";
     const t = tone.toLowerCase();
@@ -102,7 +102,7 @@ export const generateCardImage = async (
     else if (t.includes('divertido')) atmosphere = "vibrant colors, high saturation, energetic lighting, dynamic angle";
     else if (t.includes('urgente')) atmosphere = "high contrast, dramatic lighting, red accents, bold composition";
 
-    const technicalSpecs = "8k uhd, dslr quality, f/1.8, 85mm lens, global illumination, ray tracing, award winning photography, highly detailed texture, no text, no watermark";
+    const technicalSpecs = "professional photography, high quality, detailed, no text, no watermark, no letters";
 
     let finalPrompt = "";
     if (customPrompt) {
@@ -113,29 +113,31 @@ export const generateCardImage = async (
       finalPrompt = `Professional photography of ${topic}, context: ${profile.industry || 'business'} environment. ${atmosphere}. ${technicalSpecs}`;
     }
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash-image',
-      contents: {
-        parts: [{ text: finalPrompt }],
-      },
+    // Usar Imagen 3 para geração de imagens
+    const response = await ai.models.generateImages({
+      model: 'imagen-3.0-generate-002',
+      prompt: finalPrompt,
       config: {
-        imageConfig: {
-          aspectRatio: aspectRatio,
-        },
+        numberOfImages: 1,
+        aspectRatio: aspectRatio,
+        outputMimeType: 'image/png',
       },
     });
 
-    for (const part of response.candidates[0].content.parts) {
-      if (part.inlineData) {
-        const base64EncodeString: string = part.inlineData.data;
-        return `data:image/png;base64,${base64EncodeString}`;
+    // Verificar se há imagens geradas
+    if (response.generatedImages && response.generatedImages.length > 0) {
+      const image = response.generatedImages[0];
+      if (image.image && image.image.imageBytes) {
+        return `data:image/png;base64,${image.image.imageBytes}`;
       }
     }
 
-    throw new Error("Nenhuma imagem foi gerada pela API Gemini.");
+    throw new Error("Nenhuma imagem foi gerada pela API Imagen.");
 
   } catch (error: any) {
-    console.error("Erro ao gerar imagem com Gemini:", error);
+    console.error("Erro ao gerar imagem com Imagen:", error);
+    
+    // Fallback: usar imagem placeholder
     const bgColor = profile.primaryColor.replace('#', '');
     const text = encodeURIComponent(headline || 'Imagem');
     const dimensions = format === 'story' ? '1080x1920' : '1080x1080';
