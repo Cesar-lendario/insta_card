@@ -1,76 +1,45 @@
 import { BusinessProfile, GeneratedContent, CardFormat, TextStyleId } from "../types";
 
-// Declaration for TypeScript to recognize process.env
-declare const process: {
-  env: {
-    XAI_API_KEY: string;
-  };
-};
-
-const XAI_CHAT_URL = "https://api.x.ai/v1/chat/completions";
-const XAI_IMAGE_URL = "https://api.x.ai/v1/image/generations";
-
 /**
- * Chama a API do Grok (xAI) para gerar texto
+ * Chama a API de texto via Vercel Serverless Function (evita CORS)
  */
 const callGrokAPI = async (systemPrompt: string, userPrompt: string): Promise<string> => {
-  const response = await fetch(XAI_CHAT_URL, {
+  const response = await fetch("/api/generate-text", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Authorization": `Bearer ${process.env.XAI_API_KEY}`
     },
-    body: JSON.stringify({
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userPrompt }
-      ],
-      model: "grok-3",
-      stream: false,
-      temperature: 0.7
-    })
+    body: JSON.stringify({ systemPrompt, userPrompt })
   });
 
   if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`Grok API Error: ${response.status} - ${errorText}`);
+    const errorData = await response.json();
+    throw new Error(errorData.error || `API Error: ${response.status}`);
   }
 
   const data = await response.json();
-  return data.choices[0]?.message?.content || "";
+  return data.content || "";
 };
 
 /**
- * Chama a API de Geração de Imagens da xAI
+ * Chama a API de imagens via Vercel Serverless Function (evita CORS)
  */
-const callXaiImageAPI = async (prompt: string): Promise<string> => {
-  const response = await fetch(XAI_IMAGE_URL, {
+const callImageAPI = async (prompt: string): Promise<string> => {
+  const response = await fetch("/api/generate-image", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Authorization": `Bearer ${process.env.XAI_API_KEY}`
     },
-    body: JSON.stringify({
-      prompt: prompt,
-      n: 1,
-      size: "1024x1024",
-      response_format: "url"
-    })
+    body: JSON.stringify({ prompt })
   });
 
   if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`xAI Image API Error: ${response.status} - ${errorText}`);
+    const errorData = await response.json();
+    throw new Error(errorData.error || `Image API Error: ${response.status}`);
   }
 
   const data = await response.json();
-  
-  // Retorna a URL da imagem gerada
-  if (data.data && data.data.length > 0) {
-    return data.data[0].url || data.data[0].b64_json;
-  }
-  
-  throw new Error("Nenhuma imagem retornada pela API");
+  return data.imageUrl;
 };
 
 /**
@@ -143,7 +112,7 @@ Gere o conteúdo em JSON agora.`;
 };
 
 /**
- * Gera uma imagem usando a API de Imagens da xAI
+ * Gera uma imagem usando a API de Imagens da xAI via Vercel
  */
 export const generateCardImage = async (
   profile: BusinessProfile,
@@ -174,18 +143,19 @@ export const generateCardImage = async (
       finalPrompt = `Professional photo of ${topic}, ${profile.industry || 'business'} context, ${atmosphere}, high quality, no text, no watermark`;
     }
 
-    // Chamar a API de Imagens da xAI
-    const imageUrl = await callXaiImageAPI(finalPrompt);
+    // Chamar a API de Imagens via Vercel
+    const imageUrl = await callImageAPI(finalPrompt);
     return imageUrl;
 
   } catch (error: any) {
-    console.error("Erro ao gerar imagem com xAI:", error);
+    console.error("Erro ao gerar imagem:", error);
     
     // Fallback: usar Picsum (imagens genéricas de alta qualidade)
     const width = format === 'story' ? 1080 : 1080;
     const height = format === 'story' ? 1920 : 1080;
-    const randomId = Math.floor(Math.random() * 1000);
-    return `https://picsum.photos/id/${randomId}/${width}/${height}`;
+    // Usar seed baseado no timestamp para garantir imagem diferente
+    const seed = Date.now();
+    return `https://picsum.photos/seed/${seed}/${width}/${height}`;
   }
 };
 
