@@ -9,8 +9,8 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     define: {
-      // Per Gemini guidelines, API key must come from process.env.API_KEY
-      'process.env.API_KEY': JSON.stringify(env.API_KEY || '')
+      // xAI/Grok API key
+      'process.env.XAI_API_KEY': JSON.stringify(env.XAI_API_KEY || '')
     },
     build: {
       outDir: 'dist',
@@ -18,7 +18,6 @@ export default defineConfig(({ mode }) => {
         output: {
           manualChunks: {
             vendor: ['react', 'react-dom'],
-            gemini: ['@google/genai'],
             utils: ['html2canvas', 'lucide-react']
           }
         }
