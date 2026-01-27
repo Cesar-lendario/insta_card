@@ -22,24 +22,12 @@ const callGrokAPI = async (systemPrompt: string, userPrompt: string): Promise<st
 };
 
 /**
- * Chama a API de imagens via Vercel Serverless Function (evita CORS)
+ * Gera URL de imagem usando Picsum (imagens profissionais gratuitas)
  */
-const callImageAPI = async (prompt: string): Promise<string> => {
-  const response = await fetch("/api/generate-image", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ prompt })
-  });
-
-  if (!response.ok) {
-    const errorData = await response.json();
-    throw new Error(errorData.error || `Image API Error: ${response.status}`);
-  }
-
-  const data = await response.json();
-  return data.imageUrl;
+const getImageFromPicsum = (width: number, height: number): string => {
+  // Usar seed baseado no timestamp para garantir imagem única
+  const seed = Date.now() + Math.floor(Math.random() * 10000);
+  return `https://picsum.photos/seed/${seed}/${width}/${height}`;
 };
 
 /**
@@ -112,7 +100,8 @@ Gere o conteúdo em JSON agora.`;
 };
 
 /**
- * Gera uma imagem usando a API de Imagens da xAI via Vercel
+ * Gera uma imagem usando Picsum (imagens profissionais de alta qualidade)
+ * Nota: A API de imagens da xAI não está disponível, então usamos Picsum como solução
  */
 export const generateCardImage = async (
   profile: BusinessProfile,
@@ -124,39 +113,12 @@ export const generateCardImage = async (
   isVariation: boolean = false,
   aiOptimizedPrompt?: string
 ): Promise<string> => {
-  try {
-    // Criar prompt para a imagem
-    let atmosphere = "professional lighting, clean composition";
-    const t = tone.toLowerCase();
-
-    if (t.includes('luxuoso')) atmosphere = "golden hour lighting, elegant, premium, sophisticated";
-    else if (t.includes('minimalista')) atmosphere = "soft light, minimalist, clean, white space";
-    else if (t.includes('divertido')) atmosphere = "vibrant colors, energetic, playful, bright";
-    else if (t.includes('urgente')) atmosphere = "high contrast, bold, dramatic, attention-grabbing";
-
-    let finalPrompt = "";
-    if (customPrompt && !customPrompt.startsWith('manual_upload:')) {
-      finalPrompt = `${customPrompt}, ${atmosphere}, professional photography, no text, no watermark`;
-    } else if (aiOptimizedPrompt) {
-      finalPrompt = `${aiOptimizedPrompt}, ${atmosphere}, professional photography, no text, no watermark`;
-    } else {
-      finalPrompt = `Professional photo of ${topic}, ${profile.industry || 'business'} context, ${atmosphere}, high quality, no text, no watermark`;
-    }
-
-    // Chamar a API de Imagens via Vercel
-    const imageUrl = await callImageAPI(finalPrompt);
-    return imageUrl;
-
-  } catch (error: any) {
-    console.error("Erro ao gerar imagem:", error);
-    
-    // Fallback: usar Picsum (imagens genéricas de alta qualidade)
-    const width = format === 'story' ? 1080 : 1080;
-    const height = format === 'story' ? 1920 : 1080;
-    // Usar seed baseado no timestamp para garantir imagem diferente
-    const seed = Date.now();
-    return `https://picsum.photos/seed/${seed}/${width}/${height}`;
-  }
+  // Dimensões baseadas no formato
+  const width = format === 'story' ? 1080 : 1080;
+  const height = format === 'story' ? 1920 : 1080;
+  
+  // Usar Picsum para imagens de alta qualidade
+  return getImageFromPicsum(width, height);
 };
 
 
