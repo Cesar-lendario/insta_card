@@ -27,6 +27,7 @@ export default async function handler(req, res) {
     const { prompt } = req.body;
 
     // Usar o modelo correto: grok-2-image (baseado no Aurora)
+    // Nota: xAI API não suporta size, quality ou style
     const response = await fetch("https://api.x.ai/v1/images/generations", {
       method: "POST",
       headers: {
@@ -37,7 +38,7 @@ export default async function handler(req, res) {
         model: "grok-2-image",
         prompt: prompt,
         n: 1,
-        size: "1024x1024"
+        response_format: "url"
       })
     });
 
