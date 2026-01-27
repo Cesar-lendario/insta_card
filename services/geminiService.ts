@@ -7,13 +7,14 @@ declare const process: {
   };
 };
 
-const XAI_API_URL = "https://api.x.ai/v1/chat/completions";
+const XAI_CHAT_URL = "https://api.x.ai/v1/chat/completions";
+const XAI_IMAGE_URL = "https://api.x.ai/v1/image/generations";
 
 /**
  * Chama a API do Grok (xAI) para gerar texto
  */
 const callGrokAPI = async (systemPrompt: string, userPrompt: string): Promise<string> => {
-  const response = await fetch(XAI_API_URL, {
+  const response = await fetch(XAI_CHAT_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -24,7 +25,7 @@ const callGrokAPI = async (systemPrompt: string, userPrompt: string): Promise<st
         { role: "system", content: systemPrompt },
         { role: "user", content: userPrompt }
       ],
-      model: "grok-4-latest",
+      model: "grok-3",
       stream: false,
       temperature: 0.7
     })
@@ -37,6 +38,39 @@ const callGrokAPI = async (systemPrompt: string, userPrompt: string): Promise<st
 
   const data = await response.json();
   return data.choices[0]?.message?.content || "";
+};
+
+/**
+ * Chama a API de Geração de Imagens da xAI
+ */
+const callXaiImageAPI = async (prompt: string): Promise<string> => {
+  const response = await fetch(XAI_IMAGE_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${process.env.XAI_API_KEY}`
+    },
+    body: JSON.stringify({
+      prompt: prompt,
+      n: 1,
+      size: "1024x1024",
+      response_format: "url"
+    })
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`xAI Image API Error: ${response.status} - ${errorText}`);
+  }
+
+  const data = await response.json();
+  
+  // Retorna a URL da imagem gerada
+  if (data.data && data.data.length > 0) {
+    return data.data[0].url || data.data[0].b64_json;
+  }
+  
+  throw new Error("Nenhuma imagem retornada pela API");
 };
 
 /**
@@ -69,7 +103,7 @@ Você DEVE retornar APENAS um objeto JSON válido (sem markdown, sem \`\`\`) seg
   "subHeadline": "Subtítulo ou Chamada para Ação curta (Max 8 palavras)",
   "caption": "Legenda completa para o post, engajadora e bem formatada com quebras de linha.",
   "hashtags": ["#hashtag1", "#hashtag2", "#hashtag3", "#hashtag4", "#hashtag5"],
-  "imagePrompt": "Uma ou duas palavras-chave em inglês para buscar uma imagem relacionada (ex: 'coffee shop', 'business meeting', 'technology')"
+  "imagePrompt": "Descrição detalhada em inglês para gerar uma imagem profissional relacionada ao tema. Seja específico sobre cores, ambiente, objetos e estilo visual."
 }`;
 
     const userPrompt = `Tópico do Post: ${topic}
@@ -103,13 +137,13 @@ Gere o conteúdo em JSON agora.`;
       subHeadline: "Confira!",
       caption: `Confira as novidades sobre ${topic} na ${profile.name}! Entre em contato para saber mais.`,
       hashtags: ["#novidade", "#instagram", "#business", "#empreendedorismo", "#sucesso"],
-      imagePrompt: topic.split(' ').slice(0, 2).join(' ')
+      imagePrompt: `Professional photo of ${topic}, high quality, business style`
     };
   }
 };
 
 /**
- * Gera uma imagem usando Lorem Picsum (sem CORS, imagens de alta qualidade)
+ * Gera uma imagem usando a API de Imagens da xAI
  */
 export const generateCardImage = async (
   profile: BusinessProfile,
@@ -122,27 +156,36 @@ export const generateCardImage = async (
   aiOptimizedPrompt?: string
 ): Promise<string> => {
   try {
-    // Dimensões baseadas no formato
-    const width = format === 'story' ? 1080 : 1080;
-    const height = format === 'story' ? 1920 : 1080;
+    // Criar prompt para a imagem
+    let atmosphere = "professional lighting, clean composition";
+    const t = tone.toLowerCase();
 
-    // Gerar um ID de imagem aleatório (Picsum tem ~1000 imagens)
-    const randomId = Math.floor(Math.random() * 1000);
-    
-    // Usar Lorem Picsum - imagens gratuitas sem CORS
-    // Formato: https://picsum.photos/id/{id}/{width}/{height}
-    const imageUrl = `https://picsum.photos/id/${randomId}/${width}/${height}`;
-    
+    if (t.includes('luxuoso')) atmosphere = "golden hour lighting, elegant, premium, sophisticated";
+    else if (t.includes('minimalista')) atmosphere = "soft light, minimalist, clean, white space";
+    else if (t.includes('divertido')) atmosphere = "vibrant colors, energetic, playful, bright";
+    else if (t.includes('urgente')) atmosphere = "high contrast, bold, dramatic, attention-grabbing";
+
+    let finalPrompt = "";
+    if (customPrompt && !customPrompt.startsWith('manual_upload:')) {
+      finalPrompt = `${customPrompt}, ${atmosphere}, professional photography, no text, no watermark`;
+    } else if (aiOptimizedPrompt) {
+      finalPrompt = `${aiOptimizedPrompt}, ${atmosphere}, professional photography, no text, no watermark`;
+    } else {
+      finalPrompt = `Professional photo of ${topic}, ${profile.industry || 'business'} context, ${atmosphere}, high quality, no text, no watermark`;
+    }
+
+    // Chamar a API de Imagens da xAI
+    const imageUrl = await callXaiImageAPI(finalPrompt);
     return imageUrl;
 
   } catch (error: any) {
-    console.error("Erro ao buscar imagem:", error);
+    console.error("Erro ao gerar imagem com xAI:", error);
     
-    // Fallback: usar imagem placeholder com cor da marca
-    const bgColor = profile.primaryColor.replace('#', '');
-    const text = encodeURIComponent(headline || 'Imagem');
-    const dimensions = format === 'story' ? '1080x1920' : '1080x1080';
-    return `https://placehold.co/${dimensions}/${bgColor}/FFFFFF?text=${text}`;
+    // Fallback: usar Picsum (imagens genéricas de alta qualidade)
+    const width = format === 'story' ? 1080 : 1080;
+    const height = format === 'story' ? 1920 : 1080;
+    const randomId = Math.floor(Math.random() * 1000);
+    return `https://picsum.photos/id/${randomId}/${width}/${height}`;
   }
 };
 
@@ -171,7 +214,7 @@ Retorne APENAS um objeto JSON válido (sem markdown, sem \`\`\`) seguindo este e
     {
       "headline": "Título do slide (Max 5 palavras)",
       "sub_headline": "Subtítulo do slide (Max 8 palavras)",
-      "image_prompt": "Uma ou duas palavras-chave em inglês para buscar imagem"
+      "image_prompt": "Descrição detalhada em inglês para gerar uma imagem profissional para este slide."
     }
   ]
 }
@@ -208,7 +251,7 @@ Gere o roteiro JSON agora.`;
       slides: Array(slidesCount).fill(null).map((_, i) => ({
         headline: `Slide ${i + 1}`,
         sub_headline: "Conteúdo incrível",
-        image_prompt: topic
+        image_prompt: `Professional photo related to ${topic}, slide ${i + 1}`
       }))
     };
   }
