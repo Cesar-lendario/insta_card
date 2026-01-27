@@ -24,7 +24,7 @@ const callGrokAPI = async (systemPrompt: string, userPrompt: string): Promise<st
         { role: "system", content: systemPrompt },
         { role: "user", content: userPrompt }
       ],
-      model: "grok-2-latest",
+      model: "grok-4-latest",
       stream: false,
       temperature: 0.7
     })
@@ -109,7 +109,7 @@ Gere o conteúdo em JSON agora.`;
 };
 
 /**
- * Busca uma imagem no Unsplash baseada no prompt
+ * Gera uma imagem usando Lorem Picsum (sem CORS, imagens de alta qualidade)
  */
 export const generateCardImage = async (
   profile: BusinessProfile,
@@ -122,19 +122,16 @@ export const generateCardImage = async (
   aiOptimizedPrompt?: string
 ): Promise<string> => {
   try {
-    // Usar o prompt da IA ou criar um baseado no tópico
-    const searchQuery = aiOptimizedPrompt || customPrompt || topic;
-    
     // Dimensões baseadas no formato
     const width = format === 'story' ? 1080 : 1080;
     const height = format === 'story' ? 1920 : 1080;
 
-    // Usar Unsplash Source para imagens gratuitas (sem API key)
-    const encodedQuery = encodeURIComponent(searchQuery);
-    const randomSeed = isVariation ? Date.now() : Math.floor(Math.random() * 1000);
+    // Gerar um ID de imagem aleatório (Picsum tem ~1000 imagens)
+    const randomId = Math.floor(Math.random() * 1000);
     
-    // URL do Unsplash Source com query de busca
-    const imageUrl = `https://source.unsplash.com/${width}x${height}/?${encodedQuery}&sig=${randomSeed}`;
+    // Usar Lorem Picsum - imagens gratuitas sem CORS
+    // Formato: https://picsum.photos/id/{id}/{width}/{height}
+    const imageUrl = `https://picsum.photos/id/${randomId}/${width}/${height}`;
     
     return imageUrl;
 
