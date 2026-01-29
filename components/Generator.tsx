@@ -183,6 +183,48 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
     }
   };
 
+  // Regenerar apenas o texto, mantendo a imagem atual
+  const handleRegenerateTextOnly = async () => {
+    if (!result || result.length === 0) return;
+    if (!topic.trim()) {
+        alert("Por favor, preencha o tópico.");
+        return;
+    }
+
+    setGeneratorState(s => ({ ...s, isTextGenerating: true, errorMsg: null }));
+
+    try {
+      // Gerar novo texto para cada slide
+      const updatedCards = await Promise.all(
+        result.map(async (card) => {
+          const textData = await generateCardText(profile, topic, tone, language, true);
+          return {
+            ...card,
+            headline: textData.headline,
+            subHeadline: textData.subHeadline,
+            caption: textData.caption,
+            hashtags: textData.hashtags,
+            // Mantém a imagem original
+          };
+        })
+      );
+
+      setGeneratorState(s => ({
+        ...s,
+        result: updatedCards,
+        editableHeadline: updatedCards[activeSlideIndex]?.headline || '',
+        editableSubHeadline: updatedCards[activeSlideIndex]?.subHeadline || '',
+        editableCaption: updatedCards[activeSlideIndex]?.caption || '',
+      }));
+
+    } catch (error: any) {
+      console.error(error);
+      setGeneratorState(s => ({ ...s, errorMsg: "Falha ao regenerar o texto. Tente novamente." }));
+    } finally {
+      setGeneratorState(s => ({ ...s, isTextGenerating: false }));
+    }
+  };
+
   const copyCaption = () => {
     if (result && result.length > 0) {
       const fullText = `${editableCaption}\n\n${result[0].hashtags.join(' ')}`;
@@ -721,6 +763,28 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                       >
                       {TONES.map(t => <option key={t} value={t}>{t}</option>)}
                       </select>
+                      
+                      {/* Botão para regenerar apenas o texto (mantém a imagem) */}
+                      {result && result.length > 0 && (
+                        <button
+                          onClick={handleRegenerateTextOnly}
+                          disabled={isGenerating || isTextGenerating}
+                          className="mt-2 w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg border border-blue-200 dark:border-blue-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                          title="Gera novo texto mantendo a imagem atual"
+                        >
+                          {isTextGenerating ? (
+                            <>
+                              <RefreshCw size={14} className="animate-spin" />
+                              Gerando...
+                            </>
+                          ) : (
+                            <>
+                              <Shuffle size={14} />
+                              Regenerar Texto
+                            </>
+                          )}
+                        </button>
+                      )}
                   </div>
                   <div>
                       <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Idioma</label>
