@@ -390,7 +390,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
                 <h3 className="text-xl font-bold text-slate-900 dark:text-white">Teste Grátis</h3>
                 <div className="my-6">
                    <span className="text-5xl font-black text-slate-900 dark:text-white">R$ 0</span>
-                   <span className="text-slate-500 dark:text-slate-400 text-lg">/7 dias</span>
+                   <span className="text-slate-500 dark:text-slate-400 text-lg">/3 dias</span>
                 </div>
                 <p className="text-base text-slate-500 dark:text-slate-400 mb-8">Teste todas as funcionalidades Pro.</p>
                 <button onClick={() => { setIsLoginMode(false); setShowLoginModal(true); }} className="w-full py-4 rounded-xl border-2 border-slate-900 dark:border-slate-200 text-slate-900 dark:text-slate-200 font-bold text-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">Começar Grátis</button>
