@@ -42,6 +42,58 @@ const InfoIcon = ({ text }: { text: string }) => (
   </div>
 );
 
+/**
+ * Calcula a luminosidade de uma cor hex e determina se é clara ou escura.
+ * Usa a fórmula de luminância relativa do W3C para acessibilidade.
+ * @param hexColor - Cor em formato hex (ex: '#FF5500' ou '#F50')
+ * @returns true se a cor é clara, false se é escura
+ */
+const isLightColor = (hexColor: string): boolean => {
+  // Remove o # se existir
+  const hex = hexColor.replace('#', '');
+  
+  // Expande cores hex curtas (ex: #F50 -> #FF5500)
+  const fullHex = hex.length === 3 
+    ? hex.split('').map(c => c + c).join('') 
+    : hex;
+  
+  // Converte para RGB
+  const r = parseInt(fullHex.substring(0, 2), 16);
+  const g = parseInt(fullHex.substring(2, 4), 16);
+  const b = parseInt(fullHex.substring(4, 6), 16);
+  
+  // Calcula luminância relativa (fórmula W3C)
+  // Valores maiores que ~186 são considerados claros
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b);
+  
+  return luminance > 150; // Threshold para determinar claro/escuro
+};
+
+/**
+ * Retorna a sombra de texto apropriada baseada na cor do texto.
+ * Garante legibilidade em qualquer fundo.
+ */
+const getAdaptiveTextShadow = (textColor: 'white' | 'black' | 'brand', brandColor: string): string => {
+  if (textColor === 'black') {
+    // Texto preto: sombra clara para contraste
+    return '1px 1px 2px rgba(255,255,255,0.8), 0 0 8px rgba(255,255,255,0.4)';
+  }
+  
+  if (textColor === 'brand') {
+    // Texto com cor da marca: sombra adaptativa baseada na luminosidade
+    if (isLightColor(brandColor)) {
+      // Cor clara: usa sombra escura para contraste
+      return '1px 1px 3px rgba(0,0,0,0.7), 0 0 10px rgba(0,0,0,0.3)';
+    } else {
+      // Cor escura: usa sombra clara para brilho
+      return '0 0 8px rgba(255,255,255,0.5), 0 2px 4px rgba(0,0,0,0.3)';
+    }
+  }
+  
+  // Texto branco: sombra escura padrão
+  return '0 2px 10px rgba(0,0,0,0.5), 0 0 20px rgba(0,0,0,0.3)';
+};
+
 const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGeneratorState }) => {
   const {
     mode,
@@ -419,7 +471,10 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
   const renderTextOverlay = (card: GeneratedContent) => {
     const primaryColor = getBrandColor();
     const isDarkText = card.textColor === 'black';
-    const mainColor = isDarkText ? '#000' : '#fff';
+    // Corrigido: agora considera a opção 'brand' para usar a cor primária da marca
+    const mainColor = card.textColor === 'black' ? '#000' : (card.textColor === 'brand' ? primaryColor : '#fff');
+    // Sombra adaptativa baseada na cor do texto para garantir legibilidade
+    const adaptiveShadow = getAdaptiveTextShadow(card.textColor, primaryColor);
 
     const textPositionClass = (() => {
       switch(card.textPosition) {
@@ -464,12 +519,12 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             textContent = (
                 <div className="flex flex-col items-center text-center p-6">
                     <div className="border-t border-b border-white/60 py-4 px-2 mb-2">
-                        <h2 className="text-3xl md:text-5xl italic font-serif" style={{ color: mainColor, fontFamily: '"Playfair Display", serif', textShadow: '0 2px 10px rgba(0,0,0,0.5)' }}>
+                        <h2 className="text-3xl md:text-5xl italic font-serif" style={{ color: mainColor, fontFamily: '"Playfair Display", serif', textShadow: adaptiveShadow }}>
                             {card.headline}
                         </h2>
                     </div>
                     {card.subHeadline && (
-                        <h3 className="text-sm md:text-base tracking-[0.2em] uppercase font-light mt-2" style={{ color: mainColor, fontFamily: '"Montserrat", sans-serif' }}>
+                        <h3 className="text-sm md:text-base tracking-[0.2em] uppercase font-light mt-2" style={{ color: mainColor, fontFamily: '"Montserrat", sans-serif', textShadow: adaptiveShadow }}>
                             {card.subHeadline}
                         </h3>
                     )}
@@ -489,15 +544,19 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                 </div>
             ); break;
         case 'neon':
+            // Neon usa efeito especial de brilho, mas adaptativo para cor da marca
+            const neonShadow = isDarkText 
+                ? adaptiveShadow 
+                : card.textColor === 'brand' 
+                    ? `0 0 5px ${primaryColor}, 0 0 15px ${primaryColor}, 0 0 30px ${primaryColor}40`
+                    : `0 0 5px #fff, 0 0 15px ${primaryColor}`;
             textContent = (
                 <div className="flex flex-col items-center text-center">
                     <h2 className="text-4xl md:text-6xl font-bold" 
                         style={{ 
-                            color: card.textColor === 'brand' ? primaryColor : mainColor,
+                            color: mainColor,
                             fontFamily: '"Bebas Neue", sans-serif',
-                            textShadow: isDarkText 
-                                ? 'none' 
-                                : `0 0 5px #fff, 0 0 15px ${primaryColor}`,
+                            textShadow: neonShadow,
                         }}>
                         {card.headline}
                     </h2>
@@ -515,9 +574,9 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                 <div className="flex flex-col items-center text-center transform -rotate-1">
                     <h2 className="text-4xl md:text-5xl leading-tight" 
                         style={{ 
-                            color: card.textColor === 'brand' ? primaryColor : mainColor,
+                            color: mainColor,
                             fontFamily: '"Permanent Marker", cursive',
-                            textShadow: '2px 2px 0px rgba(0,0,0,0.2)'
+                            textShadow: adaptiveShadow
                         }}>
                         {card.headline}
                     </h2>
@@ -532,11 +591,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             textContent = (
                 <div className="flex flex-col items-start text-left pl-8 border-l-4" style={{ borderColor: primaryColor }}>
                     <h2 className="text-4xl md:text-5xl font-light leading-tight" 
-                        style={{ color: mainColor, fontFamily: '"Inter", sans-serif' }}>
+                        style={{ color: mainColor, fontFamily: '"Inter", sans-serif', textShadow: adaptiveShadow }}>
                         {card.headline}
                     </h2>
                     {card.subHeadline && (
-                        <h3 className="text-base font-bold uppercase tracking-widest mt-2" style={{ color: primaryColor }}>
+                        <h3 className="text-base font-bold uppercase tracking-widest mt-2" style={{ color: primaryColor, textShadow: adaptiveShadow }}>
                             {card.subHeadline}
                         </h3>
                     )}
@@ -577,11 +636,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             textContent = (
                 <div className="flex flex-col items-center text-center px-4">
                     <h2 className="text-3xl md:text-4xl font-extrabold leading-tight" 
-                        style={{ color: mainColor, fontFamily: '"Inter", sans-serif', textShadow: isDarkText ? '2px 2px 0px #fff' : '0 2px 10px rgba(0,0,0,0.5)' }}>
+                        style={{ color: mainColor, fontFamily: '"Inter", sans-serif', textShadow: adaptiveShadow }}>
                         {card.headline}
                     </h2>
                     {card.subHeadline && (
-                        <h3 className="text-lg md:text-xl font-semibold mt-2 opacity-90" style={{ color: mainColor }}>
+                        <h3 className="text-lg md:text-xl font-semibold mt-2 opacity-90" style={{ color: mainColor, textShadow: adaptiveShadow }}>
                             {card.subHeadline}
                         </h3>
                     )}
