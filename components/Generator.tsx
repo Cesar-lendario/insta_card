@@ -1109,15 +1109,15 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                     <span className="text-xs font-bold text-slate-900 dark:text-white">{profile.name || 'Sua Empresa'}</span>
                   </div>
                 ) : (
-                  <div className={`absolute z-10 ${getLogoPositionClass(activeCard)}`} style={{ background: 'transparent' }}>
+                  <div className={`absolute z-10 ${getLogoPositionClass(activeCard)}`}>
                     {profile.logoUrl ? (
-                      <img 
-                        src={profile.logoUrl} 
-                        className="w-[60px] h-[60px]" 
-                        crossOrigin="anonymous"
+                      <div 
+                        className="w-[60px] h-[60px]"
                         style={{ 
-                          background: 'transparent',
-                          objectFit: 'contain',
+                          backgroundImage: `url(${profile.logoUrl})`,
+                          backgroundSize: 'contain',
+                          backgroundRepeat: 'no-repeat',
+                          backgroundPosition: 'center',
                           filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))'
                         }}
                       />
