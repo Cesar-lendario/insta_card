@@ -70,8 +70,8 @@ export const generateCardText = async (
       ? "IMPORTANTE: Este é um pedido de VARIAÇÃO. Gere manchetes e legendas com estilo, palavras e emojis completamente diferentes da versão anterior."
       : "";
 
-    const systemPrompt = `Você é um especialista em Marketing Digital, Social Media e Direção de Arte para Instagram no idioma ${language}.
-Seu objetivo é criar conteúdo VIRAL, IMPACTANTE e VISUALMENTE MARCANTE para a empresa: ${businessName} (${businessIndustry}).
+    const systemPrompt = `Você é um especialista em Marketing Digital e Social Media no idioma ${language}.
+Seu objetivo é criar conteúdo viral e engajador para Instagram para a empresa: ${businessName} (${businessIndustry}).
 ${businessContext}
 
 INSTRUÇÕES DE RESPOSTA:
@@ -81,22 +81,8 @@ Você DEVE retornar APENAS um objeto JSON válido (sem markdown, sem \`\`\`) seg
   "subHeadline": "Subtítulo ou Chamada para Ação curta (Max 8 palavras)",
   "caption": "Legenda completa para o post, engajadora e bem formatada com quebras de linha.",
   "hashtags": ["#hashtag1", "#hashtag2", "#hashtag3", "#hashtag4", "#hashtag5"],
-  "imagePrompt": "PROMPT DETALHADO EM INGLÊS - MUITO IMPORTANTE"
-}
-
-REGRAS PARA O imagePrompt (CRÍTICO - SIGA À RISCA):
-O imagePrompt deve ser uma descrição ULTRA-DETALHADA em inglês para gerar uma imagem de ALTO IMPACTO VISUAL estilo publicidade profissional.
-
-INCLUA OBRIGATORIAMENTE:
-1. CORES VIBRANTES: Especifique uma paleta de cores marcante (ex: "vibrant yellow and electric blue gradient background", "bold red and orange tones", "neon green accents")
-2. ILUMINAÇÃO DRAMÁTICA: Use termos como "dramatic studio lighting", "golden hour glow", "cinematic lighting with rim light", "high contrast lighting"
-3. COMPOSIÇÃO PROFISSIONAL: "rule of thirds composition", "dynamic diagonal lines", "centered subject with bokeh background"
-4. ESTILO VISUAL: "advertising photography style", "commercial product shot", "editorial magazine quality", "social media marketing aesthetic"
-5. ATMOSFERA: "energetic and dynamic mood", "premium luxury feel", "urgent promotional vibe", "modern and bold atmosphere"
-6. DETALHES TÉCNICOS: "8K ultra HD quality", "sharp focus", "professional color grading", "depth of field"
-
-EVITE: Imagens genéricas, fundos brancos simples, fotos de banco de imagens comuns.
-BUSQUE: Visuais que PARAM O SCROLL, cores que CHAMAM ATENÇÃO, composições MEMORÁVEIS.`;
+  "imagePrompt": "Descrição detalhada em inglês para gerar uma imagem profissional relacionada ao tema. Seja específico sobre cores, ambiente, objetos e estilo visual."
+}`;
 
     const userPrompt = `Tópico do Post: ${topic}
 Tom de Voz: ${tone}
@@ -148,77 +134,22 @@ export const generateCardImage = async (
   aiOptimizedPrompt?: string
 ): Promise<string> => {
   try {
+    // Criar prompt para a imagem
+    let atmosphere = "professional lighting, clean composition";
     const t = tone.toLowerCase();
-    
-    // Paletas de cores vibrantes por tom
-    const colorPalettes: Record<string, string> = {
-      luxuoso: "rich gold and deep black color scheme, champagne tones, metallic accents, warm amber highlights",
-      minimalista: "clean white with bold accent color pop, monochromatic with single vibrant highlight, elegant contrast",
-      divertido: "vibrant rainbow colors, electric blue and hot pink, neon yellow and orange gradient, playful color explosion",
-      urgente: "bold red and yellow warning colors, high contrast black and gold, urgent orange and white, attention-grabbing crimson",
-      amigável: "warm sunset orange and teal, friendly blue and coral, inviting green and cream tones",
-      profissional: "corporate blue gradient with gold accents, sleek silver and navy, modern teal and charcoal"
-    };
 
-    // Atmosferas cinematográficas por tom
-    const atmospheres: Record<string, string> = {
-      luxuoso: "cinematic golden hour lighting, elegant bokeh background, premium studio setup, luxury magazine editorial style, sophisticated rim lighting",
-      minimalista: "soft diffused natural light, clean negative space, subtle shadows, Scandinavian aesthetic, zen-like calm atmosphere",
-      divertido: "energetic colorful lighting, dynamic motion blur effects, party atmosphere, vibrant neon glow, festival energy",
-      urgente: "dramatic high contrast lighting, bold spotlight effect, dynamic action freeze frame, intense promotional energy, flash sale atmosphere",
-      amigável: "warm inviting natural light, cozy lifestyle setting, approachable and welcoming mood, authentic candid feel",
-      profissional: "corporate studio lighting, sharp professional focus, business magazine quality, confident executive atmosphere"
-    };
-
-    // Determinar paleta e atmosfera baseado no tom
-    let colorPalette = colorPalettes.profissional;
-    let atmosphere = atmospheres.profissional;
-    
-    for (const [key, value] of Object.entries(colorPalettes)) {
-      if (t.includes(key)) {
-        colorPalette = value;
-        atmosphere = atmospheres[key];
-        break;
-      }
-    }
-
-    // Usar a cor da marca como referência se disponível
-    const brandColorHint = profile.primaryColor 
-      ? `incorporating brand color similar to ${profile.primaryColor} as accent` 
-      : "";
-
-    // Estilo visual base para todas as imagens
-    const visualStyle = `
-      advertising photography masterpiece,
-      social media marketing visual,
-      scroll-stopping composition,
-      ${colorPalette},
-      ${atmosphere},
-      ${brandColorHint},
-      dynamic diagonal composition,
-      professional color grading,
-      8K ultra high definition,
-      sharp focus with cinematic depth of field,
-      dramatic visual impact,
-      modern bold aesthetic,
-      absolutely no text or watermarks
-    `.replace(/\s+/g, ' ').trim();
+    if (t.includes('luxuoso')) atmosphere = "golden hour lighting, elegant, premium, sophisticated, luxury";
+    else if (t.includes('minimalista')) atmosphere = "soft light, minimalist, clean, white space, simple";
+    else if (t.includes('divertido')) atmosphere = "vibrant colors, energetic, playful, bright, fun";
+    else if (t.includes('urgente')) atmosphere = "high contrast, bold, dramatic, attention-grabbing, urgent";
 
     let finalPrompt = "";
-    
     if (customPrompt && !customPrompt.startsWith('manual_upload:')) {
-      // Prompt customizado do usuário + melhorias visuais
-      finalPrompt = `${customPrompt}. Style: ${visualStyle}`;
+      finalPrompt = `${customPrompt}, ${atmosphere}, professional photography, no text, no watermark, high quality`;
     } else if (aiOptimizedPrompt) {
-      // Prompt otimizado pela IA + melhorias visuais
-      finalPrompt = `${aiOptimizedPrompt}. Enhanced with: ${visualStyle}`;
+      finalPrompt = `${aiOptimizedPrompt}, ${atmosphere}, professional photography, no text, no watermark, high quality`;
     } else {
-      // Prompt gerado automaticamente
-      finalPrompt = `
-        Stunning professional photo for ${profile.industry || 'business'} advertising campaign.
-        Subject: ${topic}.
-        ${visualStyle}
-      `.replace(/\s+/g, ' ').trim();
+      finalPrompt = `Professional photo of ${topic}, ${profile.industry || 'business'} context, ${atmosphere}, high quality, no text, no watermark`;
     }
 
     // Chamar a API de Imagens xAI via Vercel
@@ -247,8 +178,8 @@ const generateCarouselScript = async (
   slidesCount: number
 ): Promise<{ main_caption: string; hashtags: string[]; slides: { headline: string; sub_headline: string; image_prompt: string }[] }> => {
   
-  const systemPrompt = `Você é um Diretor de Arte e roteirista de conteúdo especialista em Marketing Digital para Instagram no idioma ${language}.
-Sua tarefa é criar um roteiro de carrossel VISUALMENTE IMPACTANTE de ${slidesCount} slides para a empresa: ${profile.name} (${profile.industry}).
+  const systemPrompt = `Você é um roteirista de conteúdo especialista em Marketing Digital para o Instagram no idioma ${language}.
+Sua tarefa é criar um roteiro de carrossel de ${slidesCount} slides para a empresa: ${profile.name} (${profile.industry}).
 Contexto: ${profile.description}
 
 INSTRUÇÕES DE RESPOSTA:
@@ -260,26 +191,11 @@ Retorne APENAS um objeto JSON válido (sem markdown, sem \`\`\`) seguindo este e
     {
       "headline": "Título do slide (Max 5 palavras)",
       "sub_headline": "Subtítulo do slide (Max 8 palavras)",
-      "image_prompt": "PROMPT VISUAL DETALHADO EM INGLÊS"
+      "image_prompt": "Descrição detalhada em inglês para gerar uma imagem profissional para este slide."
     }
   ]
 }
-O array "slides" deve ter exatamente ${slidesCount} itens.
-
-REGRAS CRÍTICAS PARA CADA image_prompt:
-Cada slide deve ter um prompt ULTRA-DETALHADO em inglês que gere imagens de ALTO IMPACTO VISUAL.
-
-INCLUA EM CADA PROMPT:
-1. CORES VIBRANTES: Paleta específica (ex: "electric blue and golden yellow", "vibrant orange gradient", "neon accents on dark background")
-2. ILUMINAÇÃO DRAMÁTICA: "cinematic rim lighting", "dramatic studio flash", "golden hour backlight", "high contrast spotlight"
-3. ESTILO PUBLICITÁRIO: "advertising campaign quality", "commercial product photography", "editorial magazine style"
-4. COMPOSIÇÃO DINÂMICA: "dynamic angle", "rule of thirds", "leading lines", "dramatic perspective"
-5. ATMOSFERA: "energetic mood", "premium feel", "urgent promotional vibe"
-6. QUALIDADE: "8K ultra HD", "professional color grading", "sharp focus"
-
-IMPORTANTE: Mantenha COERÊNCIA VISUAL entre os slides (mesma paleta de cores e estilo), mas varie os ângulos e composições para criar dinamismo.
-EVITE: Imagens genéricas ou sem personalidade.
-BUSQUE: Visuais que PARAM O SCROLL e contam uma história visual progressiva.`;
+O array "slides" deve ter exatamente ${slidesCount} itens.`;
 
   const userPrompt = `Tópico Principal: "${topic}"
 Tom de Voz: ${tone}
