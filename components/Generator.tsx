@@ -515,13 +515,13 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             textContent = (
                 <div className="flex flex-col items-center gap-2 transform -rotate-2">
                     <div className="bg-red-600 px-6 py-2 shadow-lg skew-x-[-10deg]">
-                         <h2 className="text-4xl md:text-5xl font-black text-white uppercase tracking-tighter" style={{ fontFamily: '"Anton", sans-serif' }}>
+                         <h2 className="text-4xl md:text-5xl font-black text-white uppercase tracking-tighter whitespace-pre-line" style={{ fontFamily: '"Anton", sans-serif' }}>
                              {card.headline}
                          </h2>
                     </div>
                     {card.subHeadline && (
                         <div className="bg-white px-4 py-1 shadow-md skew-x-[-10deg]">
-                            <h3 className="text-xl md:text-2xl font-bold text-red-600 uppercase" style={{ fontFamily: '"Bebas Neue", sans-serif' }}>
+                            <h3 className="text-xl md:text-2xl font-bold text-red-600 uppercase whitespace-pre-line" style={{ fontFamily: '"Bebas Neue", sans-serif' }}>
                                 {card.subHeadline}
                             </h3>
                         </div>
@@ -532,12 +532,12 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             textContent = (
                 <div className="flex flex-col items-center text-center p-6">
                     <div className="border-t border-b border-white/60 py-4 px-2 mb-2">
-                        <h2 className="text-3xl md:text-5xl italic font-serif" style={{ color: mainColor, fontFamily: '"Playfair Display", serif', textShadow: adaptiveShadow }}>
+                        <h2 className="text-3xl md:text-5xl italic font-serif whitespace-pre-line" style={{ color: mainColor, fontFamily: '"Playfair Display", serif', textShadow: adaptiveShadow }}>
                             {card.headline}
                         </h2>
                     </div>
                     {card.subHeadline && (
-                        <h3 className="text-sm md:text-base tracking-[0.2em] uppercase font-light mt-2" style={{ color: mainColor, fontFamily: '"Montserrat", sans-serif', textShadow: adaptiveShadow }}>
+                        <h3 className="text-sm md:text-base tracking-[0.2em] uppercase font-light mt-2 whitespace-pre-line" style={{ color: mainColor, fontFamily: '"Montserrat", sans-serif', textShadow: adaptiveShadow }}>
                             {card.subHeadline}
                         </h3>
                     )}
@@ -547,10 +547,10 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             textContent = (
                 <div className="flex flex-col items-center gap-1">
                      <div className="bg-white px-3 py-1 rounded-md shadow-sm mb-1">
-                         <h3 className="text-sm font-bold text-black uppercase tracking-wider">{card.subHeadline || 'CONFIRA'}</h3>
+                         <h3 className="text-sm font-bold text-black uppercase tracking-wider whitespace-pre-line">{card.subHeadline || 'CONFIRA'}</h3>
                      </div>
                      <div className="px-4 py-2 rounded-lg" style={{ backgroundColor: card.textColor === 'brand' ? primaryColor : '#FFE800' }}>
-                         <h2 className="text-2xl md:text-4xl font-extrabold text-black leading-tight text-center" style={{ fontFamily: '"Montserrat", sans-serif' }}>
+                         <h2 className="text-2xl md:text-4xl font-extrabold text-black leading-tight text-center whitespace-pre-line" style={{ fontFamily: '"Montserrat", sans-serif' }}>
                              {card.headline}
                          </h2>
                      </div>
@@ -565,7 +565,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                     : `0 0 5px #fff, 0 0 15px ${primaryColor}`;
             textContent = (
                 <div className="flex flex-col items-center text-center">
-                    <h2 className="text-4xl md:text-6xl font-bold" 
+                    <h2 className="text-4xl md:text-6xl font-bold whitespace-pre-line" 
                         style={{ 
                             color: mainColor,
                             fontFamily: '"Bebas Neue", sans-serif',
@@ -575,7 +575,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                     </h2>
                     {card.subHeadline && (
                         <div className="mt-2 border border-white/50 px-4 py-1 rounded-full bg-black/30 backdrop-blur-sm">
-                             <h3 className="text-lg font-medium text-white tracking-widest uppercase">
+                             <h3 className="text-lg font-medium text-white tracking-widest uppercase whitespace-pre-line">
                                  {card.subHeadline}
                              </h3>
                         </div>
@@ -585,7 +585,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
         case 'handwritten':
             textContent = (
                 <div className="flex flex-col items-center text-center transform -rotate-1">
-                    <h2 className="text-4xl md:text-5xl leading-tight" 
+                    <h2 className="text-4xl md:text-5xl leading-tight whitespace-pre-line" 
                         style={{ 
                             color: mainColor,
                             fontFamily: '"Permanent Marker", cursive',
@@ -594,7 +594,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                         {card.headline}
                     </h2>
                     {card.subHeadline && (
-                         <h3 className="text-2xl mt-2 text-yellow-300" style={{ fontFamily: '"Pacifico", cursive', textShadow: '1px 1px 2px rgba(0,0,0,0.8)' }}>
+                         <h3 className="text-2xl mt-2 text-yellow-300 whitespace-pre-line" style={{ fontFamily: '"Pacifico", cursive', textShadow: '1px 1px 2px rgba(0,0,0,0.8)' }}>
                              {card.subHeadline}
                          </h3>
                     )}
@@ -603,12 +603,12 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
         case 'minimal':
             textContent = (
                 <div className="flex flex-col items-start text-left pl-8 border-l-4" style={{ borderColor: primaryColor }}>
-                    <h2 className="text-4xl md:text-5xl font-light leading-tight" 
+                    <h2 className="text-4xl md:text-5xl font-light leading-tight whitespace-pre-line" 
                         style={{ color: mainColor, fontFamily: '"Inter", sans-serif', textShadow: adaptiveShadow }}>
                         {card.headline}
                     </h2>
                     {card.subHeadline && (
-                        <h3 className="text-base font-bold uppercase tracking-widest mt-2" style={{ color: primaryColor, textShadow: adaptiveShadow }}>
+                        <h3 className="text-base font-bold uppercase tracking-widest mt-2 whitespace-pre-line" style={{ color: primaryColor, textShadow: adaptiveShadow }}>
                             {card.subHeadline}
                         </h3>
                     )}
@@ -619,11 +619,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                 <div className="relative flex items-center justify-center">
                     <div className="absolute inset-0 rounded-full border-2 border-dashed border-white/50 animate-spin-slow" style={{ animationDuration: '20s' }}></div>
                     <div className="bg-transparent p-10 rounded-full border border-white/20 flex flex-col items-center justify-center aspect-square text-center shadow-xl bg-black/10 backdrop-blur-[2px]">
-                        <h2 className="text-4xl md:text-6xl font-black text-white leading-none mb-2" style={{ fontFamily: '"Montserrat", sans-serif' }}>
+                        <h2 className="text-4xl md:text-6xl font-black text-white leading-none mb-2 whitespace-pre-line" style={{ fontFamily: '"Montserrat", sans-serif' }}>
                             {card.headline}
                         </h2>
                         {card.subHeadline && <div className="h-0.5 w-1/2 bg-white/50 my-2"></div>}
-                        {card.subHeadline && <h3 className="text-lg md:text-xl font-bold text-yellow-400 uppercase tracking-wide">{card.subHeadline}</h3>}
+                        {card.subHeadline && <h3 className="text-lg md:text-xl font-bold text-yellow-400 uppercase tracking-wide whitespace-pre-line">{card.subHeadline}</h3>}
                     </div>
                 </div>
             ); break;
@@ -631,13 +631,13 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             textContent = (
                 <div className="flex flex-col items-center gap-2 w-full px-4">
                     <div className="px-6 py-2 w-full text-center" style={{ backgroundColor: profile.secondaryColor }}>
-                         <h2 className="text-2xl md:text-3xl font-black text-white leading-none" style={{ fontFamily: '"Montserrat", sans-serif' }}>
+                         <h2 className="text-2xl md:text-3xl font-black text-white leading-none whitespace-pre-line" style={{ fontFamily: '"Montserrat", sans-serif' }}>
                              {card.headline}
                          </h2>
                     </div>
                     {card.subHeadline && (
                         <div className="px-6 py-2 w-full text-center" style={{ backgroundColor: profile.secondaryColor }}>
-                            <h3 className="text-sm font-bold text-white uppercase tracking-wide" style={{ fontFamily: '"Montserrat", sans-serif' }}>
+                            <h3 className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line" style={{ fontFamily: '"Montserrat", sans-serif' }}>
                                 {card.subHeadline}
                             </h3>
                         </div>
@@ -648,12 +648,12 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
         default:
             textContent = (
                 <div className="flex flex-col items-center text-center px-4">
-                    <h2 className="text-3xl md:text-4xl font-extrabold leading-tight" 
+                    <h2 className="text-3xl md:text-4xl font-extrabold leading-tight whitespace-pre-line" 
                         style={{ color: mainColor, fontFamily: '"Inter", sans-serif', textShadow: adaptiveShadow }}>
                         {card.headline}
                     </h2>
                     {card.subHeadline && (
-                        <h3 className="text-lg md:text-xl font-semibold mt-2 opacity-90" style={{ color: mainColor, textShadow: adaptiveShadow }}>
+                        <h3 className="text-lg md:text-xl font-semibold mt-2 opacity-90 whitespace-pre-line" style={{ color: mainColor, textShadow: adaptiveShadow }}>
                             {card.subHeadline}
                         </h3>
                     )}
