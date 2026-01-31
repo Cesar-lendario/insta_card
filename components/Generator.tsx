@@ -513,15 +513,15 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
     switch (card.textStyle) {
         case 'retail':
             textContent = (
-                <div className="flex flex-col items-center gap-2 transform -rotate-2">
-                    <div className="bg-red-600 px-6 py-2 shadow-lg skew-x-[-10deg]">
-                         <h2 className="text-4xl md:text-5xl font-black text-white uppercase tracking-tighter whitespace-pre-line" style={{ fontFamily: '"Anton", sans-serif' }}>
+                <div className="flex flex-col items-center gap-3 transform -rotate-2">
+                    <div className="bg-red-600 px-8 py-3 shadow-lg skew-x-[-5deg]">
+                         <h2 className="text-3xl md:text-4xl font-black text-white uppercase tracking-wide whitespace-pre-line leading-tight" style={{ fontFamily: '"Anton", sans-serif' }}>
                              {card.headline}
                          </h2>
                     </div>
                     {card.subHeadline && (
-                        <div className="bg-white px-4 py-1 shadow-md skew-x-[-10deg]">
-                            <h3 className="text-xl md:text-2xl font-bold text-red-600 uppercase whitespace-pre-line" style={{ fontFamily: '"Bebas Neue", sans-serif' }}>
+                        <div className="bg-white px-6 py-2 shadow-md skew-x-[-5deg]">
+                            <h3 className="text-lg md:text-xl font-bold text-red-600 uppercase tracking-wider whitespace-pre-line" style={{ fontFamily: '"Bebas Neue", sans-serif' }}>
                                 {card.subHeadline}
                             </h3>
                         </div>
