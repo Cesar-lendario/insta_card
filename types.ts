@@ -36,6 +36,7 @@ export interface GeneratedContent {
   textPosition: 'top' | 'center' | 'bottom';
   textStyle: TextStyleId;
   logoPosition: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+  logoDisplayMode: 'logo-name' | 'logo-only'; // Exibir logo com nome ou apenas logo
 }
 
 export interface NavigationItem {
@@ -66,4 +67,5 @@ export interface GeneratorState {
   textPosition: 'top' | 'center' | 'bottom';
   textStyle: TextStyleId;
   logoPosition: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+  logoDisplayMode: 'logo-name' | 'logo-only'; // Exibir logo com nome ou apenas logo
 }

@@ -27,6 +27,7 @@ const initialGeneratorState: GeneratorState = {
   textPosition: 'bottom',
   textStyle: 'modern',
   logoPosition: 'top-left',
+  logoDisplayMode: 'logo-name',
 };
 
 

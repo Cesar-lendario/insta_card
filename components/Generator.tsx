@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { BusinessProfile, GeneratedContent, GeneratorState, TextStyleId } from '../types';
 import { FORMATS, TONES, LANGUAGES } from '../constants';
 import { generateCards, generateCardText } from '../services/geminiService';
-import { Sparkles, Download, Copy, RefreshCw, Share2, Type, Palette, Pencil, Image as ImageIcon, Upload, X, PenTool, ArrowUpToLine, ArrowDownToLine, AlignVerticalJustifyCenter, Shuffle, Highlighter, BoxSelect, AlertCircle, LayoutTemplate, AlertTriangle, ArrowUpLeft, ArrowUpRight, ArrowDownRight, ArrowDownLeft, Info, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Sparkles, Download, Copy, RefreshCw, Share2, Type, Palette, Pencil, Image as ImageIcon, Upload, X, PenTool, ArrowUpToLine, ArrowDownToLine, AlignVerticalJustifyCenter, Shuffle, Highlighter, BoxSelect, AlertCircle, LayoutTemplate, AlertTriangle, ArrowUpLeft, ArrowUpRight, ArrowDownRight, ArrowDownLeft, Info, ChevronLeft, ChevronRight, Tag, Circle } from 'lucide-react';
 // @ts-ignore
 import html2canvas from 'html2canvas';
 import useAutoResizeTextarea from '../hooks/useAutoResizeTextarea';
@@ -116,6 +116,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
     textPosition,
     textStyle,
     logoPosition,
+    logoDisplayMode,
   } = generatorState;
 
   const [isDownloading, setIsDownloading] = useState(false);
@@ -151,6 +152,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
         textPosition: activeSlide.textPosition,
         textStyle: activeSlide.textStyle,
         logoPosition: activeSlide.logoPosition,
+        logoDisplayMode: activeSlide.logoDisplayMode || 'logo-name',
       }));
     } else if (result && result.length > 0) { // If result exists but index is out of bounds
       setActiveSlideIndex(0);
@@ -1021,6 +1023,24 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                           <button onClick={() => handleDesignChange('logoPosition', 'bottom-left')} className={`p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 ${logoPosition === 'bottom-left' ? 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400' : ''}`} title="Logo: Canto Inferior Esquerdo"><ArrowDownLeft size={18} /></button>
                           <button onClick={() => handleDesignChange('logoPosition', 'bottom-right')} className={`p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 ${logoPosition === 'bottom-right' ? 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400' : ''}`} title="Logo: Canto Inferior Direito"><ArrowDownRight size={18} /></button>
                        </div>
+
+                       {/* Logo Display Mode Toggle */}
+                       <div className="flex items-center gap-1 border-l border-slate-200 dark:border-slate-800 pl-3">
+                          <button 
+                            onClick={() => handleDesignChange('logoDisplayMode', 'logo-name')} 
+                            className={`p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 ${logoDisplayMode === 'logo-name' ? 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400' : ''}`} 
+                            title="Logo + Nome da Empresa"
+                          >
+                            <Tag size={18} />
+                          </button>
+                          <button 
+                            onClick={() => handleDesignChange('logoDisplayMode', 'logo-only')} 
+                            className={`p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 ${logoDisplayMode === 'logo-only' ? 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400' : ''}`} 
+                            title="Apenas Logo"
+                          >
+                            <Circle size={18} />
+                          </button>
+                       </div>
                    </div>
                </div>
             </div>
@@ -1075,10 +1095,26 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                   }}
                 />
                 
-                <div className={`absolute bg-white/90 dark:bg-black/70 backdrop-blur-sm px-3 py-1.5 rounded-lg shadow-sm flex items-center gap-2 z-10 ${getLogoPositionClass(activeCard)}`}>
-                  {profile.logoUrl && <img src={profile.logoUrl} className="w-6 h-6 rounded-full object-cover" crossOrigin="anonymous" />}
-                  <span className="text-xs font-bold text-slate-900 dark:text-white">{profile.name || 'Sua Empresa'}</span>
-                </div>
+                {/* Logo com modo de exibição: logo-name ou logo-only */}
+                {(activeCard.logoDisplayMode || 'logo-name') === 'logo-name' ? (
+                  <div className={`absolute bg-white/90 dark:bg-black/70 backdrop-blur-sm px-3 py-1.5 rounded-lg shadow-sm flex items-center gap-2 z-10 ${getLogoPositionClass(activeCard)}`}>
+                    {profile.logoUrl && <img src={profile.logoUrl} className="w-6 h-6 rounded-full object-cover" crossOrigin="anonymous" />}
+                    <span className="text-xs font-bold text-slate-900 dark:text-white">{profile.name || 'Sua Empresa'}</span>
+                  </div>
+                ) : (
+                  <div className={`absolute z-10 ${getLogoPositionClass(activeCard)}`}>
+                    {profile.logoUrl ? (
+                      <img src={profile.logoUrl} className="w-10 h-10 rounded-full object-cover shadow-lg border-2 border-white/80" crossOrigin="anonymous" />
+                    ) : (
+                      <div 
+                        className="w-10 h-10 rounded-full flex items-center justify-center shadow-lg border-2 border-white/80 text-white font-bold text-sm"
+                        style={{ backgroundColor: profile.primaryColor }}
+                      >
+                        {profile.name ? profile.name.substring(0, 2).toUpperCase() : 'ME'}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {renderTextOverlay(activeCard)}
               </div>

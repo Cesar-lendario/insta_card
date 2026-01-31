@@ -271,6 +271,7 @@ const generateSingleCard = async (
     textPosition: 'bottom',
     textStyle: getDefaultTextStyle(tone),
     logoPosition: 'top-left',
+    logoDisplayMode: 'logo-name',
   };
 };
 
@@ -307,6 +308,7 @@ const generateInstaCardCarousel = async (
     textPosition: 'bottom',
     textStyle: defaultTextStyle,
     logoPosition: 'top-left',
+    logoDisplayMode: 'logo-name',
   }));
 };
 
@@ -346,6 +348,7 @@ export const generateCards = async (
       textPosition: 'bottom',
       textStyle: getDefaultTextStyle(tone),
       logoPosition: 'top-left',
+      logoDisplayMode: 'logo-name',
     }];
   }
 
