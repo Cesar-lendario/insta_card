@@ -1112,13 +1112,13 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                   <div className={`absolute z-10 ${getLogoPositionClass(activeCard)}`}>
                     {profile.logoUrl ? (
                       <div 
-                        className="w-[60px] h-[60px]"
+                        className="w-[60px] h-[60px] rounded-full overflow-hidden"
                         style={{ 
                           backgroundImage: `url(${profile.logoUrl})`,
-                          backgroundSize: 'contain',
+                          backgroundSize: 'cover',
                           backgroundRepeat: 'no-repeat',
                           backgroundPosition: 'center',
-                          filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))'
+                          boxShadow: '0 2px 6px rgba(0,0,0,0.3)'
                         }}
                       />
                     ) : (
