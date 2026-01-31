@@ -1098,7 +1098,14 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                 {/* Logo com modo de exibição: logo-name ou logo-only */}
                 {(activeCard.logoDisplayMode || 'logo-name') === 'logo-name' ? (
                   <div className={`absolute bg-white/90 dark:bg-black/70 backdrop-blur-sm px-3 py-1.5 rounded-lg shadow-sm flex items-center gap-2 z-10 ${getLogoPositionClass(activeCard)}`}>
-                    {profile.logoUrl && <img src={profile.logoUrl} className="w-6 h-6 rounded-full object-cover" crossOrigin="anonymous" />}
+                    {profile.logoUrl && (
+                      <img 
+                        src={profile.logoUrl} 
+                        className="w-9 h-9 rounded-full object-contain" 
+                        crossOrigin="anonymous"
+                        style={{ imageRendering: 'high-quality' }}
+                      />
+                    )}
                     <span className="text-xs font-bold text-slate-900 dark:text-white">{profile.name || 'Sua Empresa'}</span>
                   </div>
                 ) : (
