@@ -132,10 +132,14 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
   const topicRef = useRef<HTMLTextAreaElement>(null);
   const customImagePromptRef = useRef<HTMLTextAreaElement>(null);
   const editableCaptionRef = useRef<HTMLTextAreaElement>(null);
+  const editableHeadlineRef = useRef<HTMLTextAreaElement>(null);
+  const editableSubHeadlineRef = useRef<HTMLTextAreaElement>(null);
 
   useAutoResizeTextarea(topicRef, topic);
   useAutoResizeTextarea(customImagePromptRef, customImagePrompt);
   useAutoResizeTextarea(editableCaptionRef, editableCaption);
+  useAutoResizeTextarea(editableHeadlineRef, editableHeadline);
+  useAutoResizeTextarea(editableSubHeadlineRef, editableSubHeadline);
 
   // When result is created, or when slide changes, sync the UI controls
   useEffect(() => {
@@ -948,24 +952,26 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             
             <div className="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col gap-3">
                <div className="flex flex-col gap-2 w-full">
-                   <div className="flex items-center gap-2">
-                       <Type className="text-slate-400 dark:text-slate-500 shrink-0" size={16}/>
-                       <input 
-                          type="text" 
+                   <div className="flex items-start gap-2">
+                       <Type className="text-slate-400 dark:text-slate-500 shrink-0 mt-1" size={16}/>
+                       <textarea 
+                          ref={editableHeadlineRef}
                           value={editableHeadline}
                           onChange={(e) => handleEditableTextChange('headline', e.target.value)}
-                          className="flex-1 outline-none text-slate-700 dark:text-slate-200 font-bold bg-transparent min-w-0 border-b border-transparent focus:border-blue-200 dark:focus:border-blue-800"
+                          className="flex-1 outline-none text-slate-700 dark:text-slate-200 font-bold bg-transparent min-w-0 border-b border-transparent focus:border-blue-200 dark:focus:border-blue-800 resize-none overflow-hidden"
                           placeholder="Editar título da imagem (Manchete)..."
+                          rows={1}
                        />
                    </div>
-                   <div className="flex items-center gap-2">
-                       <Type className="text-slate-300 dark:text-slate-600 shrink-0" size={14}/>
-                       <input 
-                          type="text" 
+                   <div className="flex items-start gap-2">
+                       <Type className="text-slate-300 dark:text-slate-600 shrink-0 mt-0.5" size={14}/>
+                       <textarea 
+                          ref={editableSubHeadlineRef}
                           value={editableSubHeadline}
                           onChange={(e) => handleEditableTextChange('subHeadline', e.target.value)}
-                          className="flex-1 outline-none text-slate-500 dark:text-slate-400 font-medium text-sm bg-transparent min-w-0 border-b border-transparent focus:border-blue-200 dark:focus:border-blue-800"
+                          className="flex-1 outline-none text-slate-500 dark:text-slate-400 font-medium text-sm bg-transparent min-w-0 border-b border-transparent focus:border-blue-200 dark:focus:border-blue-800 resize-none overflow-hidden"
                           placeholder="Editar subtítulo da imagem..."
+                          rows={1}
                        />
                    </div>
                </div>
