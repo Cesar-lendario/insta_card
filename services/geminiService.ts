@@ -1,9 +1,41 @@
 import { BusinessProfile, GeneratedContent, CardFormat, TextStyleId } from "../types";
 
 /**
- * Chama a API de texto via Vercel Serverless Function (evita CORS)
+ * Chama a API de texto - usa API direta em dev, serverless em produção
  */
 const callGrokAPI = async (systemPrompt: string, userPrompt: string): Promise<string> => {
+  // @ts-ignore - Vite define
+  const apiKey = typeof process !== 'undefined' && process.env?.XAI_API_KEY;
+  
+  // Se temos a API key no cliente (dev mode), chamar diretamente
+  if (apiKey) {
+    const response = await fetch("https://api.x.ai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt }
+        ],
+        model: "grok-3",
+        stream: false,
+        temperature: 0.7
+      })
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`xAI API Error: ${response.status} - ${errorText}`);
+    }
+
+    const data = await response.json();
+    return data.choices[0]?.message?.content || "";
+  }
+  
+  // Fallback para serverless function (produção)
   const response = await fetch("/api/generate-text", {
     method: "POST",
     headers: {
@@ -22,10 +54,43 @@ const callGrokAPI = async (systemPrompt: string, userPrompt: string): Promise<st
 };
 
 /**
- * Chama a API de imagens via Vercel Serverless Function (evita CORS)
+ * Chama a API de imagens - usa API direta em dev, serverless em produção
  * Usa o modelo grok-2-image-1212 da xAI
  */
 const callImageAPI = async (prompt: string): Promise<string> => {
+  // @ts-ignore - Vite define
+  const apiKey = typeof process !== 'undefined' && process.env?.XAI_API_KEY;
+  
+  // Se temos a API key no cliente (dev mode), chamar diretamente
+  if (apiKey) {
+    const response = await fetch("https://api.x.ai/v1/images/generations", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model: "grok-2-image-1212",
+        prompt: prompt,
+        n: 1,
+        response_format: "b64_json"
+      })
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`xAI Image API Error: ${response.status} - ${errorText}`);
+    }
+
+    const data = await response.json();
+    
+    if (data.data && data.data.length > 0 && data.data[0].b64_json) {
+      return `data:image/jpeg;base64,${data.data[0].b64_json}`;
+    }
+    throw new Error("No image data returned from API");
+  }
+  
+  // Fallback para serverless function (produção)
   const response = await fetch("/api/generate-image", {
     method: "POST",
     headers: {
@@ -144,6 +209,7 @@ export const generateCardImage = async (
     else if (t.includes('urgente')) atmosphere = "high contrast, bold, dramatic, attention-grabbing, urgent";
 
     let finalPrompt = "";
+    
     if (customPrompt && !customPrompt.startsWith('manual_upload:')) {
       finalPrompt = `${customPrompt}, ${atmosphere}, professional photography, no text, no watermark, high quality`;
     } else if (aiOptimizedPrompt) {

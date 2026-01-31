@@ -208,10 +208,17 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
     setIsImageLoading(true);
     
     try {
-      let finalCustomPrompt = customImagePrompt;
+      // Determinar o prompt de imagem baseado no modo
+      let finalCustomPrompt: string | undefined = undefined;
+      
       if (mode === 'upload' && uploadedImage) {
-          finalCustomPrompt = `manual_upload:${uploadedImage}`;
+        // Modo upload: usar a imagem carregada pelo usuário
+        finalCustomPrompt = `manual_upload:${uploadedImage}`;
+      } else if (mode === 'prompt' && customImagePrompt.trim()) {
+        // Modo descrição: usar o prompt customizado do usuário
+        finalCustomPrompt = customImagePrompt;
       }
+      // Modo 'ai': finalCustomPrompt fica undefined, para usar o imagePrompt gerado pela IA
 
       const generatedCards = await generateCards(
         profile,
