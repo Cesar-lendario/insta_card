@@ -1104,10 +1104,10 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                 ) : (
                   <div className={`absolute z-10 ${getLogoPositionClass(activeCard)}`}>
                     {profile.logoUrl ? (
-                      <img src={profile.logoUrl} className="w-10 h-10 rounded-full object-cover shadow-lg border-2 border-white/80" crossOrigin="anonymous" />
+                      <img src={profile.logoUrl} className="w-[60px] h-[60px] rounded-full object-cover shadow-lg border-2 border-white/80" crossOrigin="anonymous" />
                     ) : (
                       <div 
-                        className="w-10 h-10 rounded-full flex items-center justify-center shadow-lg border-2 border-white/80 text-white font-bold text-sm"
+                        className="w-[60px] h-[60px] rounded-full flex items-center justify-center shadow-lg border-2 border-white/80 text-white font-bold text-lg"
                         style={{ backgroundColor: profile.primaryColor }}
                       >
                         {profile.name ? profile.name.substring(0, 2).toUpperCase() : 'ME'}
