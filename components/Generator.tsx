@@ -578,14 +578,14 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             ); break;
         case 'sign':
             textContent = (
-                <div className="flex flex-col items-center gap-2 w-full px-4">
-                    <div className="px-6 py-2 w-full text-center" style={{ backgroundColor: profile.secondaryColor }}>
-                         <h2 className="text-2xl md:text-3xl font-black text-white leading-none whitespace-pre-line" style={{ fontFamily: '"Montserrat", sans-serif' }}>
+                <div className="flex flex-col items-center gap-2">
+                    <div className="px-6 py-2 text-center" style={{ backgroundColor: profile.secondaryColor }}>
+                         <h2 className="text-2xl md:text-3xl font-black text-white leading-tight whitespace-pre-line" style={{ fontFamily: '"Montserrat", sans-serif' }}>
                              {card.headline}
                          </h2>
                     </div>
                     {card.subHeadline && (
-                        <div className="px-6 py-2 w-full text-center" style={{ backgroundColor: profile.secondaryColor }}>
+                        <div className="px-6 py-2 text-center" style={{ backgroundColor: profile.secondaryColor }}>
                             <h3 className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line" style={{ fontFamily: '"Montserrat", sans-serif' }}>
                                 {card.subHeadline}
                             </h3>
