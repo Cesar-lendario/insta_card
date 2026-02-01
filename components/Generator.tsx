@@ -71,6 +71,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
   const [isImageLoading, setIsImageLoading] = useState(true);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [downloadProgress, setDownloadProgress] = useState<{current: number; total: number} | null>(null);
+  const [showColorPalette, setShowColorPalette] = useState(false);
   
   // Touch state for swipe navigation
   const [touchStart, setTouchStart] = useState<number | null>(null);
@@ -83,6 +84,53 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
   const editableHeadlineRef = useRef<HTMLTextAreaElement>(null);
   const editableSubHeadlineRef = useRef<HTMLTextAreaElement>(null);
   const colorPickerRef = useRef<HTMLInputElement>(null);
+  const colorPaletteRef = useRef<HTMLDivElement>(null);
+  
+  // Paleta de cores Material Design UX/UI
+  const COLOR_PALETTE = [
+    // Row 1 - Reds
+    ['#FFEBEE', '#FFCDD2', '#EF9A9A', '#E57373', '#EF5350', '#F44336', '#E53935', '#D32F2F', '#C62828', '#B71C1C'],
+    // Row 2 - Pinks
+    ['#FCE4EC', '#F8BBD9', '#F48FB1', '#F06292', '#EC407A', '#E91E63', '#D81B60', '#C2185B', '#AD1457', '#880E4F'],
+    // Row 3 - Purples
+    ['#F3E5F5', '#E1BEE7', '#CE93D8', '#BA68C8', '#AB47BC', '#9C27B0', '#8E24AA', '#7B1FA2', '#6A1B9A', '#4A148C'],
+    // Row 4 - Deep Purples
+    ['#EDE7F6', '#D1C4E9', '#B39DDB', '#9575CD', '#7E57C2', '#673AB7', '#5E35B1', '#512DA8', '#4527A0', '#311B92'],
+    // Row 5 - Indigos
+    ['#E8EAF6', '#C5CAE9', '#9FA8DA', '#7986CB', '#5C6BC0', '#3F51B5', '#3949AB', '#303F9F', '#283593', '#1A237E'],
+    // Row 6 - Blues
+    ['#E3F2FD', '#BBDEFB', '#90CAF9', '#64B5F6', '#42A5F5', '#2196F3', '#1E88E5', '#1976D2', '#1565C0', '#0D47A1'],
+    // Row 7 - Cyans
+    ['#E0F7FA', '#B2EBF2', '#80DEEA', '#4DD0E1', '#26C6DA', '#00BCD4', '#00ACC1', '#0097A7', '#00838F', '#006064'],
+    // Row 8 - Teals
+    ['#E0F2F1', '#B2DFDB', '#80CBC4', '#4DB6AC', '#26A69A', '#009688', '#00897B', '#00796B', '#00695C', '#004D40'],
+    // Row 9 - Greens
+    ['#E8F5E9', '#C8E6C9', '#A5D6A7', '#81C784', '#66BB6A', '#4CAF50', '#43A047', '#388E3C', '#2E7D32', '#1B5E20'],
+    // Row 10 - Yellows
+    ['#FFFDE7', '#FFF9C4', '#FFF59D', '#FFF176', '#FFEE58', '#FFEB3B', '#FDD835', '#FBC02D', '#F9A825', '#F57F17'],
+    // Row 11 - Oranges
+    ['#FFF3E0', '#FFE0B2', '#FFCC80', '#FFB74D', '#FFA726', '#FF9800', '#FB8C00', '#F57C00', '#EF6C00', '#E65100'],
+    // Row 12 - Deep Oranges
+    ['#FBE9E7', '#FFCCBC', '#FFAB91', '#FF8A65', '#FF7043', '#FF5722', '#F4511E', '#E64A19', '#D84315', '#BF360C'],
+    // Row 13 - Browns
+    ['#EFEBE9', '#D7CCC8', '#BCAAA4', '#A1887F', '#8D6E63', '#795548', '#6D4C41', '#5D4037', '#4E342E', '#3E2723'],
+    // Row 14 - Grays
+    ['#FAFAFA', '#F5F5F5', '#EEEEEE', '#E0E0E0', '#BDBDBD', '#9E9E9E', '#757575', '#616161', '#424242', '#212121'],
+  ];
+  
+  // Fechar paleta ao clicar fora
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (colorPaletteRef.current && !colorPaletteRef.current.contains(event.target as Node)) {
+        setShowColorPalette(false);
+      }
+    };
+    
+    if (showColorPalette) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showColorPalette]);
 
   useAutoResizeTextarea(topicRef, topic);
   useAutoResizeTextarea(customImagePromptRef, customImagePrompt);
@@ -946,7 +994,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                    </div>
 
                    <div className="flex items-center justify-between flex-wrap gap-2">
-                       <div className="flex items-center gap-2">
+                       <div className="flex items-center gap-2 relative">
                            <Palette className="text-slate-400" size={16}/>
                            <div className="flex gap-1 items-center">
                                <button onClick={() => handleDesignChange('textColor', 'white')} className={`w-6 h-6 rounded-full border ${textColor === 'white' ? 'ring-2 ring-blue-400' : 'border-slate-300 dark:border-slate-600'} bg-white`} title="Texto Branco"></button>
@@ -960,22 +1008,55 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                                        title={`Cor atual: ${textColor}`}
                                    />
                                )}
-                               {/* Botão para abrir o color picker */}
-                               <input 
-                                   ref={colorPickerRef}
-                                   type="color" 
-                                   value={textColor.startsWith('#') ? textColor : '#ffffff'}
-                                   onChange={(e) => handleDesignChange('textColor', e.target.value)}
-                                   className="sr-only"
-                               />
+                               {/* Botão para abrir a paleta de cores */}
                                <button 
-                                   onClick={() => colorPickerRef.current?.click()}
-                                   className={`p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700`}
-                                   title="Escolher cor personalizada"
+                                   onClick={() => setShowColorPalette(!showColorPalette)}
+                                   className={`p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 ${showColorPalette ? 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 border-blue-300' : ''}`}
+                                   title="Abrir paleta de cores"
                                >
                                    <Pipette size={14} />
                                </button>
                            </div>
+                           
+                           {/* Paleta de cores Material Design */}
+                           {showColorPalette && (
+                               <div 
+                                   ref={colorPaletteRef}
+                                   className="absolute top-full left-0 mt-2 p-3 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 z-50 animate-in fade-in zoom-in-95 duration-200"
+                               >
+                                   <div className="flex flex-col gap-1">
+                                       {COLOR_PALETTE.map((row, rowIndex) => (
+                                           <div key={rowIndex} className="flex gap-0.5">
+                                               {row.map((color, colIndex) => (
+                                                   <button
+                                                       key={`${rowIndex}-${colIndex}`}
+                                                       onClick={() => {
+                                                           handleDesignChange('textColor', color);
+                                                           setShowColorPalette(false);
+                                                       }}
+                                                       className={`w-5 h-5 rounded-sm hover:scale-125 hover:z-10 transition-transform ${textColor === color ? 'ring-2 ring-blue-500 ring-offset-1' : ''}`}
+                                                       style={{ backgroundColor: color }}
+                                                       title={color}
+                                                   />
+                                               ))}
+                                           </div>
+                                       ))}
+                                   </div>
+                                   <div className="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700 flex items-center gap-2">
+                                       <span className="text-xs text-slate-500 dark:text-slate-400">Personalizada:</span>
+                                       <input 
+                                           ref={colorPickerRef}
+                                           type="color" 
+                                           value={textColor.startsWith('#') ? textColor : '#ffffff'}
+                                           onChange={(e) => {
+                                               handleDesignChange('textColor', e.target.value);
+                                           }}
+                                           className="w-8 h-6 rounded cursor-pointer border border-slate-300 dark:border-slate-600"
+                                       />
+                                       <span className="text-xs text-slate-600 dark:text-slate-300 font-mono">{textColor.startsWith('#') ? textColor : ''}</span>
+                                   </div>
+                               </div>
+                           )}
                        </div>
 
                        <div className="flex items-center gap-1 border-l border-slate-200 dark:border-slate-800 pl-3">
