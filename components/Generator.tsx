@@ -73,7 +73,7 @@ const isLightColor = (hexColor: string): boolean => {
  * Retorna a sombra de texto apropriada baseada na cor do texto.
  * Garante legibilidade em qualquer fundo.
  */
-const getAdaptiveTextShadow = (textColor: 'white' | 'black' | 'brand', brandColor: string): string => {
+const getAdaptiveTextShadow = (textColor: string, brandColor: string): string => {
   if (textColor === 'black') {
     // Texto preto: sombra clara para contraste
     return '1px 1px 2px rgba(255,255,255,0.8), 0 0 8px rgba(255,255,255,0.4)';
@@ -90,7 +90,23 @@ const getAdaptiveTextShadow = (textColor: 'white' | 'black' | 'brand', brandColo
     }
   }
   
-  // Texto branco: sombra escura padrão
+  if (textColor === 'white') {
+    // Texto branco: sombra escura padrão
+    return '0 2px 10px rgba(0,0,0,0.5), 0 0 20px rgba(0,0,0,0.3)';
+  }
+  
+  // Cor personalizada (hex): sombra adaptativa baseada na luminosidade
+  if (textColor.startsWith('#')) {
+    if (isLightColor(textColor)) {
+      // Cor clara: usa sombra escura para contraste
+      return '1px 1px 3px rgba(0,0,0,0.7), 0 0 10px rgba(0,0,0,0.3)';
+    } else {
+      // Cor escura: usa sombra clara para brilho
+      return '0 0 8px rgba(255,255,255,0.5), 0 2px 4px rgba(0,0,0,0.3)';
+    }
+  }
+  
+  // Fallback: sombra escura padrão
   return '0 2px 10px rgba(0,0,0,0.5), 0 0 20px rgba(0,0,0,0.3)';
 };
 
@@ -484,8 +500,14 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
   const renderTextOverlay = (card: GeneratedContent) => {
     const primaryColor = getBrandColor();
     const isDarkText = card.textColor === 'black';
-    // Corrigido: agora considera a opção 'brand' para usar a cor primária da marca
-    const mainColor = card.textColor === 'black' ? '#000' : (card.textColor === 'brand' ? primaryColor : '#fff');
+    // Calcula a cor do texto: predefinidas (white, black, brand) ou cor personalizada (hex)
+    const mainColor = (() => {
+      if (card.textColor === 'black') return '#000';
+      if (card.textColor === 'brand') return primaryColor;
+      if (card.textColor === 'white') return '#fff';
+      // Cor personalizada (hex)
+      return card.textColor;
+    })();
     // Sombra adaptativa baseada na cor do texto para garantir legibilidade
     const adaptiveShadow = getAdaptiveTextShadow(card.textColor, primaryColor);
 
@@ -999,10 +1021,28 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                    <div className="flex items-center justify-between flex-wrap gap-2">
                        <div className="flex items-center gap-2">
                            <Palette className="text-slate-400" size={16}/>
-                           <div className="flex gap-1">
+                           <div className="flex gap-1 items-center">
                                <button onClick={() => handleDesignChange('textColor', 'white')} className={`w-6 h-6 rounded-full border ${textColor === 'white' ? 'ring-2 ring-blue-400' : 'border-slate-300 dark:border-slate-600'} bg-white`} title="Texto Branco"></button>
                                <button onClick={() => handleDesignChange('textColor', 'black')} className={`w-6 h-6 rounded-full border ${textColor === 'black' ? 'ring-2 ring-blue-400' : 'border-slate-300 dark:border-slate-600'} bg-black`} title="Texto Preto"></button>
                                <button onClick={() => handleDesignChange('textColor', 'brand')} className={`w-6 h-6 rounded-full border ${textColor === 'brand' ? 'ring-2 ring-blue-400' : 'border-slate-300 dark:border-slate-600'}`} style={{background: profile.primaryColor}} title="Cor da Marca"></button>
+                               <div className="relative">
+                                   <input 
+                                       type="color" 
+                                       value={textColor.startsWith('#') ? textColor : '#ffffff'}
+                                       onChange={(e) => handleDesignChange('textColor', e.target.value)}
+                                       className="absolute inset-0 w-6 h-6 opacity-0 cursor-pointer"
+                                       title="Escolher cor personalizada"
+                                   />
+                                   <div 
+                                       className={`w-6 h-6 rounded-full border cursor-pointer flex items-center justify-center ${!['white', 'black', 'brand'].includes(textColor) ? 'ring-2 ring-blue-400' : 'border-slate-300 dark:border-slate-600'}`}
+                                       style={{ background: !['white', 'black', 'brand'].includes(textColor) ? textColor : 'linear-gradient(135deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #8f00ff)' }}
+                                       title="Escolher cor personalizada"
+                                   >
+                                       {['white', 'black', 'brand'].includes(textColor) && (
+                                           <span className="text-white text-xs font-bold drop-shadow-md">+</span>
+                                       )}
+                                   </div>
+                               </div>
                            </div>
                        </div>
 

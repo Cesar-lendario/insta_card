@@ -32,7 +32,7 @@ export interface GeneratedContent {
   timestamp: number;
   format: CardFormat;
   // Per-card design settings
-  textColor: 'white' | 'black' | 'brand';
+  textColor: 'white' | 'black' | 'brand' | string; // Aceita cores predefinidas ou hex personalizado
   textPosition: 'top' | 'center' | 'bottom';
   textStyle: TextStyleId;
   logoPosition: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
@@ -63,7 +63,7 @@ export interface GeneratorState {
   editableSubHeadline: string;
   editableCaption: string;
   // These now represent the ACTIVE slide's settings in the UI
-  textColor: 'white' | 'black' | 'brand';
+  textColor: 'white' | 'black' | 'brand' | string; // Aceita cores predefinidas ou hex personalizado
   textPosition: 'top' | 'center' | 'bottom';
   textStyle: TextStyleId;
   logoPosition: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
