@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { BusinessProfile, GeneratedContent, GeneratorState, TextStyleId } from '../types';
 import { FORMATS, TONES, LANGUAGES } from '../constants';
 import { generateCards, generateCardText } from '../services/geminiService';
-import { Sparkles, Download, Copy, RefreshCw, Share2, Type, Palette, Pencil, Image as ImageIcon, Upload, X, PenTool, ArrowUpToLine, ArrowDownToLine, AlignVerticalJustifyCenter, Shuffle, Highlighter, BoxSelect, AlertCircle, LayoutTemplate, AlertTriangle, ArrowUpLeft, ArrowUpRight, ArrowDownRight, ArrowDownLeft, Info, ChevronLeft, ChevronRight, Tag, Circle } from 'lucide-react';
+import { Sparkles, Download, Copy, RefreshCw, Share2, Type, Palette, Pencil, Image as ImageIcon, Upload, X, PenTool, ArrowUpToLine, ArrowDownToLine, AlignVerticalJustifyCenter, Shuffle, Highlighter, BoxSelect, AlertCircle, LayoutTemplate, AlertTriangle, ArrowUpLeft, ArrowUpRight, ArrowDownRight, ArrowDownLeft, Info, ChevronLeft, ChevronRight, Tag, Circle, Pipette } from 'lucide-react';
 // @ts-ignore
 import html2canvas from 'html2canvas';
 import useAutoResizeTextarea from '../hooks/useAutoResizeTextarea';
@@ -150,6 +150,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
   const editableCaptionRef = useRef<HTMLTextAreaElement>(null);
   const editableHeadlineRef = useRef<HTMLTextAreaElement>(null);
   const editableSubHeadlineRef = useRef<HTMLTextAreaElement>(null);
+  const colorPickerRef = useRef<HTMLInputElement>(null);
 
   useAutoResizeTextarea(topicRef, topic);
   useAutoResizeTextarea(customImagePromptRef, customImagePrompt);
@@ -1025,24 +1026,29 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                                <button onClick={() => handleDesignChange('textColor', 'white')} className={`w-6 h-6 rounded-full border ${textColor === 'white' ? 'ring-2 ring-blue-400' : 'border-slate-300 dark:border-slate-600'} bg-white`} title="Texto Branco"></button>
                                <button onClick={() => handleDesignChange('textColor', 'black')} className={`w-6 h-6 rounded-full border ${textColor === 'black' ? 'ring-2 ring-blue-400' : 'border-slate-300 dark:border-slate-600'} bg-black`} title="Texto Preto"></button>
                                <button onClick={() => handleDesignChange('textColor', 'brand')} className={`w-6 h-6 rounded-full border ${textColor === 'brand' ? 'ring-2 ring-blue-400' : 'border-slate-300 dark:border-slate-600'}`} style={{background: profile.primaryColor}} title="Cor da Marca"></button>
-                               <div className="relative">
-                                   <input 
-                                       type="color" 
-                                       value={textColor.startsWith('#') ? textColor : '#ffffff'}
-                                       onChange={(e) => handleDesignChange('textColor', e.target.value)}
-                                       className="absolute inset-0 w-6 h-6 opacity-0 cursor-pointer"
-                                       title="Escolher cor personalizada"
-                                   />
+                               {/* Cor personalizada selecionada */}
+                               {!['white', 'black', 'brand'].includes(textColor) && (
                                    <div 
-                                       className={`w-6 h-6 rounded-full border cursor-pointer flex items-center justify-center ${!['white', 'black', 'brand'].includes(textColor) ? 'ring-2 ring-blue-400' : 'border-slate-300 dark:border-slate-600'}`}
-                                       style={{ background: !['white', 'black', 'brand'].includes(textColor) ? textColor : 'linear-gradient(135deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #8f00ff)' }}
-                                       title="Escolher cor personalizada"
-                                   >
-                                       {['white', 'black', 'brand'].includes(textColor) && (
-                                           <span className="text-white text-xs font-bold drop-shadow-md">+</span>
-                                       )}
-                                   </div>
-                               </div>
+                                       className="w-6 h-6 rounded-full border ring-2 ring-blue-400"
+                                       style={{ background: textColor }}
+                                       title={`Cor atual: ${textColor}`}
+                                   />
+                               )}
+                               {/* Botão para abrir o color picker */}
+                               <input 
+                                   ref={colorPickerRef}
+                                   type="color" 
+                                   value={textColor.startsWith('#') ? textColor : '#ffffff'}
+                                   onChange={(e) => handleDesignChange('textColor', e.target.value)}
+                                   className="sr-only"
+                               />
+                               <button 
+                                   onClick={() => colorPickerRef.current?.click()}
+                                   className={`p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700`}
+                                   title="Escolher cor personalizada"
+                               >
+                                   <Pipette size={14} />
+                               </button>
                            </div>
                        </div>
 
