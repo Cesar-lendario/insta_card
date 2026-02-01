@@ -72,6 +72,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [downloadProgress, setDownloadProgress] = useState<{current: number; total: number} | null>(null);
   const [showColorPalette, setShowColorPalette] = useState(false);
+  const [previewColor, setPreviewColor] = useState<string | null>(null);
   
   // Touch state for swipe navigation
   const [touchStart, setTouchStart] = useState<number | null>(null);
@@ -123,11 +124,14 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
     const handleClickOutside = (event: MouseEvent) => {
       if (colorPaletteRef.current && !colorPaletteRef.current.contains(event.target as Node)) {
         setShowColorPalette(false);
+        setPreviewColor(null);
       }
     };
     
     if (showColorPalette) {
       document.addEventListener('mousedown', handleClickOutside);
+    } else {
+      setPreviewColor(null);
     }
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [showColorPalette]);
@@ -481,7 +485,9 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
   const renderTextOverlay = (card: GeneratedContent) => {
     const primaryColor = getBrandColor();
     // Calcula a cor do texto: predefinidas (white, black, brand) ou cor personalizada (hex)
+    // Se houver previewColor, usa ela para pré-visualização
     const mainColor = (() => {
+      if (previewColor) return previewColor;
       if (card.textColor === 'black') return '#000';
       if (card.textColor === 'brand') return primaryColor;
       if (card.textColor === 'white') return '#fff';
@@ -1024,7 +1030,10 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                                    ref={colorPaletteRef}
                                    className="absolute top-full left-0 mt-2 p-3 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 z-50 animate-in fade-in zoom-in-95 duration-200"
                                >
-                                   <div className="flex flex-col gap-1">
+                                   <div 
+                                       className="flex flex-col gap-1"
+                                       onMouseLeave={() => setPreviewColor(null)}
+                                   >
                                        {COLOR_PALETTE.map((row, rowIndex) => (
                                            <div key={rowIndex} className="flex gap-0.5">
                                                {row.map((color, colIndex) => (
@@ -1032,8 +1041,10 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                                                        key={`${rowIndex}-${colIndex}`}
                                                        onClick={() => {
                                                            handleDesignChange('textColor', color);
+                                                           setPreviewColor(null);
                                                            setShowColorPalette(false);
                                                        }}
+                                                       onMouseEnter={() => setPreviewColor(color)}
                                                        className={`w-5 h-5 rounded-sm hover:scale-125 hover:z-10 transition-transform ${textColor === color ? 'ring-2 ring-blue-500 ring-offset-1' : ''}`}
                                                        style={{ backgroundColor: color }}
                                                        title={color}
