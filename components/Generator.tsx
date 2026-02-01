@@ -42,74 +42,6 @@ const InfoIcon = ({ text }: { text: string }) => (
   </div>
 );
 
-/**
- * Calcula a luminosidade de uma cor hex e determina se é clara ou escura.
- * Usa a fórmula de luminância relativa do W3C para acessibilidade.
- * @param hexColor - Cor em formato hex (ex: '#FF5500' ou '#F50')
- * @returns true se a cor é clara, false se é escura
- */
-const isLightColor = (hexColor: string): boolean => {
-  // Remove o # se existir
-  const hex = hexColor.replace('#', '');
-  
-  // Expande cores hex curtas (ex: #F50 -> #FF5500)
-  const fullHex = hex.length === 3 
-    ? hex.split('').map(c => c + c).join('') 
-    : hex;
-  
-  // Converte para RGB
-  const r = parseInt(fullHex.substring(0, 2), 16);
-  const g = parseInt(fullHex.substring(2, 4), 16);
-  const b = parseInt(fullHex.substring(4, 6), 16);
-  
-  // Calcula luminância relativa (fórmula W3C)
-  // Valores maiores que ~186 são considerados claros
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b);
-  
-  return luminance > 150; // Threshold para determinar claro/escuro
-};
-
-/**
- * Retorna a sombra de texto apropriada baseada na cor do texto.
- * Garante legibilidade em qualquer fundo.
- */
-const getAdaptiveTextShadow = (textColor: string, brandColor: string): string => {
-  if (textColor === 'black') {
-    // Texto preto: sombra clara para contraste
-    return '1px 1px 2px rgba(255,255,255,0.8), 0 0 8px rgba(255,255,255,0.4)';
-  }
-  
-  if (textColor === 'brand') {
-    // Texto com cor da marca: sombra adaptativa baseada na luminosidade
-    if (isLightColor(brandColor)) {
-      // Cor clara: usa sombra escura para contraste
-      return '1px 1px 3px rgba(0,0,0,0.7), 0 0 10px rgba(0,0,0,0.3)';
-    } else {
-      // Cor escura: usa sombra clara para brilho
-      return '0 0 8px rgba(255,255,255,0.5), 0 2px 4px rgba(0,0,0,0.3)';
-    }
-  }
-  
-  if (textColor === 'white') {
-    // Texto branco: sombra escura padrão
-    return '0 2px 10px rgba(0,0,0,0.5), 0 0 20px rgba(0,0,0,0.3)';
-  }
-  
-  // Cor personalizada (hex): sombra adaptativa baseada na luminosidade
-  if (textColor.startsWith('#')) {
-    if (isLightColor(textColor)) {
-      // Cor clara: usa sombra escura para contraste
-      return '1px 1px 3px rgba(0,0,0,0.7), 0 0 10px rgba(0,0,0,0.3)';
-    } else {
-      // Cor escura: usa sombra clara para brilho
-      return '0 0 8px rgba(255,255,255,0.5), 0 2px 4px rgba(0,0,0,0.3)';
-    }
-  }
-  
-  // Fallback: sombra escura padrão
-  return '0 2px 10px rgba(0,0,0,0.5), 0 0 20px rgba(0,0,0,0.3)';
-};
-
 const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGeneratorState }) => {
   const {
     mode,
@@ -500,7 +432,6 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
 
   const renderTextOverlay = (card: GeneratedContent) => {
     const primaryColor = getBrandColor();
-    const isDarkText = card.textColor === 'black';
     // Calcula a cor do texto: predefinidas (white, black, brand) ou cor personalizada (hex)
     const mainColor = (() => {
       if (card.textColor === 'black') return '#000';
@@ -509,8 +440,6 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
       // Cor personalizada (hex)
       return card.textColor;
     })();
-    // Sombra adaptativa baseada na cor do texto para garantir legibilidade
-    const adaptiveShadow = getAdaptiveTextShadow(card.textColor, primaryColor);
 
     const textPositionClass = (() => {
       switch(card.textPosition) {
@@ -555,12 +484,12 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             textContent = (
                 <div className="flex flex-col items-center text-center p-6">
                     <div className="border-t border-b border-white/60 py-4 px-2 mb-2">
-                        <h2 className="text-3xl md:text-5xl italic font-serif whitespace-pre-line" style={{ color: mainColor, fontFamily: '"Playfair Display", serif', textShadow: adaptiveShadow }}>
+                        <h2 className="text-3xl md:text-5xl italic font-serif whitespace-pre-line" style={{ color: mainColor, fontFamily: '"Playfair Display", serif' }}>
                             {card.headline}
                         </h2>
                     </div>
                     {card.subHeadline && (
-                        <h3 className="text-sm md:text-base tracking-[0.2em] uppercase font-light mt-2 whitespace-pre-line" style={{ color: mainColor, fontFamily: '"Montserrat", sans-serif', textShadow: adaptiveShadow }}>
+                        <h3 className="text-sm md:text-base tracking-[0.2em] uppercase font-light mt-2 whitespace-pre-line" style={{ color: mainColor, fontFamily: '"Montserrat", sans-serif' }}>
                             {card.subHeadline}
                         </h3>
                     )}
@@ -580,12 +509,10 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                 </div>
             ); break;
         case 'neon':
-            // Neon usa efeito especial de brilho, mas adaptativo para cor da marca
-            const neonShadow = isDarkText 
-                ? adaptiveShadow 
-                : card.textColor === 'brand' 
-                    ? `0 0 5px ${primaryColor}, 0 0 15px ${primaryColor}, 0 0 30px ${primaryColor}40`
-                    : `0 0 5px #fff, 0 0 15px ${primaryColor}`;
+            // Neon usa efeito especial de brilho
+            const neonShadow = card.textColor === 'brand' 
+                ? `0 0 5px ${primaryColor}, 0 0 15px ${primaryColor}, 0 0 30px ${primaryColor}40`
+                : `0 0 5px ${mainColor}, 0 0 15px ${mainColor}`;
             textContent = (
                 <div className="flex flex-col items-center text-center">
                     <h2 className="text-4xl md:text-6xl font-bold whitespace-pre-line" 
@@ -611,13 +538,12 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                     <h2 className="text-4xl md:text-5xl leading-tight whitespace-pre-line" 
                         style={{ 
                             color: mainColor,
-                            fontFamily: '"Permanent Marker", cursive',
-                            textShadow: adaptiveShadow
+                            fontFamily: '"Permanent Marker", cursive'
                         }}>
                         {card.headline}
                     </h2>
                     {card.subHeadline && (
-                         <h3 className="text-2xl mt-2 text-yellow-300 whitespace-pre-line" style={{ fontFamily: '"Pacifico", cursive', textShadow: '1px 1px 2px rgba(0,0,0,0.8)' }}>
+                         <h3 className="text-2xl mt-2 text-yellow-300 whitespace-pre-line" style={{ fontFamily: '"Pacifico", cursive' }}>
                              {card.subHeadline}
                          </h3>
                     )}
@@ -627,11 +553,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             textContent = (
                 <div className="flex flex-col items-start text-left pl-8 border-l-4" style={{ borderColor: primaryColor }}>
                     <h2 className="text-4xl md:text-5xl font-light leading-tight whitespace-pre-line" 
-                        style={{ color: mainColor, fontFamily: '"Inter", sans-serif', textShadow: adaptiveShadow }}>
+                        style={{ color: mainColor, fontFamily: '"Inter", sans-serif' }}>
                         {card.headline}
                     </h2>
                     {card.subHeadline && (
-                        <h3 className="text-base font-bold uppercase tracking-widest mt-2 whitespace-pre-line" style={{ color: primaryColor, textShadow: adaptiveShadow }}>
+                        <h3 className="text-base font-bold uppercase tracking-widest mt-2 whitespace-pre-line" style={{ color: primaryColor }}>
                             {card.subHeadline}
                         </h3>
                     )}
@@ -672,11 +598,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             textContent = (
                 <div className="flex flex-col items-center text-center px-4">
                     <h2 className="text-3xl md:text-4xl font-extrabold leading-tight whitespace-pre-line" 
-                        style={{ color: mainColor, fontFamily: '"Inter", sans-serif', textShadow: adaptiveShadow }}>
+                        style={{ color: mainColor, fontFamily: '"Inter", sans-serif' }}>
                         {card.headline}
                     </h2>
                     {card.subHeadline && (
-                        <h3 className="text-lg md:text-xl font-semibold mt-2 opacity-90 whitespace-pre-line" style={{ color: mainColor, textShadow: adaptiveShadow }}>
+                        <h3 className="text-lg md:text-xl font-semibold mt-2 opacity-90 whitespace-pre-line" style={{ color: mainColor }}>
                             {card.subHeadline}
                         </h3>
                     )}
