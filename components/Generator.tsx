@@ -337,22 +337,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
         cardRef.current.style.borderRadius = '0px';
 
         const canvas = await html2canvas(cardRef.current, {
-            useCORS: true, scale: 2, backgroundColor: '#000000', logging: false, allowTaint: false,
-            width: cardRef.current.offsetWidth,
-            height: cardRef.current.offsetHeight,
-            onclone: (doc) => {
-                const el = doc.getElementById('card-capture-target');
-                if (el) {
-                    el.style.fontFamily = el.style.fontFamily;
-                    // Garantir centralização no clone
-                    const textOverlays = el.querySelectorAll('[class*="flex-col"]');
-                    textOverlays.forEach((overlay: any) => {
-                        overlay.style.left = '0';
-                        overlay.style.right = '0';
-                        overlay.style.textAlign = 'center';
-                    });
-                }
-            }
+            useCORS: true, 
+            scale: 2, 
+            backgroundColor: null,
+            logging: false, 
+            allowTaint: false,
         });
 
         if (hadClass) cardRef.current.classList.add('rounded-xl');
@@ -383,20 +372,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             cardElement.style.borderRadius = '0px';
 
             const canvas = await html2canvas(cardElement, {
-                useCORS: true, scale: 2, backgroundColor: '#000000', logging: false, allowTaint: false,
-                width: cardElement.offsetWidth,
-                height: cardElement.offsetHeight,
-                onclone: (doc) => {
-                    const el = doc.getElementById('card-capture-target');
-                    if (el) {
-                        const textOverlays = el.querySelectorAll('[class*="flex-col"]');
-                        textOverlays.forEach((overlay: any) => {
-                            overlay.style.left = '0';
-                            overlay.style.right = '0';
-                            overlay.style.textAlign = 'center';
-                        });
-                    }
-                }
+                useCORS: true, 
+                scale: 2, 
+                backgroundColor: null,
+                logging: false, 
+                allowTaint: false,
             });
 
             if (hadClass) cardElement.classList.add('rounded-xl');
@@ -789,10 +769,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
     return (
         <>
             <div className={`absolute w-full pointer-events-none transition-all duration-300 ${gradientClass}`}></div>
-            <div 
-                className={`absolute left-0 right-0 w-full px-8 flex flex-col pointer-events-none z-10 transition-all duration-300 ${textPositionClass}`}
-                style={{ margin: '0 auto' }}
-            >
+            <div className={`absolute left-0 right-0 px-8 flex flex-col pointer-events-none z-10 transition-all duration-300 ${textPositionClass}`}>
                 {textContent}
             </div>
         </>
