@@ -17,35 +17,36 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
-  const apiKey = process.env.XAI_API_KEY;
+  const apiKey = process.env.OPENAI_API_KEY;
 
   if (!apiKey) {
-    return res.status(500).json({ error: 'XAI_API_KEY not configured on server' });
+    return res.status(500).json({ error: 'OPENAI_API_KEY not configured on server' });
   }
 
   try {
     const { prompt } = req.body;
 
-    // Modelo: grok-2-image-1212 (300 rpm - maior rate limit)
+    // OpenAI Images API - GPT-Image (gpt-image-1)
     // Usando b64_json para evitar CORS com URLs externas
-    const response = await fetch("https://api.x.ai/v1/images/generations", {
+    const response = await fetch("https://api.openai.com/v1/images/generations", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: "grok-2-image-1212",
+        model: "gpt-image-1",
         prompt: prompt,
         n: 1,
+        size: "1024x1024",
         response_format: "b64_json"
       })
     });
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error("xAI Image API Error:", errorText);
-      throw new Error(`xAI Image API Error: ${response.status} - ${errorText}`);
+      console.error("OpenAI Image API Error:", errorText);
+      throw new Error(`OpenAI Image API Error: ${response.status} - ${errorText}`);
     }
 
     const data = await response.json();
@@ -55,7 +56,7 @@ export default async function handler(req, res) {
       const imageData = data.data[0];
       if (imageData.b64_json) {
         // Retornar como data URL (evita CORS)
-        res.status(200).json({ imageUrl: `data:image/jpeg;base64,${imageData.b64_json}` });
+        res.status(200).json({ imageUrl: `data:image/png;base64,${imageData.b64_json}` });
       } else {
         throw new Error("No base64 image in response");
       }

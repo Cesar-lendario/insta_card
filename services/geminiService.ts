@@ -55,37 +55,38 @@ const callGrokAPI = async (systemPrompt: string, userPrompt: string): Promise<st
 
 /**
  * Chama a API de imagens - usa API direta em dev, serverless em produção
- * Usa o modelo grok-2-image-1212 da xAI (300 rpm - maior rate limit)
+ * Usa OpenAI Images API (GPT-Image / gpt-image-1)
  */
 const callImageAPI = async (prompt: string): Promise<string> => {
   // @ts-ignore - Vite define
-  const apiKey = typeof process !== 'undefined' && process.env?.XAI_API_KEY;
+  const apiKey = typeof process !== 'undefined' && process.env?.OPENAI_API_KEY;
   
   // Se temos a API key no cliente (dev mode), chamar diretamente
   if (apiKey) {
-    const response = await fetch("https://api.x.ai/v1/images/generations", {
+    const response = await fetch("https://api.openai.com/v1/images/generations", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: "grok-2-image-1212",
+        model: "gpt-image-1",
         prompt: prompt,
         n: 1,
+        size: "1024x1024",
         response_format: "b64_json"
       })
     });
 
     if (!response.ok) {
       const errorText = await response.text();
-      throw new Error(`xAI Image API Error: ${response.status} - ${errorText}`);
+      throw new Error(`OpenAI Image API Error: ${response.status} - ${errorText}`);
     }
 
     const data = await response.json();
     
     if (data.data && data.data.length > 0 && data.data[0].b64_json) {
-      return `data:image/jpeg;base64,${data.data[0].b64_json}`;
+      return `data:image/png;base64,${data.data[0].b64_json}`;
     }
     throw new Error("No image data returned from API");
   }
