@@ -587,11 +587,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
         case 'neon':
             // Neon com efeito sutil para melhor legibilidade
             const neonShadow = card.textColor === 'brand' 
-                ? `0 0 2px ${primaryColor}, 0 0 8px ${primaryColor}80`
-                : `0 0 2px ${mainColor}, 0 0 8px ${mainColor}80`;
+                ? `0 0 3px ${primaryColor}, 0 0 10px ${primaryColor}90`
+                : `0 0 3px ${mainColor}, 0 0 10px ${mainColor}90`;
             const subNeonShadow = (card.subHeadlineColor || card.textColor) === 'brand'
-                ? `0 0 2px ${primaryColor}, 0 0 6px ${primaryColor}80`
-                : `0 0 2px ${subColor}, 0 0 6px ${subColor}80`;
+                ? `0 0 3px ${primaryColor}, 0 0 8px ${primaryColor}90`
+                : `0 0 3px ${subColor}, 0 0 8px ${subColor}90`;
             textContent = (
                 <div className="flex flex-col items-center text-center">
                     <h2 className="text-4xl md:text-6xl font-bold whitespace-pre-line" 
