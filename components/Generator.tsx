@@ -587,8 +587,8 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
         case 'neon':
             // Neon usa efeito especial de brilho
             const neonShadow = card.textColor === 'brand' 
-                ? `0 0 5px ${primaryColor}, 0 0 15px ${primaryColor}, 0 0 30px ${primaryColor}40`
-                : `0 0 5px ${mainColor}, 0 0 15px ${mainColor}`;
+                ? `0 0 4px ${primaryColor}, 0 0 13px ${primaryColor}, 0 0 27px ${primaryColor}40`
+                : `0 0 4px ${mainColor}, 0 0 13px ${mainColor}`;
             const subNeonShadow = (card.subHeadlineColor || card.textColor) === 'brand'
                 ? `0 0 5px ${primaryColor}, 0 0 15px ${primaryColor}`
                 : `0 0 5px ${subColor}, 0 0 15px ${subColor}`;
