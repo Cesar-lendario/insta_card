@@ -1374,7 +1374,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                     {profile.logoUrl && (
                       <img 
                         src={profile.logoUrl} 
-                        className="w-12 h-12 rounded-full object-contain bg-white" 
+                        className="w-12 h-12 rounded-full object-contain" 
                         crossOrigin="anonymous"
                         style={{ 
                           imageRendering: 'crisp-edges',
@@ -1389,12 +1389,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                     {profile.logoUrl ? (
                       <img 
                         src={profile.logoUrl} 
-                        className="w-[72px] h-[72px] rounded-full object-contain bg-white"
+                        className="w-[72px] h-[72px] rounded-full object-contain"
                         crossOrigin="anonymous"
                         style={{ 
                           imageRendering: 'crisp-edges',
-                          boxShadow: '0 4px 12px rgba(0,0,0,0.25)',
-                          border: '3px solid rgba(255,255,255,0.9)'
+                          filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3))'
                         }}
                       />
                     ) : (
@@ -1402,8 +1401,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                         className="w-[72px] h-[72px] rounded-full flex items-center justify-center text-white font-bold text-xl"
                         style={{ 
                           backgroundColor: profile.primaryColor,
-                          boxShadow: '0 4px 12px rgba(0,0,0,0.25)',
-                          border: '3px solid rgba(255,255,255,0.9)'
+                          boxShadow: '0 4px 12px rgba(0,0,0,0.25)'
                         }}
                       >
                         {profile.name ? profile.name.substring(0, 2).toUpperCase() : 'ME'}
