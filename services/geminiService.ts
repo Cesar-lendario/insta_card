@@ -119,6 +119,48 @@ const callImageAPI = async (prompt: string): Promise<string> => {
 };
 
 /**
+ * Retorna guia de estilo da legenda conforme o tom de voz.
+ */
+const getCaptionToneGuide = (tone: string): string => {
+  const t = tone.toLowerCase();
+  if (t.includes('luxuoso')) {
+    return `- Vocabulário sofisticado e exclusivo. Linguagem refinada, sem gírias.
+- Foco em exclusividade, qualidade superior e experiência premium.
+- Poucos ou nenhum emoji. Tom elegante e discreto.
+- Ex.: "Cada detalhe conta. Uma escolha que define quem você é."`;
+  }
+  if (t.includes('minimalista')) {
+    return `- Texto enxuto e direto. Menos é mais.
+- Frases curtas, sem rodeios. Máximo impacto com mínimo de palavras.
+- Emojis escassos ou nenhum. Visual clean.
+- Ex.: "Simplicidade. Qualidade. Essência."`;
+  }
+  if (t.includes('divertido')) {
+    return `- Tom leve, descontraído e energético. Use humor sutil quando fizer sentido.
+- Emojis bem-vindos (2-4), adequados ao tema.
+- Linguagem casual, proximidade, "você" e interação.
+- Ex.: "Por que complicar? Aqui é assim: direto ao ponto! 😉✨"`;
+  }
+  if (t.includes('urgente') || t.includes('promoção')) {
+    return `- Senso de urgência e escassez. Oportunidade imperdível.
+- Exclamações, números, percentuais ou prazos quando relevante.
+- Emojis de destaque (🔥⚡🎯). CTA forte e imediato.
+- Ex.: "Última chance! Não deixe para depois 🔥"`;
+  }
+  if (t.includes('amigável')) {
+    return `- Tom acolhedor, caloroso e próximo. Como conversa com um amigo.
+- Use "você", "nosso", "aqui". Convide para a conversa.
+- Emojis moderados (1-3), amigáveis.
+- Ex.: "Que bom ter você aqui! Vamos juntos nessa 💙"`;
+  }
+  // Profissional (padrão)
+  return `- Tom formal mas acessível. Credibilidade e clareza.
+- Linguagem objetiva, benefícios concretos. Sem exageros.
+- Emojis discretos ou nenhum.
+- Ex.: "Soluções que fazem a diferença no seu dia a dia."`;
+};
+
+/**
  * Gera o texto do card (Legenda, Hashtags, Títulos) usando a API do Grok.
  */
 export const generateCardText = async (
@@ -131,15 +173,28 @@ export const generateCardText = async (
   try {
     const businessName = profile.name || "Empresa";
     const businessIndustry = profile.industry || "Serviços Gerais";
-    const businessContext = profile.description ? `Contexto da Empresa: ${profile.description}` : "";
+    const contextParts: string[] = [];
+    if (profile.description) contextParts.push(`Contexto/Negócio: ${profile.description}`);
+    if (profile.website) contextParts.push(`Site (referência de identidade e serviços): ${profile.website}`);
+    if (profile.slogan) contextParts.push(`Slogan: "${profile.slogan}"`);
+    const businessContextBlock = contextParts.length > 0
+      ? contextParts.join("\n") + "\n\nIMPORTANTE: A legenda, manchetes e hashtags DEVEM refletir o contexto do negócio, os serviços/produtos reais e a identidade da marca. Use o site como referência de tom e ofertas. Evite frases genéricas."
+      : "";
     
     const variationInstruction = isVariation
       ? "IMPORTANTE: Este é um pedido de VARIAÇÃO. Gere manchetes e legendas com estilo, palavras e emojis completamente diferentes da versão anterior."
       : "";
 
+    const captionToneGuide = getCaptionToneGuide(tone);
+
     const systemPrompt = `Você é um especialista em Marketing Digital e Social Media no idioma ${language}.
 Seu objetivo é criar conteúdo viral e engajador para Instagram para a empresa: ${businessName} (${businessIndustry}).
-${businessContext}
+
+${businessContextBlock ? `CONTEXTO DA EMPRESA (OBRIGATÓRIO - use em todo o conteúdo):\n${businessContextBlock}\n\n` : ""}
+
+TOM DE VOZ E LEGENDA (OBRIGATÓRIO):
+O tom selecionado é "${tone}". A legenda (caption) DEVE seguir EXATAMENTE este estilo:
+${captionToneGuide}
 
 INSTRUÇÕES DE RESPOSTA:
 Você DEVE retornar APENAS um objeto JSON válido (sem markdown, sem \`\`\`) seguindo este esquema:
@@ -147,7 +202,7 @@ Você DEVE retornar APENAS um objeto JSON válido (sem markdown, sem \`\`\`) seg
   "headline": "Título curto e impactante para a imagem (Max 5 palavras)",
   "subHeadline": "Subtítulo ou Chamada para Ação curta (Max 8 palavras)",
   "cta": "Botão de ação curto e direto (Ex: Saiba Mais, Compre Agora, Confira, Garanta o Seu)",
-  "caption": "Legenda completa para o post, engajadora e bem formatada com quebras de linha.",
+  "caption": "Legenda completa que SIGA O TOM DE VOZ acima. Use gancho na primeira linha, quebras de linha, e feche com CTA. 80-150 palavras.",
   "hashtags": ["#hashtag1", "#hashtag2", "#hashtag3", "#hashtag4", "#hashtag5"],
   "imagePrompt": "Descrição ULTRA DETALHADA em inglês para gerar imagem fotorrealista. OBRIGATÓRIO incluir: 1) Cena principal com ação específica, 2) Pessoas (quantidade, idade, etnia, roupas, expressões), 3) Objetos/veículos com cores e detalhes específicos, 4) Ambiente/cenário com localização exata, 5) Iluminação (natural/artificial, hora do dia), 6) Atmosfera/emoção da cena, 7) Ângulo da câmera e composição. Estilo: fotografia profissional, ultra realista, alta resolução 8K, sem texto na imagem."
 }`;
@@ -254,14 +309,28 @@ const generateCarouselScript = async (
   slidesCount: number
 ): Promise<{ main_caption: string; hashtags: string[]; slides: { headline: string; sub_headline: string; image_prompt: string }[] }> => {
   
+  const captionToneGuide = getCaptionToneGuide(tone);
+  const contextParts: string[] = [];
+  if (profile.description) contextParts.push(`Contexto/Negócio: ${profile.description}`);
+  if (profile.website) contextParts.push(`Site (referência de identidade): ${profile.website}`);
+  if (profile.slogan) contextParts.push(`Slogan: "${profile.slogan}"`);
+  const contextBlock = contextParts.length > 0
+    ? contextParts.join("\n") + "\n\nIMPORTANTE: A legenda e conteúdo DEVEM refletir o contexto real da empresa e identidade da marca."
+    : profile.description ? `Contexto: ${profile.description}` : "";
+
   const systemPrompt = `Você é um roteirista de conteúdo especialista em Marketing Digital para o Instagram no idioma ${language}.
 Sua tarefa é criar um roteiro de carrossel de ${slidesCount} slides para a empresa: ${profile.name} (${profile.industry}).
-Contexto: ${profile.description}
+
+${contextBlock ? `CONTEXTO DA EMPRESA (OBRIGATÓRIO):\n${contextBlock}\n\n` : ""}
+
+TOM DE VOZ (OBRIGATÓRIO para main_caption):
+O tom selecionado é "${tone}". A legenda principal (main_caption) DEVE seguir este estilo:
+${captionToneGuide}
 
 INSTRUÇÕES DE RESPOSTA:
 Retorne APENAS um objeto JSON válido (sem markdown, sem \`\`\`) seguindo este esquema:
 {
-  "main_caption": "A legenda principal e completa para todo o post.",
+  "main_caption": "Legenda completa para o carrossel, SIGA O TOM DE VOZ acima. 80-150 palavras com gancho e CTA.",
   "hashtags": ["#tag1", "#tag2", "#tag3", "#tag4", "#tag5"],
   "slides": [
     {
