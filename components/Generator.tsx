@@ -585,13 +585,13 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                 </div>
             ); break;
         case 'neon':
-            // Neon com efeito sutil para melhor legibilidade
+            // Neon usa efeito especial de brilho
             const neonShadow = card.textColor === 'brand' 
-                ? `0 0 3px ${primaryColor}, 0 0 10px ${primaryColor}90`
-                : `0 0 3px ${mainColor}, 0 0 10px ${mainColor}90`;
+                ? `0 0 5px ${primaryColor}, 0 0 15px ${primaryColor}, 0 0 30px ${primaryColor}40`
+                : `0 0 5px ${mainColor}, 0 0 15px ${mainColor}`;
             const subNeonShadow = (card.subHeadlineColor || card.textColor) === 'brand'
-                ? `0 0 3px ${primaryColor}, 0 0 8px ${primaryColor}90`
-                : `0 0 3px ${subColor}, 0 0 8px ${subColor}90`;
+                ? `0 0 5px ${primaryColor}, 0 0 15px ${primaryColor}`
+                : `0 0 5px ${subColor}, 0 0 15px ${subColor}`;
             textContent = (
                 <div className="flex flex-col items-center text-center">
                     <h2 className="text-4xl md:text-6xl font-bold whitespace-pre-line" 
@@ -599,12 +599,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                             color: mainColor,
                             fontFamily: '"Bebas Neue", sans-serif',
                             textShadow: neonShadow,
-                            WebkitTextStroke: '1px rgba(0,0,0,0.3)',
                         }}>
                         {card.headline}
                     </h2>
                     {card.subHeadline && (
-                        <div className="mt-2 border border-white/50 px-4 py-1 rounded-full bg-black/50 backdrop-blur-sm">
+                        <div className="mt-2 border border-white/50 px-4 py-1 rounded-full bg-black/30 backdrop-blur-sm">
                              <h3 className="text-lg font-medium tracking-widest uppercase whitespace-pre-line" style={{ color: subColor, textShadow: subNeonShadow }}>
                                  {card.subHeadline}
                              </h3>
