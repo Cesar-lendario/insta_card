@@ -24,6 +24,7 @@ const initialGeneratorState: GeneratorState = {
   editableSubHeadline: '',
   editableCaption: '',
   textColor: 'white',
+  subHeadlineColor: 'white',
   textPosition: 'bottom',
   textStyle: 'modern',
   logoPosition: 'top-left',

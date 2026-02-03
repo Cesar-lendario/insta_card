@@ -61,6 +61,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
     editableCaption,
     // The following are now just for the UI controls, the source of truth is in result[i]
     textColor,
+    subHeadlineColor,
     textPosition,
     textStyle,
     logoPosition,
@@ -72,7 +73,9 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [downloadProgress, setDownloadProgress] = useState<{current: number; total: number} | null>(null);
   const [showColorPalette, setShowColorPalette] = useState(false);
+  const [showSubColorPalette, setShowSubColorPalette] = useState(false);
   const [previewColor, setPreviewColor] = useState<string | null>(null);
+  const [previewSubColor, setPreviewSubColor] = useState<string | null>(null);
   
   // Touch state for swipe navigation
   const [touchStart, setTouchStart] = useState<number | null>(null);
@@ -85,7 +88,9 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
   const editableHeadlineRef = useRef<HTMLTextAreaElement>(null);
   const editableSubHeadlineRef = useRef<HTMLTextAreaElement>(null);
   const colorPickerRef = useRef<HTMLInputElement>(null);
+  const subColorPickerRef = useRef<HTMLInputElement>(null);
   const colorPaletteRef = useRef<HTMLDivElement>(null);
+  const subColorPaletteRef = useRef<HTMLDivElement>(null);
   
   // Paleta de cores Material Design UX/UI
   const COLOR_PALETTE = [
@@ -126,15 +131,20 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
         setShowColorPalette(false);
         setPreviewColor(null);
       }
+      if (subColorPaletteRef.current && !subColorPaletteRef.current.contains(event.target as Node)) {
+        setShowSubColorPalette(false);
+        setPreviewSubColor(null);
+      }
     };
     
-    if (showColorPalette) {
+    if (showColorPalette || showSubColorPalette) {
       document.addEventListener('mousedown', handleClickOutside);
     } else {
       setPreviewColor(null);
+      setPreviewSubColor(null);
     }
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [showColorPalette]);
+  }, [showColorPalette, showSubColorPalette]);
 
   useAutoResizeTextarea(topicRef, topic);
   useAutoResizeTextarea(customImagePromptRef, customImagePrompt);
@@ -154,6 +164,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
         editableCaption: activeSlide.caption,
         // Sync design controls
         textColor: activeSlide.textColor,
+        subHeadlineColor: activeSlide.subHeadlineColor || activeSlide.textColor,
         textPosition: activeSlide.textPosition,
         textStyle: activeSlide.textStyle,
         logoPosition: activeSlide.logoPosition,
@@ -484,7 +495,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
 
   const renderTextOverlay = (card: GeneratedContent) => {
     const primaryColor = getBrandColor();
-    // Calcula a cor do texto: predefinidas (white, black, brand) ou cor personalizada (hex)
+    // Calcula a cor do título: predefinidas (white, black, brand) ou cor personalizada (hex)
     // Se houver previewColor, usa ela para pré-visualização
     const mainColor = (() => {
       if (previewColor) return previewColor;
@@ -493,6 +504,17 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
       if (card.textColor === 'white') return '#fff';
       // Cor personalizada (hex)
       return card.textColor;
+    })();
+    
+    // Calcula a cor do subtítulo: usa subHeadlineColor ou fallback para textColor
+    const subColor = (() => {
+      const subHeadlineColorValue = card.subHeadlineColor || card.textColor;
+      if (previewSubColor) return previewSubColor;
+      if (subHeadlineColorValue === 'black') return '#000';
+      if (subHeadlineColorValue === 'brand') return primaryColor;
+      if (subHeadlineColorValue === 'white') return '#fff';
+      // Cor personalizada (hex)
+      return subHeadlineColorValue;
     })();
 
     const textPositionClass = (() => {
@@ -543,7 +565,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                         </h2>
                     </div>
                     {card.subHeadline && (
-                        <h3 className="text-sm md:text-base tracking-[0.2em] uppercase font-light mt-2 whitespace-pre-line" style={{ color: mainColor, fontFamily: '"Montserrat", sans-serif' }}>
+                        <h3 className="text-sm md:text-base tracking-[0.2em] uppercase font-light mt-2 whitespace-pre-line" style={{ color: subColor, fontFamily: '"Montserrat", sans-serif' }}>
                             {card.subHeadline}
                         </h3>
                     )}
@@ -567,6 +589,9 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             const neonShadow = card.textColor === 'brand' 
                 ? `0 0 5px ${primaryColor}, 0 0 15px ${primaryColor}, 0 0 30px ${primaryColor}40`
                 : `0 0 5px ${mainColor}, 0 0 15px ${mainColor}`;
+            const subNeonShadow = (card.subHeadlineColor || card.textColor) === 'brand'
+                ? `0 0 5px ${primaryColor}, 0 0 15px ${primaryColor}`
+                : `0 0 5px ${subColor}, 0 0 15px ${subColor}`;
             textContent = (
                 <div className="flex flex-col items-center text-center">
                     <h2 className="text-4xl md:text-6xl font-bold whitespace-pre-line" 
@@ -579,7 +604,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                     </h2>
                     {card.subHeadline && (
                         <div className="mt-2 border border-white/50 px-4 py-1 rounded-full bg-black/30 backdrop-blur-sm">
-                             <h3 className="text-lg font-medium text-white tracking-widest uppercase whitespace-pre-line">
+                             <h3 className="text-lg font-medium tracking-widest uppercase whitespace-pre-line" style={{ color: subColor, textShadow: subNeonShadow }}>
                                  {card.subHeadline}
                              </h3>
                         </div>
@@ -597,7 +622,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                         {card.headline}
                     </h2>
                     {card.subHeadline && (
-                         <h3 className="text-2xl mt-2 text-yellow-300 whitespace-pre-line" style={{ fontFamily: '"Pacifico", cursive' }}>
+                         <h3 className="text-2xl mt-2 whitespace-pre-line" style={{ color: subColor, fontFamily: '"Pacifico", cursive' }}>
                              {card.subHeadline}
                          </h3>
                     )}
@@ -611,7 +636,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                         {card.headline}
                     </h2>
                     {card.subHeadline && (
-                        <h3 className="text-base font-bold uppercase tracking-widest mt-2 whitespace-pre-line" style={{ color: primaryColor }}>
+                        <h3 className="text-base font-bold uppercase tracking-widest mt-2 whitespace-pre-line" style={{ color: subColor }}>
                             {card.subHeadline}
                         </h3>
                     )}
@@ -622,11 +647,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                 <div className="relative flex items-center justify-center">
                     <div className="absolute inset-0 rounded-full border-2 border-dashed border-white/50 animate-spin-slow" style={{ animationDuration: '20s' }}></div>
                     <div className="bg-transparent p-10 rounded-full border border-white/20 flex flex-col items-center justify-center aspect-square text-center shadow-xl bg-black/10 backdrop-blur-[2px]">
-                        <h2 className="text-4xl md:text-6xl font-black text-white leading-none mb-2 whitespace-pre-line" style={{ fontFamily: '"Montserrat", sans-serif' }}>
+                        <h2 className="text-4xl md:text-6xl font-black leading-none mb-2 whitespace-pre-line" style={{ fontFamily: '"Montserrat", sans-serif', color: mainColor }}>
                             {card.headline}
                         </h2>
                         {card.subHeadline && <div className="h-0.5 w-1/2 bg-white/50 my-2"></div>}
-                        {card.subHeadline && <h3 className="text-lg md:text-xl font-bold text-yellow-400 uppercase tracking-wide whitespace-pre-line">{card.subHeadline}</h3>}
+                        {card.subHeadline && <h3 className="text-lg md:text-xl font-bold uppercase tracking-wide whitespace-pre-line" style={{ color: subColor }}>{card.subHeadline}</h3>}
                     </div>
                 </div>
             ); break;
@@ -656,7 +681,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                         {card.headline}
                     </h2>
                     {card.subHeadline && (
-                        <h3 className="text-lg md:text-xl font-semibold mt-2 opacity-90 whitespace-pre-line" style={{ color: mainColor }}>
+                        <h3 className="text-lg md:text-xl font-semibold mt-2 whitespace-pre-line" style={{ color: subColor }}>
                             {card.subHeadline}
                         </h3>
                     )}
@@ -999,51 +1024,41 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                       </div>
                    </div>
 
-                   <div className="flex items-center justify-between flex-wrap gap-2">
+                   {/* Seletores de Cor para Título e Subtítulo */}
+                   <div className="flex flex-col gap-2 w-full">
+                       {/* Cor do Título */}
                        <div className="flex items-center gap-2 relative">
-                           <Palette className="text-slate-400" size={16}/>
+                           <span className="text-xs text-slate-500 dark:text-slate-400 w-16 shrink-0">Título:</span>
                            <div className="flex gap-1 items-center">
-                               <button onClick={() => handleDesignChange('textColor', 'white')} className={`w-6 h-6 rounded-full border ${textColor === 'white' ? 'ring-2 ring-blue-400' : 'border-slate-300 dark:border-slate-600'} bg-white`} title="Texto Branco"></button>
-                               <button onClick={() => handleDesignChange('textColor', 'black')} className={`w-6 h-6 rounded-full border ${textColor === 'black' ? 'ring-2 ring-blue-400' : 'border-slate-300 dark:border-slate-600'} bg-black`} title="Texto Preto"></button>
-                               <button onClick={() => handleDesignChange('textColor', 'brand')} className={`w-6 h-6 rounded-full border ${textColor === 'brand' ? 'ring-2 ring-blue-400' : 'border-slate-300 dark:border-slate-600'}`} style={{background: profile.primaryColor}} title="Cor da Marca"></button>
-                               {/* Cor personalizada selecionada */}
+                               <button onClick={() => handleDesignChange('textColor', 'white')} className={`w-5 h-5 rounded-full border ${textColor === 'white' ? 'ring-2 ring-blue-400' : 'border-slate-300 dark:border-slate-600'} bg-white`} title="Título Branco"></button>
+                               <button onClick={() => handleDesignChange('textColor', 'black')} className={`w-5 h-5 rounded-full border ${textColor === 'black' ? 'ring-2 ring-blue-400' : 'border-slate-300 dark:border-slate-600'} bg-black`} title="Título Preto"></button>
+                               <button onClick={() => handleDesignChange('textColor', 'brand')} className={`w-5 h-5 rounded-full border ${textColor === 'brand' ? 'ring-2 ring-blue-400' : 'border-slate-300 dark:border-slate-600'}`} style={{background: profile.primaryColor}} title="Título Cor da Marca"></button>
                                {!['white', 'black', 'brand'].includes(textColor) && (
-                                   <div 
-                                       className="w-6 h-6 rounded-full border ring-2 ring-blue-400"
-                                       style={{ background: textColor }}
-                                       title={`Cor atual: ${textColor}`}
-                                   />
+                                   <div className="w-5 h-5 rounded-full border ring-2 ring-blue-400" style={{ background: textColor }} title={`Cor atual: ${textColor}`} />
                                )}
-                               {/* Botão para abrir a paleta de cores */}
                                <button 
-                                   onClick={() => setShowColorPalette(!showColorPalette)}
-                                   className={`p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 ${showColorPalette ? 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 border-blue-300' : ''}`}
-                                   title="Abrir paleta de cores"
+                                   onClick={() => { setShowColorPalette(!showColorPalette); setShowSubColorPalette(false); }}
+                                   className={`p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 ${showColorPalette ? 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 border-blue-300' : ''}`}
+                                   title="Abrir paleta de cores do título"
                                >
-                                   <Pipette size={14} />
+                                   <Pipette size={12} />
                                </button>
                            </div>
                            
-                           {/* Paleta de cores Material Design */}
+                           {/* Paleta de cores Material Design - Título */}
                            {showColorPalette && (
                                <div 
                                    ref={colorPaletteRef}
                                    className="absolute top-full left-0 mt-2 p-3 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 z-50 animate-in fade-in zoom-in-95 duration-200"
                                >
-                                   <div 
-                                       className="flex flex-col gap-1"
-                                       onMouseLeave={() => setPreviewColor(null)}
-                                   >
+                                   <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-2">Cor do Título</p>
+                                   <div className="flex flex-col gap-1" onMouseLeave={() => setPreviewColor(null)}>
                                        {COLOR_PALETTE.map((row, rowIndex) => (
                                            <div key={rowIndex} className="flex gap-0.5">
                                                {row.map((color, colIndex) => (
                                                    <button
-                                                       key={`${rowIndex}-${colIndex}`}
-                                                       onClick={() => {
-                                                           handleDesignChange('textColor', color);
-                                                           setPreviewColor(null);
-                                                           setShowColorPalette(false);
-                                                       }}
+                                                       key={`title-${rowIndex}-${colIndex}`}
+                                                       onClick={() => { handleDesignChange('textColor', color); setPreviewColor(null); setShowColorPalette(false); }}
                                                        onMouseEnter={() => setPreviewColor(color)}
                                                        className={`w-5 h-5 rounded-sm hover:scale-125 hover:z-10 transition-transform ${textColor === color ? 'ring-2 ring-blue-500 ring-offset-1' : ''}`}
                                                        style={{ backgroundColor: color }}
@@ -1055,20 +1070,66 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                                    </div>
                                    <div className="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700 flex items-center gap-2">
                                        <span className="text-xs text-slate-500 dark:text-slate-400">Personalizada:</span>
-                                       <input 
-                                           ref={colorPickerRef}
-                                           type="color" 
-                                           value={textColor.startsWith('#') ? textColor : '#ffffff'}
-                                           onChange={(e) => {
-                                               handleDesignChange('textColor', e.target.value);
-                                           }}
-                                           className="w-8 h-6 rounded cursor-pointer border border-slate-300 dark:border-slate-600"
-                                       />
+                                       <input ref={colorPickerRef} type="color" value={textColor.startsWith('#') ? textColor : '#ffffff'} onChange={(e) => handleDesignChange('textColor', e.target.value)} className="w-8 h-6 rounded cursor-pointer border border-slate-300 dark:border-slate-600" />
                                        <span className="text-xs text-slate-600 dark:text-slate-300 font-mono">{textColor.startsWith('#') ? textColor : ''}</span>
                                    </div>
                                </div>
                            )}
                        </div>
+                       
+                       {/* Cor do Subtítulo */}
+                       <div className="flex items-center gap-2 relative">
+                           <span className="text-xs text-slate-500 dark:text-slate-400 w-16 shrink-0">Subtítulo:</span>
+                           <div className="flex gap-1 items-center">
+                               <button onClick={() => handleDesignChange('subHeadlineColor', 'white')} className={`w-5 h-5 rounded-full border ${subHeadlineColor === 'white' ? 'ring-2 ring-blue-400' : 'border-slate-300 dark:border-slate-600'} bg-white`} title="Subtítulo Branco"></button>
+                               <button onClick={() => handleDesignChange('subHeadlineColor', 'black')} className={`w-5 h-5 rounded-full border ${subHeadlineColor === 'black' ? 'ring-2 ring-blue-400' : 'border-slate-300 dark:border-slate-600'} bg-black`} title="Subtítulo Preto"></button>
+                               <button onClick={() => handleDesignChange('subHeadlineColor', 'brand')} className={`w-5 h-5 rounded-full border ${subHeadlineColor === 'brand' ? 'ring-2 ring-blue-400' : 'border-slate-300 dark:border-slate-600'}`} style={{background: profile.primaryColor}} title="Subtítulo Cor da Marca"></button>
+                               {!['white', 'black', 'brand'].includes(subHeadlineColor) && (
+                                   <div className="w-5 h-5 rounded-full border ring-2 ring-blue-400" style={{ background: subHeadlineColor }} title={`Cor atual: ${subHeadlineColor}`} />
+                               )}
+                               <button 
+                                   onClick={() => { setShowSubColorPalette(!showSubColorPalette); setShowColorPalette(false); }}
+                                   className={`p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 ${showSubColorPalette ? 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 border-blue-300' : ''}`}
+                                   title="Abrir paleta de cores do subtítulo"
+                               >
+                                   <Pipette size={12} />
+                               </button>
+                           </div>
+                           
+                           {/* Paleta de cores Material Design - Subtítulo */}
+                           {showSubColorPalette && (
+                               <div 
+                                   ref={subColorPaletteRef}
+                                   className="absolute top-full left-0 mt-2 p-3 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 z-50 animate-in fade-in zoom-in-95 duration-200"
+                               >
+                                   <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-2">Cor do Subtítulo</p>
+                                   <div className="flex flex-col gap-1" onMouseLeave={() => setPreviewSubColor(null)}>
+                                       {COLOR_PALETTE.map((row, rowIndex) => (
+                                           <div key={rowIndex} className="flex gap-0.5">
+                                               {row.map((color, colIndex) => (
+                                                   <button
+                                                       key={`sub-${rowIndex}-${colIndex}`}
+                                                       onClick={() => { handleDesignChange('subHeadlineColor', color); setPreviewSubColor(null); setShowSubColorPalette(false); }}
+                                                       onMouseEnter={() => setPreviewSubColor(color)}
+                                                       className={`w-5 h-5 rounded-sm hover:scale-125 hover:z-10 transition-transform ${subHeadlineColor === color ? 'ring-2 ring-blue-500 ring-offset-1' : ''}`}
+                                                       style={{ backgroundColor: color }}
+                                                       title={color}
+                                                   />
+                                               ))}
+                                           </div>
+                                       ))}
+                                   </div>
+                                   <div className="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700 flex items-center gap-2">
+                                       <span className="text-xs text-slate-500 dark:text-slate-400">Personalizada:</span>
+                                       <input ref={subColorPickerRef} type="color" value={subHeadlineColor.startsWith('#') ? subHeadlineColor : '#ffffff'} onChange={(e) => handleDesignChange('subHeadlineColor', e.target.value)} className="w-8 h-6 rounded cursor-pointer border border-slate-300 dark:border-slate-600" />
+                                       <span className="text-xs text-slate-600 dark:text-slate-300 font-mono">{subHeadlineColor.startsWith('#') ? subHeadlineColor : ''}</span>
+                                   </div>
+                               </div>
+                           )}
+                       </div>
+                   </div>
+                   
+                   <div className="flex items-center justify-between flex-wrap gap-2">
 
                        <div className="flex items-center gap-1 border-l border-slate-200 dark:border-slate-800 pl-3">
                            <button 
