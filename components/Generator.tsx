@@ -758,17 +758,9 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                         </h3>
                     )}
                     {card.cta && (
-                        <div 
-                            className="mt-3 px-6 rounded-full border-2 flex items-center justify-center" 
-                            style={{ borderColor: ctaTextColor, height: '40px' }}
-                        >
-                            <span 
-                                className="text-sm font-bold uppercase tracking-wider leading-none" 
-                                style={{ color: ctaTextColor }}
-                            >
-                                {card.cta}
-                            </span>
-                        </div>
+                        <p className="text-base font-semibold mt-2 whitespace-pre-line" style={{ color: ctaTextColor }}>
+                            {card.cta}
+                        </p>
                     )}
                 </div>
             ); break;
