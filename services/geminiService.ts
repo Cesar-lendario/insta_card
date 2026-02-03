@@ -120,44 +120,37 @@ const callImageAPI = async (prompt: string): Promise<string> => {
 
 /**
  * Retorna guia de estilo da legenda conforme o tom de voz.
+ * Baseado em exemplos reais de conteúdo viral para Instagram.
  */
 const getCaptionToneGuide = (tone: string): string => {
   const t = tone.toLowerCase();
   if (t.includes('luxuoso')) {
     return `- Vocabulário sofisticado e exclusivo. Linguagem refinada, sem gírias.
 - Foco em exclusividade, qualidade superior e experiência premium.
-- Poucos ou nenhum emoji. Tom elegante e discreto.
-- Ex.: "Cada detalhe conta. Uma escolha que define quem você é."`;
+- Poucos ou nenhum emoji. Tom elegante e discreto.`;
   }
   if (t.includes('minimalista')) {
-    return `- Texto enxuto e direto. Menos é mais.
-- Frases curtas, sem rodeios. Máximo impacto com mínimo de palavras.
-- Emojis escassos ou nenhum. Visual clean.
-- Ex.: "Simplicidade. Qualidade. Essência."`;
+    return `- Texto enxuto e direto. Menos é mais. Frases curtas, sem rodeios.
+- Emojis escassos ou nenhum. Visual clean.`;
   }
   if (t.includes('divertido')) {
-    return `- Tom leve, descontraído e energético. Use humor sutil quando fizer sentido.
-- Emojis bem-vindos (2-4), adequados ao tema.
-- Linguagem casual, proximidade, "você" e interação.
-- Ex.: "Por que complicar? Aqui é assim: direto ao ponto! 😉✨"`;
+    return `- Tom leve, descontraído e energético. Humor sutil, linguagem coloquial.
+- Emojis bem-vindos (2-4) no gancho e no fechamento. Use expressões como "pra", "a gente", "voar".
+- CTA: "Clique no link da bio" ou "Garanta já!" - específico, nunca genérico como "Saiba Mais".`;
   }
   if (t.includes('urgente') || t.includes('promoção')) {
-    return `- Senso de urgência e escassez. Oportunidade imperdível.
-- Exclamações, números, percentuais ou prazos quando relevante.
-- Emojis de destaque (🔥⚡🎯). CTA forte e imediato.
-- Ex.: "Última chance! Não deixe para depois 🔥"`;
+    return `- Senso de urgência e escassez. Exclamações, números, prazos.
+- Emojis de destaque (🔥⚡🎯). CTA forte: "Garanta já", "Última chance".`;
   }
   if (t.includes('amigável')) {
-    return `- Tom acolhedor, caloroso e próximo. Como conversa com um amigo.
-- Use "você", "nosso", "aqui". Convide para a conversa.
-- Emojis moderados (1-3), amigáveis.
-- Ex.: "Que bom ter você aqui! Vamos juntos nessa 💙"`;
+    return `- Tom de conversa com amigo. Use "você", "a gente", "pra", linguagem coloquial.
+- Emoji no gancho (ex: 🚛💨) e 1-2 no texto. Metáforas criativas ("deixe no retrovisor", "só lucro no bolso").
+- Estrutura: gancho com emoji → problema/solução → benefício → CTA específico ("Clique na bio", "Chama no direct").
+- PROIBIDO: "Confira!", "Saiba Mais", "Entre em contato" - use CTAs criativos e específicos.`;
   }
   // Profissional (padrão)
-  return `- Tom formal mas acessível. Credibilidade e clareza.
-- Linguagem objetiva, benefícios concretos. Sem exageros.
-- Emojis discretos ou nenhum.
-- Ex.: "Soluções que fazem a diferença no seu dia a dia."`;
+  return `- Tom formal mas acessível. Credibilidade e clareza. Benefícios concretos.
+- Emojis discretos. CTA direto e específico ao negócio.`;
 };
 
 /**
@@ -192,18 +185,29 @@ Seu objetivo é criar conteúdo viral e engajador para Instagram para a empresa:
 
 ${businessContextBlock ? `CONTEXTO DA EMPRESA (OBRIGATÓRIO - use em todo o conteúdo):\n${businessContextBlock}\n\n` : ""}
 
-TOM DE VOZ E LEGENDA (OBRIGATÓRIO):
-O tom selecionado é "${tone}". A legenda (caption) DEVE seguir EXATAMENTE este estilo:
+TOM DE VOZ (OBRIGATÓRIO para headline, subHeadline, cta e caption):
+O tom selecionado é "${tone}". TODO o conteúdo DEVE seguir este estilo:
 ${captionToneGuide}
 
+ESTRUTURA DA LEGENDA (exemplo para tom amigável/divertido):
+- Linha 1: Gancho com emoji + pergunta ou afirmação (ex: "🚛💨 Tá cansado de dor de cabeça com inspeções?")
+- Linha 2-3: Solução + benefício concreto (ex: "Na [Empresa], a gente faz X e Y. Nada de multas, só lucro no bolso! 😎")
+- Linha 4: Reforço + metáfora criativa (ex: "Vem com a gente e deixe os transtornos no retrovisor!")
+- Linha 5: CTA específico (ex: "👉 Clique no link da bio e garanta já!")
+
+AS 3 FRASES NO CARD (criativas, nunca genéricas):
+- headline: Impactante, pode ter emoji. NUNCA "Confira" ou "Inspeção em ônibus..." truncado.
+- subHeadline: Subtítulo criativo, benefício ou provocação. NUNCA apenas "Confira!".
+- cta: CTA específico (Garanta já, Clique na bio, Vem com a gente). NUNCA "Saiba Mais" genérico.
+
 INSTRUÇÕES DE RESPOSTA:
-Você DEVE retornar APENAS um objeto JSON válido (sem markdown, sem \`\`\`) seguindo este esquema:
+Retorne APENAS um objeto JSON válido (sem markdown, sem \`\`\`):
 {
-  "headline": "Título curto e impactante para a imagem (Max 5 palavras)",
-  "subHeadline": "Subtítulo ou Chamada para Ação curta (Max 8 palavras)",
-  "cta": "Botão de ação curto e direto (Ex: Saiba Mais, Compre Agora, Confira, Garanta o Seu)",
-  "caption": "Legenda completa que SIGA O TOM DE VOZ acima. Use gancho na primeira linha, quebras de linha, e feche com CTA. 80-150 palavras.",
-  "hashtags": ["#hashtag1", "#hashtag2", "#hashtag3", "#hashtag4", "#hashtag5"],
+  "headline": "Título CRIATIVO e impactante (max 5 palavras, pode ter emoji)",
+  "subHeadline": "Subtítulo CRIATIVO com benefício ou provocação (max 8 palavras)",
+  "cta": "CTA específico ao negócio (ex: Garanta já, Clique na bio, Vem com a gente)",
+  "caption": "Legenda completa seguindo a estrutura acima. Gancho com emoji, quebras de linha, metáforas, CTA específico. 80-150 palavras.",
+  "hashtags": ["#tag1", "#tag2", "#tag3", "#tag4", "#tag5"],
   "imagePrompt": "Descrição ULTRA DETALHADA em inglês para gerar imagem fotorrealista. OBRIGATÓRIO incluir: 1) Cena principal com ação específica, 2) Pessoas (quantidade, idade, etnia, roupas, expressões), 3) Objetos/veículos com cores e detalhes específicos, 4) Ambiente/cenário com localização exata, 5) Iluminação (natural/artificial, hora do dia), 6) Atmosfera/emoção da cena, 7) Ângulo da câmera e composição. Estilo: fotografia profissional, ultra realista, alta resolução 8K, sem texto na imagem."
 }`;
 
@@ -236,15 +240,7 @@ Gere o conteúdo em JSON agora.`;
 
   } catch (error) {
     console.error("Erro ao gerar texto com Grok:", error);
-    // Fallback estático
-    return {
-      headline: topic.length > 20 ? `${topic.substring(0, 18)}...` : topic,
-      subHeadline: "Confira!",
-      cta: "Saiba Mais",
-      caption: `Confira as novidades sobre ${topic} na ${profile.name}! Entre em contato para saber mais.`,
-      hashtags: ["#novidade", "#instagram", "#business", "#empreendedorismo", "#sucesso"],
-      imagePrompt: `Professional photo of ${topic}, high quality, business style`
-    };
+    throw error; // Propaga para o usuário ver a mensagem (ex: XAI_API_KEY não configurada)
   }
 };
 
@@ -330,7 +326,7 @@ ${captionToneGuide}
 INSTRUÇÕES DE RESPOSTA:
 Retorne APENAS um objeto JSON válido (sem markdown, sem \`\`\`) seguindo este esquema:
 {
-  "main_caption": "Legenda completa para o carrossel, SIGA O TOM DE VOZ acima. 80-150 palavras com gancho e CTA.",
+  "main_caption": "Legenda completa SEGUINDO o tom de voz. Estrutura: gancho com emoji → solução/benefício → CTA específico. NUNCA use 'Confira!' ou 'Saiba Mais' genérico. Use metáforas criativas e CTAs como 'Clique na bio', 'Garanta já'.",
   "hashtags": ["#tag1", "#tag2", "#tag3", "#tag4", "#tag5"],
   "slides": [
     {
@@ -507,4 +503,37 @@ export const generateCards = async (
   }
 
   return [await generateSingleCard(profile, topic, format, tone, language, customImagePrompt, isVariation)];
+};
+
+/**
+ * Regenera apenas o texto dos cards (mantém imagens). Usado pelo botão "Regenerar Texto".
+ */
+export const regenerateTextOnly = async (
+  profile: BusinessProfile,
+  topic: string,
+  format: CardFormat,
+  tone: string,
+  language: string,
+  existingCards: GeneratedContent[]
+): Promise<GeneratedContent[]> => {
+  if (format === 'carousel' && existingCards.length > 1) {
+    const script = await generateCarouselScript(profile, topic, tone, language, existingCards.length);
+    const defaultTextStyle = getDefaultTextStyle(tone);
+    return existingCards.map((card, index) => ({
+      ...card,
+      headline: script.slides[index]?.headline ?? card.headline,
+      subHeadline: script.slides[index]?.sub_headline ?? card.subHeadline,
+      caption: script.main_caption,
+      hashtags: script.hashtags,
+    }));
+  }
+  const textData = await generateCardText(profile, topic, tone, language, true);
+  return existingCards.map(card => ({
+    ...card,
+    headline: textData.headline,
+    subHeadline: textData.subHeadline,
+    cta: textData.cta,
+    caption: textData.caption,
+    hashtags: textData.hashtags,
+  }));
 };

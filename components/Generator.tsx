@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { BusinessProfile, GeneratedContent, GeneratorState, TextStyleId } from '../types';
 import { FORMATS, TONES, LANGUAGES } from '../constants';
-import { generateCards, generateCardText } from '../services/geminiService';
+import { generateCards, generateCardText, regenerateTextOnly } from '../services/geminiService';
 import { Sparkles, Download, Copy, RefreshCw, Share2, Type, Palette, Pencil, Image as ImageIcon, Upload, X, PenTool, ArrowUpToLine, ArrowDownToLine, AlignVerticalJustifyCenter, Shuffle, Highlighter, BoxSelect, AlertCircle, LayoutTemplate, AlertTriangle, ArrowUpLeft, ArrowUpRight, ArrowDownRight, ArrowDownLeft, Info, ChevronLeft, ChevronRight, Tag, Circle, Pipette } from 'lucide-react';
 // @ts-ignore
 import html2canvas from 'html2canvas';
@@ -282,27 +282,20 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
   const handleRegenerateTextOnly = async () => {
     if (!result || result.length === 0) return;
     if (!topic.trim()) {
-        alert("Por favor, preencha o tópico.");
-        return;
+      alert("Por favor, preencha o tópico.");
+      return;
     }
 
     setGeneratorState(s => ({ ...s, isTextGenerating: true, errorMsg: null }));
 
     try {
-      // Gerar novo texto para cada slide
-      const updatedCards = await Promise.all(
-        result.map(async (card) => {
-          const textData = await generateCardText(profile, topic, tone, language, true);
-          return {
-            ...card,
-            headline: textData.headline,
-            subHeadline: textData.subHeadline,
-            cta: textData.cta,
-            caption: textData.caption,
-            hashtags: textData.hashtags,
-            // Mantém a imagem original
-          };
-        })
+      const updatedCards = await regenerateTextOnly(
+        profile,
+        topic,
+        format,
+        tone,
+        language,
+        result
       );
 
       setGeneratorState(s => ({
@@ -313,10 +306,12 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
         editableCta: updatedCards[activeSlideIndex]?.cta || '',
         editableCaption: updatedCards[activeSlideIndex]?.caption || '',
       }));
-
     } catch (error: any) {
       console.error(error);
-      setGeneratorState(s => ({ ...s, errorMsg: "Falha ao regenerar o texto. Tente novamente." }));
+      const msg = error?.message?.includes("API") || error?.message?.includes("key")
+        ? error.message
+        : "Falha ao regenerar o texto. Verifique XAI_API_KEY e tente novamente.";
+      setGeneratorState(s => ({ ...s, errorMsg: msg }));
     } finally {
       setGeneratorState(s => ({ ...s, isTextGenerating: false }));
     }
