@@ -45,7 +45,9 @@ O **InstaCard Generator** é uma aplicação web Full-Stack projetada para Peque
 ├── services/
 │   └── geminiService.ts     # Camada de serviço que comunica com as APIs via Vercel
 ├── hooks/
-│   └── useAutoResizeTextarea.ts # Hook para UX de inputs de texto
+│   └── useAutoResizeTextarea.ts # Hook para auto-resize de textareas
+├── Docs/
+│   └── APP_OVERVIEW.md      # Documentação técnica do projeto
 ├── public/
 │   └── favicon.svg          # Ícone do app
 ├── types.ts                 # Definições de tipos TypeScript globais
@@ -85,7 +87,19 @@ O sistema suporta a criação de carrosséis de múltiplos slides.
 O usuário pode alterar em tempo real no preview:
 - **Estilos de Texto:** Moderno, Varejo, Luxo, Viral, Neon, Manual, Minimalista, Selo, Aviso.
 - **Posicionamento:** Topo, Centro, Base.
-- **Cores do Texto:** Branco, Preto, Cor da Marca.
+- **Cores do Texto:** Branco, Preto, Cor da Marca, ou qualquer cor personalizada.
+
+### E. Paleta de Cores Material Design
+O sistema inclui uma paleta de cores UX/UI completa baseada no Material Design:
+- **140 cores** organizadas em 14 categorias (Vermelhos, Rosas, Roxos, Índigos, Azuis, Cianos, Teais, Verdes, Amarelos, Laranjas, Marrons, Cinzas).
+- **Preview em tempo real:** Ao passar o mouse sobre uma cor, o texto na imagem muda instantaneamente para visualização.
+- **Color picker personalizado:** Para cores que não estão na paleta, o usuário pode usar o seletor de cor nativo.
+
+### F. Edição de Texto Multilinha
+Os campos de edição do título (headline) e subtítulo (subHeadline) suportam múltiplas linhas:
+- O usuário pode pressionar Enter para criar quebras de linha.
+- As quebras são refletidas na ilustração em tempo real.
+- Textareas com auto-resize para melhor experiência.
 
 ## 5. Integração com xAI/Grok API (`services/geminiService.ts`)
 
@@ -167,6 +181,11 @@ npm run preview
 2. Adicione a lógica de renderização em `components/Generator.tsx` (função `renderTextOverlay`).
 3. Adicione o botão no array `TEXT_STYLES`.
 
+### Customizar a Paleta de Cores
+1. Localize o array `COLOR_PALETTE` em `components/Generator.tsx`.
+2. Cada sub-array representa uma linha de cores (10 tons do claro ao escuro).
+3. As cores estão em formato hexadecimal (`#RRGGBB`).
+
 ### Alterar Modelos de IA
 1. Vá para `api/generate-text.js` e altere o modelo de texto.
 2. Vá para `api/generate-image.js` e altere o modelo de imagem.
@@ -184,6 +203,17 @@ npm run preview
 - **Otimização de Imagens:** Comprimir imagens base64 para reduzir payload.
 
 ## 11. Changelog
+
+### v1.2.0 (Janeiro 2026)
+- **Paleta de Cores Material Design:** 140 cores UX/UI organizadas em 14 categorias
+- **Preview de cor em tempo real:** Visualização instantânea ao passar mouse sobre as cores
+- **Texto multilinha:** Campos de título e subtítulo agora suportam múltiplas linhas com Enter
+- **Quebras de linha na ilustração:** As quebras de linha são exibidas corretamente na imagem
+- **Cor personalizada para texto:** Além das cores predefinidas, o usuário pode escolher qualquer cor
+- **Estilo Varejo melhorado:** Maior espaçamento entre letras para melhor legibilidade
+- **Estilo Aviso ajustado:** Fundo colorido apenas no tamanho do texto, não mais em toda a largura
+- **Remoção da sombra adaptativa:** Textos sem sombra automática para maior controle visual
+- **Hook useAutoResizeTextarea:** Aplicado aos novos campos de edição
 
 ### v1.1.0 (Janeiro 2026)
 - Migração completa de Google Gemini para xAI/Grok
