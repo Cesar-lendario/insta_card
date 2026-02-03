@@ -375,13 +375,18 @@ Gere o roteiro JSON agora.`;
   }
 };
 
-const getDefaultTextStyle = (tone: string): TextStyleId => {
+/**
+ * Mapeia tom de voz para estilo visual do texto no card.
+ * Tom e estilo ficam alinhados para manter consistência visual.
+ */
+export const getDefaultTextStyle = (tone: string): TextStyleId => {
   const t = tone.toLowerCase();
-  if (t.includes('urgente') || t.includes('promoção')) return 'retail';
-  if (t.includes('luxuoso')) return 'luxury';
-  if (t.includes('divertido')) return 'handwritten';
-  if (t.includes('minimalista')) return 'minimal';
-  return 'modern';
+  if (t.includes('luxuoso')) return 'luxury';      // Luxuoso → Luxo (elegante, sofisticado)
+  if (t.includes('minimalista')) return 'minimal'; // Minimalista → Minimal (clean, enxuto)
+  if (t.includes('divertido')) return 'handwritten'; // Divertido → Manual (casual, descontraído)
+  if (t.includes('urgente') || t.includes('promoção')) return 'retail'; // Urgente → Varejo (ofertas, destaque)
+  if (t.includes('amigável')) return 'viral';     // Amigável → Viral (engajador, destaque)
+  return 'modern';                                 // Profissional → Moderno (limpo, corporativo)
 };
 
 /**

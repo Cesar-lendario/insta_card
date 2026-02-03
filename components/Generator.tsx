@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { BusinessProfile, GeneratedContent, GeneratorState, TextStyleId } from '../types';
 import { FORMATS, TONES, LANGUAGES } from '../constants';
-import { generateCards, generateCardText, regenerateTextOnly } from '../services/geminiService';
+import { generateCards, generateCardText, regenerateTextOnly, getDefaultTextStyle } from '../services/geminiService';
 import { Sparkles, Download, Copy, RefreshCw, Share2, Type, Palette, Pencil, Image as ImageIcon, Upload, X, PenTool, ArrowUpToLine, ArrowDownToLine, AlignVerticalJustifyCenter, Shuffle, Highlighter, BoxSelect, AlertCircle, LayoutTemplate, AlertTriangle, ArrowUpLeft, ArrowUpRight, ArrowDownRight, ArrowDownLeft, Info, ChevronLeft, ChevronRight, Tag, Circle, Pipette } from 'lucide-react';
 // @ts-ignore
 import html2canvas from 'html2canvas';
@@ -932,7 +932,17 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                       </label>
                       <select
                       value={tone}
-                      onChange={(e) => setGeneratorState(s => ({ ...s, tone: e.target.value }))}
+                      onChange={(e) => {
+                        const newTone = e.target.value;
+                        const newTextStyle = getDefaultTextStyle(newTone);
+                        setGeneratorState(s => {
+                          const next = { ...s, tone: newTone, textStyle: newTextStyle };
+                          if (s.result && s.result.length > 0) {
+                            next.result = s.result.map(card => ({ ...card, textStyle: newTextStyle }));
+                          }
+                          return next;
+                        });
+                      }}
                       className="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200 disabled:opacity-50"
                       disabled={isGenerating || isTextGenerating}
                       >
