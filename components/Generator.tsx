@@ -765,7 +765,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
     return (
         <>
             <div className={`absolute w-full pointer-events-none transition-all duration-300 ${gradientClass}`}></div>
-            <div className={`absolute left-0 w-full px-8 flex flex-col pointer-events-none z-10 transition-all duration-300 ${textPositionClass}`}>
+            <div className={`absolute inset-x-0 w-full px-8 flex flex-col pointer-events-none z-10 transition-all duration-300 ${textPositionClass}`}>
                 {textContent}
             </div>
         </>
