@@ -1378,12 +1378,8 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                     {profile.logoUrl && (
                       <img 
                         src={profile.logoUrl} 
-                        className="w-12 h-12 rounded-full object-contain" 
+                        className="w-12 h-12 object-contain" 
                         crossOrigin="anonymous"
-                        style={{ 
-                          imageRendering: 'crisp-edges',
-                          filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.1))'
-                        }}
                       />
                     )}
                     <span className="text-sm font-bold text-slate-900 dark:text-white">{profile.name || 'Sua Empresa'}</span>
@@ -1393,10 +1389,9 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                     {profile.logoUrl ? (
                       <img 
                         src={profile.logoUrl} 
-                        className="w-[72px] h-[72px] rounded-full object-contain"
+                        className="w-[72px] h-[72px] object-contain"
                         crossOrigin="anonymous"
                         style={{ 
-                          imageRendering: 'crisp-edges',
                           filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3))'
                         }}
                       />
