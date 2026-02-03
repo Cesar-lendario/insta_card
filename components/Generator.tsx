@@ -1370,36 +1370,40 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                 
                 {/* Logo com modo de exibição: logo-name ou logo-only */}
                 {(activeCard.logoDisplayMode || 'logo-name') === 'logo-name' ? (
-                  <div className={`absolute bg-white/90 dark:bg-black/70 backdrop-blur-sm px-3 py-1.5 rounded-lg shadow-sm flex items-center gap-2 z-10 ${getLogoPositionClass(activeCard)}`}>
+                  <div className={`absolute bg-white/95 dark:bg-black/80 backdrop-blur-md px-3 py-2 rounded-xl shadow-lg flex items-center gap-2.5 z-10 ${getLogoPositionClass(activeCard)}`}>
                     {profile.logoUrl && (
                       <img 
                         src={profile.logoUrl} 
-                        className="w-9 h-9 rounded-full object-contain" 
+                        className="w-12 h-12 rounded-full object-contain bg-white" 
                         crossOrigin="anonymous"
-                        style={{ imageRendering: 'high-quality' }}
+                        style={{ 
+                          imageRendering: 'crisp-edges',
+                          filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.1))'
+                        }}
                       />
                     )}
-                    <span className="text-xs font-bold text-slate-900 dark:text-white">{profile.name || 'Sua Empresa'}</span>
+                    <span className="text-sm font-bold text-slate-900 dark:text-white">{profile.name || 'Sua Empresa'}</span>
                   </div>
                 ) : (
                   <div className={`absolute z-10 ${getLogoPositionClass(activeCard)}`}>
                     {profile.logoUrl ? (
-                      <div 
-                        className="w-[60px] h-[60px] rounded-full overflow-hidden"
+                      <img 
+                        src={profile.logoUrl} 
+                        className="w-[72px] h-[72px] rounded-full object-contain bg-white"
+                        crossOrigin="anonymous"
                         style={{ 
-                          backgroundImage: `url(${profile.logoUrl})`,
-                          backgroundSize: 'cover',
-                          backgroundRepeat: 'no-repeat',
-                          backgroundPosition: 'center',
-                          boxShadow: '0 2px 6px rgba(0,0,0,0.3)'
+                          imageRendering: 'crisp-edges',
+                          boxShadow: '0 4px 12px rgba(0,0,0,0.25)',
+                          border: '3px solid rgba(255,255,255,0.9)'
                         }}
                       />
                     ) : (
                       <div 
-                        className="w-[60px] h-[60px] rounded-full flex items-center justify-center text-white font-bold text-lg"
+                        className="w-[72px] h-[72px] rounded-full flex items-center justify-center text-white font-bold text-xl"
                         style={{ 
                           backgroundColor: profile.primaryColor,
-                          boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+                          boxShadow: '0 4px 12px rgba(0,0,0,0.25)',
+                          border: '3px solid rgba(255,255,255,0.9)'
                         }}
                       >
                         {profile.name ? profile.name.substring(0, 2).toUpperCase() : 'ME'}

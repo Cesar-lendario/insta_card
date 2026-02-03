@@ -147,7 +147,7 @@ Você DEVE retornar APENAS um objeto JSON válido (sem markdown, sem \`\`\`) seg
   "cta": "Botão de ação curto e direto (Ex: Saiba Mais, Compre Agora, Confira, Garanta o Seu)",
   "caption": "Legenda completa para o post, engajadora e bem formatada com quebras de linha.",
   "hashtags": ["#hashtag1", "#hashtag2", "#hashtag3", "#hashtag4", "#hashtag5"],
-  "imagePrompt": "Descrição detalhada em inglês para gerar uma imagem profissional relacionada ao tema. Seja específico sobre cores, ambiente, objetos e estilo visual."
+  "imagePrompt": "Descrição ULTRA DETALHADA em inglês para gerar imagem fotorrealista. OBRIGATÓRIO incluir: 1) Cena principal com ação específica, 2) Pessoas (quantidade, idade, etnia, roupas, expressões), 3) Objetos/veículos com cores e detalhes específicos, 4) Ambiente/cenário com localização exata, 5) Iluminação (natural/artificial, hora do dia), 6) Atmosfera/emoção da cena, 7) Ângulo da câmera e composição. Estilo: fotografia profissional, ultra realista, alta resolução 8K, sem texto na imagem."
 }`;
 
     const userPrompt = `Tópico do Post: ${topic}
@@ -205,23 +205,29 @@ export const generateCardImage = async (
   aiOptimizedPrompt?: string
 ): Promise<string> => {
   try {
-    // Criar prompt para a imagem
-    let atmosphere = "professional lighting, clean composition";
+    // Definir estilo de iluminação e atmosfera baseado no tom
+    let atmosphere = "natural daylight, professional photography";
     const t = tone.toLowerCase();
 
-    if (t.includes('luxuoso')) atmosphere = "golden hour lighting, elegant, premium, sophisticated, luxury";
-    else if (t.includes('minimalista')) atmosphere = "soft light, minimalist, clean, white space, simple";
-    else if (t.includes('divertido')) atmosphere = "vibrant colors, energetic, playful, bright, fun";
-    else if (t.includes('urgente')) atmosphere = "high contrast, bold, dramatic, attention-grabbing, urgent";
+    if (t.includes('luxuoso')) atmosphere = "golden hour lighting, cinematic, elegant, premium quality, sophisticated atmosphere";
+    else if (t.includes('minimalista')) atmosphere = "soft diffused light, minimalist composition, clean background, simple elegance";
+    else if (t.includes('divertido')) atmosphere = "vibrant natural colors, energetic mood, bright daylight, cheerful atmosphere";
+    else if (t.includes('urgente')) atmosphere = "high contrast dramatic lighting, bold composition, attention-grabbing";
+
+    // Sufixo de qualidade para todas as imagens
+    const qualitySuffix = "photorealistic, ultra detailed, 8K resolution, sharp focus, professional DSLR photo, no text overlay, no watermarks, no logos";
 
     let finalPrompt = "";
     
     if (customPrompt && !customPrompt.startsWith('manual_upload:')) {
-      finalPrompt = `${customPrompt}, ${atmosphere}, professional photography, no text, no watermark, high quality`;
+      // Modo Descrição: usuário forneceu prompt customizado
+      finalPrompt = `${customPrompt}. Style: ${atmosphere}, ${qualitySuffix}`;
     } else if (aiOptimizedPrompt) {
-      finalPrompt = `${aiOptimizedPrompt}, ${atmosphere}, professional photography, no text, no watermark, high quality`;
+      // Modo Auto: IA gerou o prompt otimizado
+      finalPrompt = `${aiOptimizedPrompt}. Style: ${atmosphere}, ${qualitySuffix}`;
     } else {
-      finalPrompt = `Professional photo of ${topic}, ${profile.industry || 'business'} context, ${atmosphere}, high quality, no text, no watermark`;
+      // Fallback genérico
+      finalPrompt = `Professional photorealistic scene of ${topic}, ${profile.industry || 'business'} context, ${atmosphere}, ${qualitySuffix}`;
     }
 
     // Chamar a API de Imagens xAI via Vercel
