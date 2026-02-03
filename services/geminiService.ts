@@ -55,7 +55,7 @@ const callGrokAPI = async (systemPrompt: string, userPrompt: string): Promise<st
 
 /**
  * Chama a API de imagens - usa API direta em dev, serverless em produção
- * Usa o modelo grok-2-image-1212 da xAI
+ * Usa o modelo grok-imagine-image da xAI (mais recente, 2026)
  */
 const callImageAPI = async (prompt: string): Promise<string> => {
   // @ts-ignore - Vite define
@@ -70,7 +70,7 @@ const callImageAPI = async (prompt: string): Promise<string> => {
         "Authorization": `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: "grok-2-image-1212",
+        model: "grok-imagine-image",
         prompt: prompt,
         n: 1,
         response_format: "b64_json"

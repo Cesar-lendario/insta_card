@@ -26,7 +26,7 @@ export default async function handler(req, res) {
   try {
     const { prompt } = req.body;
 
-    // Modelo correto: grok-2-image-1212 (baseado em FLUX.1, 2025)
+    // Modelo atualizado: grok-imagine-image (mais recente, 2026)
     // Usando b64_json para evitar CORS com URLs externas
     const response = await fetch("https://api.x.ai/v1/images/generations", {
       method: "POST",
@@ -35,7 +35,7 @@ export default async function handler(req, res) {
         "Authorization": `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: "grok-2-image-1212",
+        model: "grok-imagine-image",
         prompt: prompt,
         n: 1,
         response_format: "b64_json"
