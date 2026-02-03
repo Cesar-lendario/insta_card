@@ -27,6 +27,7 @@ export interface GeneratedContent {
   imageUrl: string;
   headline: string;
   subHeadline?: string; // New field for secondary text on image
+  cta?: string; // Call to Action - chamada para ação
   caption: string;
   hashtags: string[];
   timestamp: number;
@@ -34,6 +35,7 @@ export interface GeneratedContent {
   // Per-card design settings
   textColor: 'white' | 'black' | 'brand' | string; // Aceita cores predefinidas ou hex personalizado
   subHeadlineColor: 'white' | 'black' | 'brand' | string; // Cor independente para o subtítulo
+  ctaColor: 'white' | 'black' | 'brand' | string; // Cor independente para o CTA
   textPosition: 'top' | 'center' | 'bottom';
   textStyle: TextStyleId;
   logoPosition: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
@@ -62,10 +64,12 @@ export interface GeneratorState {
   uploadedImage: string | null;
   editableHeadline: string;
   editableSubHeadline: string;
+  editableCta: string;
   editableCaption: string;
   // These now represent the ACTIVE slide's settings in the UI
   textColor: 'white' | 'black' | 'brand' | string; // Aceita cores predefinidas ou hex personalizado
   subHeadlineColor: 'white' | 'black' | 'brand' | string; // Cor independente para o subtítulo
+  ctaColor: 'white' | 'black' | 'brand' | string; // Cor independente para o CTA
   textPosition: 'top' | 'center' | 'bottom';
   textStyle: TextStyleId;
   logoPosition: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';

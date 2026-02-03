@@ -125,7 +125,7 @@ export const generateCardText = async (
   tone: string,
   language: string,
   isVariation: boolean = false
-): Promise<{ caption: string; hashtags: string[]; headline: string; subHeadline: string; imagePrompt: string }> => {
+): Promise<{ caption: string; hashtags: string[]; headline: string; subHeadline: string; cta: string; imagePrompt: string }> => {
   try {
     const businessName = profile.name || "Empresa";
     const businessIndustry = profile.industry || "Serviços Gerais";
@@ -144,6 +144,7 @@ Você DEVE retornar APENAS um objeto JSON válido (sem markdown, sem \`\`\`) seg
 {
   "headline": "Título curto e impactante para a imagem (Max 5 palavras)",
   "subHeadline": "Subtítulo ou Chamada para Ação curta (Max 8 palavras)",
+  "cta": "Botão de ação curto e direto (Ex: Saiba Mais, Compre Agora, Confira, Garanta o Seu)",
   "caption": "Legenda completa para o post, engajadora e bem formatada com quebras de linha.",
   "hashtags": ["#hashtag1", "#hashtag2", "#hashtag3", "#hashtag4", "#hashtag5"],
   "imagePrompt": "Descrição detalhada em inglês para gerar uma imagem profissional relacionada ao tema. Seja específico sobre cores, ambiente, objetos e estilo visual."
@@ -170,7 +171,11 @@ Gere o conteúdo em JSON agora.`;
     }
     jsonStr = jsonStr.trim();
 
-    return JSON.parse(jsonStr);
+    const parsed = JSON.parse(jsonStr);
+    return {
+      ...parsed,
+      cta: parsed.cta || ''
+    };
 
   } catch (error) {
     console.error("Erro ao gerar texto com Grok:", error);
@@ -178,6 +183,7 @@ Gere o conteúdo em JSON agora.`;
     return {
       headline: topic.length > 20 ? `${topic.substring(0, 18)}...` : topic,
       subHeadline: "Confira!",
+      cta: "Saiba Mais",
       caption: `Confira as novidades sobre ${topic} na ${profile.name}! Entre em contato para saber mais.`,
       hashtags: ["#novidade", "#instagram", "#business", "#empreendedorismo", "#sucesso"],
       imagePrompt: `Professional photo of ${topic}, high quality, business style`
@@ -329,12 +335,14 @@ const generateSingleCard = async (
     imageUrl,
     headline: textData.headline,
     subHeadline: textData.subHeadline,
+    cta: textData.cta,
     caption: textData.caption,
     hashtags: textData.hashtags,
     timestamp: Date.now(),
     format,
     textColor: 'white',
     subHeadlineColor: 'white',
+    ctaColor: 'white',
     textPosition: 'bottom',
     textStyle: getDefaultTextStyle(tone),
     logoPosition: 'top-left',
@@ -367,12 +375,14 @@ const generateInstaCardCarousel = async (
     imageUrl: imageUrls[index],
     headline: slide.headline,
     subHeadline: slide.sub_headline,
+    cta: '',
     caption: script.main_caption,
     hashtags: script.hashtags,
     timestamp: Date.now(),
     format: format,
     textColor: 'white',
     subHeadlineColor: 'white',
+    ctaColor: 'white',
     textPosition: 'bottom',
     textStyle: defaultTextStyle,
     logoPosition: 'top-left',
@@ -408,12 +418,14 @@ export const generateCards = async (
       imageUrl: imageUrl,
       headline: textData.headline,
       subHeadline: textData.subHeadline,
+      cta: textData.cta,
       caption: textData.caption,
       hashtags: textData.hashtags,
       timestamp: Date.now(),
       format,
       textColor: 'white',
       subHeadlineColor: 'white',
+      ctaColor: 'white',
       textPosition: 'bottom',
       textStyle: getDefaultTextStyle(tone),
       logoPosition: 'top-left',

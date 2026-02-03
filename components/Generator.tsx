@@ -58,10 +58,12 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
     uploadedImage,
     editableHeadline,
     editableSubHeadline,
+    editableCta,
     editableCaption,
     // The following are now just for the UI controls, the source of truth is in result[i]
     textColor,
     subHeadlineColor,
+    ctaColor,
     textPosition,
     textStyle,
     logoPosition,
@@ -74,8 +76,10 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
   const [downloadProgress, setDownloadProgress] = useState<{current: number; total: number} | null>(null);
   const [showColorPalette, setShowColorPalette] = useState(false);
   const [showSubColorPalette, setShowSubColorPalette] = useState(false);
+  const [showCtaColorPalette, setShowCtaColorPalette] = useState(false);
   const [previewColor, setPreviewColor] = useState<string | null>(null);
   const [previewSubColor, setPreviewSubColor] = useState<string | null>(null);
+  const [previewCtaColor, setPreviewCtaColor] = useState<string | null>(null);
   
   // Touch state for swipe navigation
   const [touchStart, setTouchStart] = useState<number | null>(null);
@@ -87,10 +91,13 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
   const editableCaptionRef = useRef<HTMLTextAreaElement>(null);
   const editableHeadlineRef = useRef<HTMLTextAreaElement>(null);
   const editableSubHeadlineRef = useRef<HTMLTextAreaElement>(null);
+  const editableCtaRef = useRef<HTMLTextAreaElement>(null);
   const colorPickerRef = useRef<HTMLInputElement>(null);
   const subColorPickerRef = useRef<HTMLInputElement>(null);
+  const ctaColorPickerRef = useRef<HTMLInputElement>(null);
   const colorPaletteRef = useRef<HTMLDivElement>(null);
   const subColorPaletteRef = useRef<HTMLDivElement>(null);
+  const ctaColorPaletteRef = useRef<HTMLDivElement>(null);
   
   // Paleta de cores Material Design UX/UI
   const COLOR_PALETTE = [
@@ -135,22 +142,28 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
         setShowSubColorPalette(false);
         setPreviewSubColor(null);
       }
+      if (ctaColorPaletteRef.current && !ctaColorPaletteRef.current.contains(event.target as Node)) {
+        setShowCtaColorPalette(false);
+        setPreviewCtaColor(null);
+      }
     };
     
-    if (showColorPalette || showSubColorPalette) {
+    if (showColorPalette || showSubColorPalette || showCtaColorPalette) {
       document.addEventListener('mousedown', handleClickOutside);
     } else {
       setPreviewColor(null);
       setPreviewSubColor(null);
+      setPreviewCtaColor(null);
     }
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [showColorPalette, showSubColorPalette]);
+  }, [showColorPalette, showSubColorPalette, showCtaColorPalette]);
 
   useAutoResizeTextarea(topicRef, topic);
   useAutoResizeTextarea(customImagePromptRef, customImagePrompt);
   useAutoResizeTextarea(editableCaptionRef, editableCaption);
   useAutoResizeTextarea(editableHeadlineRef, editableHeadline);
   useAutoResizeTextarea(editableSubHeadlineRef, editableSubHeadline);
+  useAutoResizeTextarea(editableCtaRef, editableCta);
 
   // When result is created, or when slide changes, sync the UI controls
   useEffect(() => {
@@ -161,10 +174,12 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
         // Sync text fields
         editableHeadline: activeSlide.headline,
         editableSubHeadline: activeSlide.subHeadline || '',
+        editableCta: activeSlide.cta || '',
         editableCaption: activeSlide.caption,
         // Sync design controls
         textColor: activeSlide.textColor,
         subHeadlineColor: activeSlide.subHeadlineColor || activeSlide.textColor,
+        ctaColor: activeSlide.ctaColor || 'white',
         textPosition: activeSlide.textPosition,
         textStyle: activeSlide.textStyle,
         logoPosition: activeSlide.logoPosition,
@@ -279,6 +294,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             ...card,
             headline: textData.headline,
             subHeadline: textData.subHeadline,
+            cta: textData.cta,
             caption: textData.caption,
             hashtags: textData.hashtags,
             // Mantém a imagem original
@@ -291,6 +307,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
         result: updatedCards,
         editableHeadline: updatedCards[activeSlideIndex]?.headline || '',
         editableSubHeadline: updatedCards[activeSlideIndex]?.subHeadline || '',
+        editableCta: updatedCards[activeSlideIndex]?.cta || '',
         editableCaption: updatedCards[activeSlideIndex]?.caption || '',
       }));
 
@@ -447,7 +464,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
     }
   };
 
-  const handleEditableTextChange = (field: 'headline' | 'subHeadline' | 'caption', value: string) => {
+  const handleEditableTextChange = (field: 'headline' | 'subHeadline' | 'cta' | 'caption', value: string) => {
     setGeneratorState(s => {
         if (!s.result) return s;
         const newResult = [...s.result];
@@ -459,6 +476,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             const stateUpdate = { ...s, result: newResult };
             if (field === 'headline') stateUpdate.editableHeadline = value;
             if (field === 'subHeadline') stateUpdate.editableSubHeadline = value;
+            if (field === 'cta') stateUpdate.editableCta = value;
             return stateUpdate;
         }
     });
@@ -516,6 +534,17 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
       // Cor personalizada (hex)
       return subHeadlineColorValue;
     })();
+    
+    // Calcula a cor do CTA: usa ctaColor ou fallback para white
+    const ctaTextColor = (() => {
+      const ctaColorValue = card.ctaColor || 'white';
+      if (previewCtaColor) return previewCtaColor;
+      if (ctaColorValue === 'black') return '#000';
+      if (ctaColorValue === 'brand') return primaryColor;
+      if (ctaColorValue === 'white') return '#fff';
+      // Cor personalizada (hex)
+      return ctaColorValue;
+    })();
 
     const textPositionClass = (() => {
       switch(card.textPosition) {
@@ -554,6 +583,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                             </h3>
                         </div>
                     )}
+                    {card.cta && (
+                        <div className="bg-yellow-400 px-6 py-2 shadow-md skew-x-[-5deg] animate-pulse">
+                            <span className="text-sm font-black text-black uppercase tracking-wider whitespace-pre-line" style={{ fontFamily: '"Anton", sans-serif' }}>{card.cta}</span>
+                        </div>
+                    )}
                 </div>
             ); break;
         case 'luxury':
@@ -569,6 +603,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                             {card.subHeadline}
                         </h3>
                     )}
+                    {card.cta && (
+                        <div className="mt-4 px-8 py-2 border whitespace-pre-line" style={{ borderColor: ctaTextColor }}>
+                            <span className="text-xs tracking-[0.3em] uppercase font-light" style={{ color: ctaTextColor, fontFamily: '"Montserrat", sans-serif' }}>{card.cta}</span>
+                        </div>
+                    )}
                 </div>
             ); break;
         case 'viral':
@@ -582,6 +621,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                              {card.headline}
                          </h2>
                      </div>
+                     {card.cta && (
+                         <div className="mt-2 bg-black px-4 py-1.5 rounded-md shadow-sm">
+                             <span className="text-sm font-bold uppercase tracking-wider whitespace-pre-line" style={{ color: ctaTextColor }}>{card.cta}</span>
+                         </div>
+                     )}
                 </div>
             ); break;
         case 'neon':
@@ -592,6 +636,9 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             const subNeonShadow = (card.subHeadlineColor || card.textColor) === 'brand'
                 ? `0 0 5px ${primaryColor}, 0 0 15px ${primaryColor}`
                 : `0 0 5px ${subColor}, 0 0 15px ${subColor}`;
+            const ctaNeonShadow = (card.ctaColor || 'white') === 'brand'
+                ? `0 0 3px ${primaryColor}, 0 0 10px ${primaryColor}`
+                : `0 0 3px ${ctaTextColor}, 0 0 10px ${ctaTextColor}`;
             textContent = (
                 <div className="flex flex-col items-center text-center">
                     <h2 className="text-4xl md:text-6xl font-bold whitespace-pre-line" 
@@ -607,6 +654,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                              <h3 className="text-lg font-medium tracking-widest uppercase whitespace-pre-line" style={{ color: subColor, textShadow: subNeonShadow }}>
                                  {card.subHeadline}
                              </h3>
+                        </div>
+                    )}
+                    {card.cta && (
+                        <div className="mt-3 px-6 py-1.5 rounded-full border-2 bg-black/40 backdrop-blur-sm whitespace-pre-line" style={{ borderColor: ctaTextColor }}>
+                             <span className="text-sm font-bold uppercase tracking-wider" style={{ color: ctaTextColor, textShadow: ctaNeonShadow }}>{card.cta}</span>
                         </div>
                     )}
                 </div>
@@ -626,6 +678,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                              {card.subHeadline}
                          </h3>
                     )}
+                    {card.cta && (
+                         <div className="mt-3 transform rotate-2 whitespace-pre-line">
+                             <span className="text-xl underline decoration-wavy" style={{ color: ctaTextColor, fontFamily: '"Pacifico", cursive' }}>{card.cta}</span>
+                         </div>
+                    )}
                 </div>
             ); break;
         case 'minimal':
@@ -640,6 +697,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                             {card.subHeadline}
                         </h3>
                     )}
+                    {card.cta && (
+                        <div className="mt-4 whitespace-pre-line">
+                            <span className="text-sm font-medium" style={{ color: ctaTextColor }}>{card.cta} →</span>
+                        </div>
+                    )}
                 </div>
             ); break;
         case 'badge':
@@ -652,6 +714,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                         </h2>
                         {card.subHeadline && <div className="h-0.5 w-1/2 bg-white/50 my-2"></div>}
                         {card.subHeadline && <h3 className="text-lg md:text-xl font-bold uppercase tracking-wide whitespace-pre-line" style={{ color: subColor }}>{card.subHeadline}</h3>}
+                        {card.cta && <span className="mt-2 text-sm font-bold uppercase tracking-wider whitespace-pre-line" style={{ color: ctaTextColor }}>{card.cta}</span>}
                     </div>
                 </div>
             ); break;
@@ -670,6 +733,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                             </h3>
                         </div>
                     )}
+                    {card.cta && (
+                        <div className="px-6 py-2 text-center rounded-md" style={{ backgroundColor: ctaTextColor === '#fff' || ctaTextColor === 'white' ? profile.primaryColor : ctaTextColor }}>
+                            <span className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line" style={{ fontFamily: '"Montserrat", sans-serif' }}>{card.cta}</span>
+                        </div>
+                    )}
                 </div>
             ); break;
         case 'modern':
@@ -684,6 +752,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                         <h3 className="text-lg md:text-xl font-semibold mt-2 whitespace-pre-line" style={{ color: subColor }}>
                             {card.subHeadline}
                         </h3>
+                    )}
+                    {card.cta && (
+                        <div className="mt-3 px-6 py-2 rounded-full border-2 whitespace-pre-line" style={{ borderColor: ctaTextColor }}>
+                            <span className="text-sm font-bold uppercase tracking-wider" style={{ color: ctaTextColor }}>{card.cta}</span>
+                        </div>
                     )}
                 </div>
             ); break;
@@ -1002,6 +1075,17 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                           rows={1}
                        />
                    </div>
+                   <div className="flex items-start gap-2">
+                       <Type className="text-slate-300 dark:text-slate-600 shrink-0 mt-0.5" size={12}/>
+                       <textarea 
+                          ref={editableCtaRef}
+                          value={editableCta}
+                          onChange={(e) => handleEditableTextChange('cta', e.target.value)}
+                          className="flex-1 outline-none text-slate-400 dark:text-slate-500 font-medium text-xs bg-transparent min-w-0 border-b border-transparent focus:border-blue-200 dark:focus:border-blue-800 resize-none overflow-hidden"
+                          placeholder="CTA (ex: Saiba Mais, Compre Agora)..."
+                          rows={1}
+                       />
+                   </div>
                </div>
                
                <div className="flex flex-col gap-3 border-t border-slate-100 dark:border-slate-800 pt-3">
@@ -1037,7 +1121,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                                    <div className="w-5 h-5 rounded-full border ring-2 ring-blue-400" style={{ background: textColor }} title={`Cor atual: ${textColor}`} />
                                )}
                                <button 
-                                   onClick={() => { setShowColorPalette(!showColorPalette); setShowSubColorPalette(false); }}
+                                   onClick={() => { setShowColorPalette(!showColorPalette); setShowSubColorPalette(false); setShowCtaColorPalette(false); }}
                                    className={`p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 ${showColorPalette ? 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 border-blue-300' : ''}`}
                                    title="Abrir paleta de cores do título"
                                >
@@ -1088,7 +1172,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                                    <div className="w-5 h-5 rounded-full border ring-2 ring-blue-400" style={{ background: subHeadlineColor }} title={`Cor atual: ${subHeadlineColor}`} />
                                )}
                                <button 
-                                   onClick={() => { setShowSubColorPalette(!showSubColorPalette); setShowColorPalette(false); }}
+                                   onClick={() => { setShowSubColorPalette(!showSubColorPalette); setShowColorPalette(false); setShowCtaColorPalette(false); }}
                                    className={`p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 ${showSubColorPalette ? 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 border-blue-300' : ''}`}
                                    title="Abrir paleta de cores do subtítulo"
                                >
@@ -1123,6 +1207,57 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                                        <span className="text-xs text-slate-500 dark:text-slate-400">Personalizada:</span>
                                        <input ref={subColorPickerRef} type="color" value={subHeadlineColor.startsWith('#') ? subHeadlineColor : '#ffffff'} onChange={(e) => handleDesignChange('subHeadlineColor', e.target.value)} className="w-8 h-6 rounded cursor-pointer border border-slate-300 dark:border-slate-600" />
                                        <span className="text-xs text-slate-600 dark:text-slate-300 font-mono">{subHeadlineColor.startsWith('#') ? subHeadlineColor : ''}</span>
+                                   </div>
+                               </div>
+                           )}
+                       </div>
+                       
+                       {/* Cor do CTA */}
+                       <div className="flex items-center gap-2 relative">
+                           <span className="text-xs text-slate-500 dark:text-slate-400 w-16 shrink-0">CTA:</span>
+                           <div className="flex gap-1 items-center">
+                               <button onClick={() => handleDesignChange('ctaColor', 'white')} className={`w-5 h-5 rounded-full border ${ctaColor === 'white' ? 'ring-2 ring-blue-400' : 'border-slate-300 dark:border-slate-600'} bg-white`} title="CTA Branco"></button>
+                               <button onClick={() => handleDesignChange('ctaColor', 'black')} className={`w-5 h-5 rounded-full border ${ctaColor === 'black' ? 'ring-2 ring-blue-400' : 'border-slate-300 dark:border-slate-600'} bg-black`} title="CTA Preto"></button>
+                               <button onClick={() => handleDesignChange('ctaColor', 'brand')} className={`w-5 h-5 rounded-full border ${ctaColor === 'brand' ? 'ring-2 ring-blue-400' : 'border-slate-300 dark:border-slate-600'}`} style={{background: profile.primaryColor}} title="CTA Cor da Marca"></button>
+                               {!['white', 'black', 'brand'].includes(ctaColor) && (
+                                   <div className="w-5 h-5 rounded-full border ring-2 ring-blue-400" style={{ background: ctaColor }} title={`Cor atual: ${ctaColor}`} />
+                               )}
+                               <button 
+                                   onClick={() => { setShowCtaColorPalette(!showCtaColorPalette); setShowColorPalette(false); setShowSubColorPalette(false); }}
+                                   className={`p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 ${showCtaColorPalette ? 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 border-blue-300' : ''}`}
+                                   title="Abrir paleta de cores do CTA"
+                               >
+                                   <Pipette size={12} />
+                               </button>
+                           </div>
+                           
+                           {/* Paleta de cores Material Design - CTA */}
+                           {showCtaColorPalette && (
+                               <div 
+                                   ref={ctaColorPaletteRef}
+                                   className="absolute top-full left-0 mt-2 p-3 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 z-50 animate-in fade-in zoom-in-95 duration-200"
+                               >
+                                   <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-2">Cor do CTA</p>
+                                   <div className="flex flex-col gap-1" onMouseLeave={() => setPreviewCtaColor(null)}>
+                                       {COLOR_PALETTE.map((row, rowIndex) => (
+                                           <div key={rowIndex} className="flex gap-0.5">
+                                               {row.map((color, colIndex) => (
+                                                   <button
+                                                       key={`cta-${rowIndex}-${colIndex}`}
+                                                       onClick={() => { handleDesignChange('ctaColor', color); setPreviewCtaColor(null); setShowCtaColorPalette(false); }}
+                                                       onMouseEnter={() => setPreviewCtaColor(color)}
+                                                       className={`w-5 h-5 rounded-sm hover:scale-125 hover:z-10 transition-transform ${ctaColor === color ? 'ring-2 ring-blue-500 ring-offset-1' : ''}`}
+                                                       style={{ backgroundColor: color }}
+                                                       title={color}
+                                                   />
+                                               ))}
+                                           </div>
+                                       ))}
+                                   </div>
+                                   <div className="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700 flex items-center gap-2">
+                                       <span className="text-xs text-slate-500 dark:text-slate-400">Personalizada:</span>
+                                       <input ref={ctaColorPickerRef} type="color" value={ctaColor.startsWith('#') ? ctaColor : '#ffffff'} onChange={(e) => handleDesignChange('ctaColor', e.target.value)} className="w-8 h-6 rounded cursor-pointer border border-slate-300 dark:border-slate-600" />
+                                       <span className="text-xs text-slate-600 dark:text-slate-300 font-mono">{ctaColor.startsWith('#') ? ctaColor : ''}</span>
                                    </div>
                                </div>
                            )}
