@@ -87,7 +87,8 @@ O sistema suporta a criação de carrosséis de múltiplos slides.
 O usuário pode alterar em tempo real no preview:
 - **Estilos de Texto:** Moderno, Varejo, Luxo, Viral, Neon, Manual, Minimalista, Selo, Aviso.
 - **Posicionamento:** Topo, Centro, Base.
-- **Cores do Texto:** Branco, Preto, Cor da Marca, ou qualquer cor personalizada.
+- **Cores Independentes:** Título, Subtítulo e CTA podem ter cores diferentes.
+- **Opções de Cor:** Branco, Preto, Cor da Marca, ou qualquer cor personalizada via paleta Material Design.
 
 ### E. Paleta de Cores Material Design
 O sistema inclui uma paleta de cores UX/UI completa baseada no Material Design:
@@ -100,6 +101,24 @@ Os campos de edição do título (headline) e subtítulo (subHeadline) suportam 
 - O usuário pode pressionar Enter para criar quebras de linha.
 - As quebras são refletidas na ilustração em tempo real.
 - Textareas com auto-resize para melhor experiência.
+
+### G. CTA (Call to Action)
+O sistema permite adicionar um terceiro campo de texto chamado CTA:
+- **Geração por IA:** A IA sugere CTAs como "Saiba Mais", "Compre Agora", "Confira", etc.
+- **Editável:** O usuário pode alterar o texto do CTA manualmente.
+- **Cor independente:** O CTA possui seletor de cor próprio (Branco, Preto, Marca ou personalizada).
+- **Estilos adaptados:** Cada estilo de texto renderiza o CTA de forma única:
+  | Estilo | Visual do CTA |
+  |--------|---------------|
+  | Modern | Botão com borda arredondada |
+  | Retail | Badge amarelo com animação |
+  | Luxury | Botão elegante com borda fina |
+  | Viral | Botão preto sólido |
+  | Neon | Botão com efeito glow |
+  | Handwritten | Texto sublinhado ondulado |
+  | Minimal | Texto com seta → |
+  | Badge | Texto dentro do selo |
+  | Sign | Botão colorido sólido |
 
 ## 5. Integração com xAI/Grok API (`services/geminiService.ts`)
 
@@ -203,6 +222,15 @@ npm run preview
 - **Otimização de Imagens:** Comprimir imagens base64 para reduzir payload.
 
 ## 11. Changelog
+
+### v1.3.0 (Fevereiro 2026)
+- **Campo CTA (Call to Action):** Novo campo de texto para chamadas de ação
+- **Geração de CTA por IA:** A IA sugere CTAs contextualizados automaticamente
+- **Cor independente para CTA:** Seletor de cor dedicado para o CTA
+- **Cores independentes:** Título, Subtítulo e CTA agora possuem cores independentes
+- **Estilos de CTA:** Cada estilo de texto renderiza o CTA de forma única e adaptada
+- **Ajuste do efeito Neon:** Redução de 10% no brilho do título para melhor legibilidade
+- **UI aprimorada:** Três linhas de seletores de cor (Título, Subtítulo, CTA)
 
 ### v1.2.0 (Janeiro 2026)
 - **Paleta de Cores Material Design:** 140 cores UX/UI organizadas em 14 categorias
