@@ -101,20 +101,22 @@ const callImageAPI = async (prompt: string): Promise<string> => {
   });
 
   if (!response.ok) {
-    const errorData = await response.json();
-    throw new Error(errorData.error || `Image API Error: ${response.status}`);
+    let errorMsg = `Image API Error: ${response.status}`;
+    try {
+      const errorData = await response.json();
+      if (errorData?.error) errorMsg = errorData.error;
+    } catch {
+      // Resposta não é JSON (ex: 404 do SPA)
+      if (response.status === 404) {
+        errorMsg = "API de imagens indisponível. Execute com 'vercel dev' ou configure OPENAI_API_KEY no .env para desenvolvimento.";
+      }
+    }
+    throw new Error(errorMsg);
   }
 
   const data = await response.json();
+  if (!data?.imageUrl) throw new Error("Resposta inválida da API de imagens");
   return data.imageUrl;
-};
-
-/**
- * Fallback: Gera URL de imagem usando Picsum
- */
-const getImageFromPicsum = (width: number, height: number): string => {
-  const seed = Date.now() + Math.floor(Math.random() * 10000);
-  return `https://picsum.photos/seed/${seed}/${width}/${height}`;
 };
 
 /**
@@ -236,12 +238,8 @@ export const generateCardImage = async (
     return imageUrl;
 
   } catch (error: any) {
-    console.error("Erro ao gerar imagem com xAI:", error);
-    
-    // Fallback: usar Picsum
-    const width = format === 'story' ? 1080 : 1080;
-    const height = format === 'story' ? 1920 : 1080;
-    return getImageFromPicsum(width, height);
+    console.error("Erro ao gerar imagem (OpenAI):", error);
+    throw error; // Propaga o erro para o usuário ver a mensagem
   }
 };
 

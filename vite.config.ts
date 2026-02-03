@@ -9,8 +9,10 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     define: {
-      // xAI/Grok API key
-      'process.env.XAI_API_KEY': JSON.stringify(env.XAI_API_KEY || '')
+      // xAI/Grok API key (chat/texto)
+      'process.env.XAI_API_KEY': JSON.stringify(env.XAI_API_KEY || ''),
+      // OpenAI API key (imagens) - apenas em dev para chamadas diretas; em prod usa /api/generate-image
+      'process.env.OPENAI_API_KEY': JSON.stringify(mode === 'development' ? (env.OPENAI_API_KEY || '') : '')
     },
     build: {
       outDir: 'dist',

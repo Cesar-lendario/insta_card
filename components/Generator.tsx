@@ -269,7 +269,10 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
 
     } catch (error: any) {
       console.error(error);
-      setGeneratorState(s => ({ ...s, errorMsg: "Falha ao gerar o card. Verifique sua conexão ou tente novamente." }));
+      const msg = error?.message?.includes("API") || error?.message?.includes("key") || error?.message?.includes("OPENAI")
+        ? error.message
+        : "Falha ao gerar o card. Verifique sua conexão ou tente novamente.";
+      setGeneratorState(s => ({ ...s, errorMsg: msg }));
     } finally {
       setGeneratorState(s => ({ ...s, isGenerating: false }));
     }
