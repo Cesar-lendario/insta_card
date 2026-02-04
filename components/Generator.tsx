@@ -1041,7 +1041,12 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
               style={{ backgroundColor: profile.primaryColor }}
             >
               {profile.logoUrl ? (
-                <img src={profile.logoUrl} alt="Logo" className="w-full h-full object-cover" />
+                <img
+                  src={profile.logoUrl}
+                  alt="Logo"
+                  className="w-full h-full object-cover"
+                  style={{ transform: `scale(${profile.logoScale ?? 1})` }}
+                />
               ) : (
                 <span className="text-white text-xs font-bold">{profile.name ? profile.name.substring(0, 2) : 'ME'}</span>
               )}
@@ -1384,25 +1389,33 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                 {(activeCard.logoDisplayMode || 'logo-name') === 'logo-name' ? (
                   <div className={`absolute bg-white/95 dark:bg-black/80 backdrop-blur-md px-3 py-2 rounded-xl shadow-lg flex items-center gap-2.5 z-10 ${getLogoPositionClass(activeCard)}`}>
                     {profile.logoUrl && (
-                      <img 
-                        src={profile.logoUrl} 
-                        className="w-12 h-12 object-contain" 
-                        crossOrigin="anonymous"
-                      />
+                      <div className="w-12 h-12 rounded-full overflow-hidden flex items-center justify-center shrink-0">
+                        <img
+                          src={profile.logoUrl}
+                          alt="Logo"
+                          className="w-full h-full object-cover"
+                          crossOrigin="anonymous"
+                          style={{ transform: `scale(${profile.logoScale ?? 1})` }}
+                        />
+                      </div>
                     )}
                     <span className="text-sm font-bold text-slate-900 dark:text-white">{profile.name || 'Sua Empresa'}</span>
                   </div>
                 ) : (
                   <div className={`absolute z-10 ${getLogoPositionClass(activeCard)}`}>
                     {profile.logoUrl ? (
-                      <img 
-                        src={profile.logoUrl} 
-                        className="w-[72px] h-[72px] object-contain"
-                        crossOrigin="anonymous"
-                        style={{ 
-                          filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3))'
-                        }}
-                      />
+                      <div
+                        className="w-[72px] h-[72px] rounded-full overflow-hidden flex items-center justify-center"
+                        style={{ filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3))' }}
+                      >
+                        <img
+                          src={profile.logoUrl}
+                          alt="Logo"
+                          className="w-full h-full object-cover"
+                          crossOrigin="anonymous"
+                          style={{ transform: `scale(${profile.logoScale ?? 1})` }}
+                        />
+                      </div>
                     ) : (
                       <div 
                         className="w-[72px] h-[72px] rounded-full flex items-center justify-center text-white font-bold text-xl"

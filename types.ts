@@ -12,6 +12,8 @@ export interface BusinessProfile {
   secondaryColor: string;
   logoUrl?: string;
   slogan?: string;
+  /** Zoom do logo dentro do círculo (avatar). 1 = 100%, 0.5 = menor, 2 = maior */
+  logoScale?: number;
 }
 
 export type CardFormat = 'feed' | 'story' | 'reel' | 'carousel';

@@ -55,7 +55,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({ profile, onSave }) => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSave(formData);
+    onSave({ ...formData, logoScale: formData.logoScale ?? 1 });
     setMessage('Perfil salvo com sucesso!');
     setTimeout(() => setMessage(''), 3000);
   };
@@ -202,21 +202,43 @@ const ProfileForm: React.FC<ProfileFormProps> = ({ profile, onSave }) => {
 
             <div>
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Logotipo</label>
-              <div className="flex items-center gap-6">
-                <div className="w-24 h-24 bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center justify-center border-2 border-dashed border-slate-300 dark:border-slate-600 overflow-hidden relative group hover:border-blue-400 transition-colors">
+              <div className="flex items-start gap-6 flex-wrap">
+                <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-dashed border-slate-300 dark:border-slate-600 flex items-center justify-center bg-slate-100/50 dark:bg-slate-800/50 relative group hover:border-blue-400 transition-colors shrink-0">
                   {formData.logoUrl ? (
-                    <img src={formData.logoUrl} alt="Logo" className="w-full h-full object-contain p-2" />
+                    <div className="w-full h-full flex items-center justify-center overflow-hidden">
+                      <img
+                        src={formData.logoUrl}
+                        alt="Logo"
+                        className="w-full h-full object-cover"
+                        style={{ transform: `scale(${formData.logoScale ?? 1})` }}
+                      />
+                    </div>
                   ) : (
                     <span className="text-slate-400 text-xs text-center px-2">Sem Logo</span>
                   )}
                 </div>
-                <div className="flex flex-col gap-2">
-                  <label className="cursor-pointer flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 rounded-lg transition-colors shadow-sm font-medium">
-                      <Upload size={18} />
-                      Carregar Imagem
-                      <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" />
+                <div className="flex flex-col gap-3 flex-1 min-w-[200px]">
+                  <label className="cursor-pointer flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 rounded-lg transition-colors shadow-sm font-medium w-fit">
+                    <Upload size={18} />
+                    Carregar Imagem
+                    <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" />
                   </label>
-                  <span className="text-xs text-slate-500 dark:text-slate-400">Recomendado: PNG com fundo transparente</span>
+                  {formData.logoUrl && (
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Ajustar zoom do logo</label>
+                      <input
+                        type="range"
+                        min={0.5}
+                        max={2}
+                        step={0.1}
+                        value={formData.logoScale ?? 1}
+                        onChange={(e) => setFormData(prev => ({ ...prev, logoScale: Number(e.target.value) }))}
+                        className="w-full h-2 rounded-lg appearance-none bg-slate-200 dark:bg-slate-700 accent-blue-600"
+                      />
+                      <span className="text-xs text-slate-500 dark:text-slate-400">{Math.round((formData.logoScale ?? 1) * 100)}%</span>
+                    </div>
+                  )}
+                  <span className="text-xs text-slate-500 dark:text-slate-400">Recomendado: PNG com fundo transparente. O logo será exibido em círculo (avatar).</span>
                 </div>
               </div>
             </div>
