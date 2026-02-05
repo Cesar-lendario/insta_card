@@ -938,11 +938,15 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                     </div>
                 </div>
             ); break;
-        case 'sign':
+        case 'sign': {
+            // Caixa colada ao texto: w-fit + padding mínimo; centralização pelo pai (items-center)
+            const signBox = 'inline-block w-fit px-2 py-1 rounded-md';
+            const signBoxSecondary = { backgroundColor: profile.secondaryColor };
+            const signBoxCta = { backgroundColor: ctaTextColor === '#fff' || ctaTextColor === 'white' ? profile.primaryColor : ctaTextColor };
             splitTitlePart = (
                 <div className="flex flex-col items-center">
-                    <div className="flex items-center justify-center px-3 py-1.5 w-full" style={{ backgroundColor: profile.secondaryColor }}>
-                         <h2 className="text-2xl md:text-3xl font-black text-white leading-tight whitespace-pre-line text-center pointer-events-none" style={{ fontFamily: '"Montserrat", sans-serif' }}>
+                    <div className={`${signBox}`} style={signBoxSecondary}>
+                         <h2 className="text-2xl md:text-3xl font-black text-white leading-tight whitespace-pre-line pointer-events-none block text-center" style={{ fontFamily: '"Montserrat", sans-serif' }}>
                              {card.headline}
                          </h2>
                     </div>
@@ -951,40 +955,41 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             splitBottomPart = (
                 <div className="flex flex-col items-center gap-2">
                     {card.subHeadline && (
-                        <div className="flex items-center justify-center px-3 py-1.5 w-full" style={{ backgroundColor: profile.secondaryColor }}>
-                            <h3 className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line text-center pointer-events-none" style={{ fontFamily: '"Montserrat", sans-serif' }}>
+                        <div className={`${signBox}`} style={signBoxSecondary}>
+                            <h3 className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line pointer-events-none block text-center" style={{ fontFamily: '"Montserrat", sans-serif' }}>
                                 {card.subHeadline}
                             </h3>
                         </div>
                     )}
                     {card.cta && (
-                        <div className="flex items-center justify-center px-3 py-1.5 w-full rounded-md" style={{ backgroundColor: ctaTextColor === '#fff' || ctaTextColor === 'white' ? profile.primaryColor : ctaTextColor }}>
-                            <span className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line text-center pointer-events-none" style={{ fontFamily: '"Montserrat", sans-serif' }}>{card.cta}</span>
+                        <div className={`${signBox}`} style={signBoxCta}>
+                            <span className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line pointer-events-none block text-center" style={{ fontFamily: '"Montserrat", sans-serif' }}>{card.cta}</span>
                         </div>
                     )}
                 </div>
             );
             textContent = (
                 <div className="flex flex-col items-center gap-2">
-                    <div className="flex items-center justify-center px-3 py-1.5 w-full" style={{ backgroundColor: profile.secondaryColor }}>
-                         <h2 className="text-2xl md:text-3xl font-black text-white leading-tight whitespace-pre-line text-center" style={{ fontFamily: '"Montserrat", sans-serif' }}>
+                    <div className={signBox} style={signBoxSecondary}>
+                         <h2 className="text-2xl md:text-3xl font-black text-white leading-tight whitespace-pre-line block text-center" style={{ fontFamily: '"Montserrat", sans-serif' }}>
                              {card.headline}
                          </h2>
                     </div>
                     {card.subHeadline && (
-                        <div className="flex items-center justify-center px-3 py-1.5 w-full" style={{ backgroundColor: profile.secondaryColor }}>
-                            <h3 className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line text-center" style={{ fontFamily: '"Montserrat", sans-serif' }}>
+                        <div className={signBox} style={signBoxSecondary}>
+                            <h3 className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line block text-center" style={{ fontFamily: '"Montserrat", sans-serif' }}>
                                 {card.subHeadline}
                             </h3>
                         </div>
                     )}
                     {card.cta && (
-                        <div className="flex items-center justify-center px-3 py-1.5 w-full rounded-md" style={{ backgroundColor: ctaTextColor === '#fff' || ctaTextColor === 'white' ? profile.primaryColor : ctaTextColor }}>
-                            <span className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line text-center" style={{ fontFamily: '"Montserrat", sans-serif' }}>{card.cta}</span>
+                        <div className={signBox} style={signBoxCta}>
+                            <span className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line block text-center" style={{ fontFamily: '"Montserrat", sans-serif' }}>{card.cta}</span>
                         </div>
                     )}
                 </div>
             ); break;
+        }
         case 'modern':
         default:
             splitTitlePart = (
