@@ -39,6 +39,10 @@ export interface GeneratedContent {
   subHeadlineColor: 'white' | 'black' | 'brand' | string; // Cor independente para o subtítulo
   ctaColor: 'white' | 'black' | 'brand' | string; // Cor independente para o CTA
   textPosition: 'top' | 'center' | 'bottom' | 'split';
+  /** Offset vertical do título no modo split (%). Valores negativos = mais acima. */
+  splitTitleOffsetY?: number;
+  /** Offset vertical do bloco subtítulo+CTA no modo split (%). Valores positivos = mais abaixo. */
+  splitBottomOffsetY?: number;
   textStyle: TextStyleId;
   logoPosition: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
   logoDisplayMode: 'logo-name' | 'logo-only'; // Exibir logo com nome ou apenas logo
