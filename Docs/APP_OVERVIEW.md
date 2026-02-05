@@ -86,7 +86,9 @@ O sistema suporta a criação de carrosséis de múltiplos slides.
 ### D. Customização Visual
 O usuário pode alterar em tempo real no preview:
 - **Estilos de Texto:** Moderno, Varejo, Luxo, Viral, Neon, Manual, Minimalista, Selo, Aviso.
-- **Posicionamento:** Topo, Centro, Base.
+- **Posicionamento do texto:** Topo, Centro, Base e **Split** (título em cima, subtítulo e CTA embaixo).
+- **Modo Split – ajuste com o mouse:** Quando o posicionamento Split está selecionado, um botão **"Mover com mouse"** (liga/desliga) permite arrastar o título e o bloco subtítulo+CTA no card. O arraste é vertical e horizontal; as posições são salvas por card (`splitTitleOffsetX/Y`, `splitBottomOffsetX/Y`). Com o modo ligado, o overlay de download no hover fica oculto para não atrapalhar o arraste.
+- **Modo Split e estilos:** No posicionamento Split, o texto usa o mesmo estilo selecionado (Moderno, Varejo, Luxo, Viral, etc.); cada estilo define a aparência do bloco do título e do bloco subtítulo+CTA.
 - **Cores Independentes:** Título, Subtítulo e CTA podem ter cores diferentes.
 - **Opções de Cor:** Branco, Preto, Cor da Marca, ou qualquer cor personalizada via paleta Material Design.
 
@@ -197,8 +199,12 @@ npm run preview
 
 ### Adicionar novos Estilos de Texto
 1. Atualize `types.ts` (`TextStyleId`).
-2. Adicione a lógica de renderização em `components/Generator.tsx` (função `renderTextOverlay`).
+2. Adicione a lógica de renderização em `components/Generator.tsx` (função `renderTextOverlay`): defina `textContent` e, para o modo Split, `splitTitlePart` e `splitBottomPart` (partes do título e subtítulo+CTA com o mesmo estilo).
 3. Adicione o botão no array `TEXT_STYLES`.
+
+### Posicionamento e Modo Split
+- Os modos de posição do texto estão em `types.ts` em `GeneratedContent.textPosition` (`'top' | 'center' | 'bottom' | 'split'`).
+- No modo Split, os offsets por card estão em `GeneratedContent`: `splitTitleOffsetX`, `splitTitleOffsetY`, `splitBottomOffsetX`, `splitBottomOffsetY` (percentuais). A lógica de arraste e o botão "Mover com mouse" estão em `Generator.tsx` (estado `splitDragEnabled`, `splitDragState`, ref `splitOverlayRef`).
 
 ### Customizar a Paleta de Cores
 1. Localize o array `COLOR_PALETTE` em `components/Generator.tsx`.
@@ -222,6 +228,12 @@ npm run preview
 - **Otimização de Imagens:** Comprimir imagens base64 para reduzir payload.
 
 ## 11. Changelog
+
+### v1.4.0 (Fevereiro 2026)
+- **Posicionamento Split:** Novo modo de posicionamento em que o título fica em cima e o subtítulo e o CTA embaixo (quarto botão na barra de posição, ícone de setas vertical).
+- **Ajuste de posição com o mouse (Split):** Botão liga/desliga **"Mover com mouse"** (visível apenas quando Split está ativo). Quando ligado, o usuário pode arrastar o título e o bloco subtítulo+CTA no card, em vertical e horizontal; offsets salvos por card (`splitTitleOffsetX/Y`, `splitBottomOffsetX/Y` em `GeneratedContent`).
+- **Overlay de download no Split:** Com "Mover com mouse" ligado, o overlay de download que aparece ao passar o mouse sobre o card fica oculto para não interferir no arraste.
+- **Modo Split e estilos de texto:** No posicionamento Split, o texto passa a respeitar o estilo selecionado (Moderno, Varejo, Luxo, Viral, Neon, Manual, Minimal, Selo, Aviso); cada estilo define as partes "só título" e "subtítulo+CTA" (`splitTitlePart` / `splitBottomPart` em `renderTextOverlay`).
 
 ### v1.3.0 (Fevereiro 2026)
 - **Campo CTA (Call to Action):** Novo campo de texto para chamadas de ação

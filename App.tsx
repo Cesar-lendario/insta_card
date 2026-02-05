@@ -77,6 +77,7 @@ const App: React.FC = () => {
   // Auth State
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [currentView, setCurrentView] = useState('dashboard');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   
   // Persisted State
   const [profile, setProfile] = useState<BusinessProfile>(DEFAULT_PROFILE);
@@ -206,9 +207,11 @@ const App: React.FC = () => {
         isProfileComplete={isProfileComplete}
         theme={theme}
         setTheme={setTheme}
+        collapsed={sidebarCollapsed}
+        onToggleCollapsed={() => setSidebarCollapsed(c => !c)}
       />
       
-      <main className="flex-1 ml-0 md:ml-64 p-4 md:p-8 pt-20 md:pt-8 overflow-y-auto h-screen transition-all">
+      <main className={`flex-1 ml-0 p-4 md:p-8 pt-20 md:pt-8 overflow-y-auto h-screen transition-all duration-300 ${sidebarCollapsed ? 'md:ml-20' : 'md:ml-64'}`}>
         <div className="max-w-6xl mx-auto">
           {renderContent()}
         </div>

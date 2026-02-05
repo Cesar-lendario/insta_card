@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { LayoutDashboard, PlusCircle, Settings, Menu, X, LogOut, Lock, Sun, Moon } from 'lucide-react';
+import { LayoutDashboard, PlusCircle, Settings, Menu, X, LogOut, Lock, Sun, Moon, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { NavigationItem } from '../types';
 import Logo from './Logo';
 
@@ -10,9 +10,11 @@ interface SidebarProps {
   isProfileComplete: boolean;
   theme: 'light' | 'dark';
   setTheme: (theme: 'light' | 'dark') => void;
+  collapsed?: boolean;
+  onToggleCollapsed?: () => void;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ currentView, setCurrentView, onLogout, isProfileComplete, theme, setTheme }) => {
+const Sidebar: React.FC<SidebarProps> = ({ currentView, setCurrentView, onLogout, isProfileComplete, theme, setTheme, collapsed = false, onToggleCollapsed }) => {
   const [isOpen, setIsOpen] = useState(false);
 
   const navItems: NavigationItem[] = [
@@ -58,17 +60,18 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, setCurrentView, onLogout
 
       {/* Sidebar Container */}
       <div className={`
-        fixed top-0 left-0 h-full w-64 bg-slate-900 text-white flex flex-col justify-between 
-        transition-transform duration-300 z-50 shadow-2xl md:shadow-none
+        fixed top-0 left-0 h-full bg-slate-900 text-white flex flex-col justify-between 
+        transition-all duration-300 z-50 shadow-2xl md:shadow-none
         ${isOpen ? 'translate-x-0' : '-translate-x-full'} 
         md:translate-x-0
+        ${collapsed ? 'md:w-20' : 'w-64 md:w-64'}
       `}>
         <div>
           {/* Header do Menu */}
-          <div className="p-6 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Logo className="w-8 h-8 rounded-lg" />
-              <span className="font-bold text-xl tracking-tight">InstaCard</span>
+          <div className={`flex items-center justify-between ${collapsed ? 'p-3 md:flex-col md:gap-2' : 'p-6 flex'}`}>
+            <div className={`flex items-center gap-3 ${collapsed ? 'md:flex-col md:gap-2' : ''}`}>
+              <Logo className="w-8 h-8 rounded-lg shrink-0" />
+              {!collapsed && <span className="font-bold text-xl tracking-tight">InstaCard</span>}
             </div>
             {/* Botão Fechar (Mobile) */}
             <button 
@@ -80,7 +83,7 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, setCurrentView, onLogout
           </div>
 
           {/* Navegação */}
-          <nav className="mt-4 px-4 flex flex-col gap-2">
+          <nav className={`mt-4 flex flex-col gap-2 ${collapsed ? 'px-2 md:px-2' : 'px-4'}`}>
             {navItems.map((item) => {
               const isLocked = item.id === 'generate' && !isProfileComplete;
               
@@ -88,8 +91,10 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, setCurrentView, onLogout
                 <button
                   key={item.id}
                   onClick={() => handleNavigation(item.id)}
-                  title={isLocked ? "Complete seu perfil para liberar a geração" : ""}
-                  className={`flex items-center gap-3 px-4 py-3.5 rounded-xl transition-all duration-200 group w-full text-left relative ${
+                  title={isLocked ? "Complete seu perfil para liberar a geração" : (collapsed ? item.name : undefined)}
+                  className={`flex items-center rounded-xl transition-all duration-200 group w-full text-left relative ${
+                    collapsed ? 'justify-center md:justify-center px-0 py-3.5' : 'gap-3 px-4 py-3.5'
+                  } ${
                     currentView === item.id
                       ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/50 translate-x-1'
                       : 'text-slate-400 hover:bg-slate-800 hover:text-white hover:translate-x-1'
@@ -98,12 +103,15 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, setCurrentView, onLogout
                   <span className={currentView === item.id ? 'text-white' : 'text-slate-500 group-hover:text-white'}>
                     {item.icon}
                   </span>
-                  <span className="font-medium">{item.name}</span>
-                  
-                  {isLocked && (
-                    <div className="ml-auto text-slate-500 group-hover:text-white">
-                      <Lock size={14} />
-                    </div>
+                  {!collapsed && (
+                    <>
+                      <span className="font-medium">{item.name}</span>
+                      {isLocked && (
+                        <div className="ml-auto text-slate-500 group-hover:text-white">
+                          <Lock size={14} />
+                        </div>
+                      )}
+                    </>
                   )}
                 </button>
               );
@@ -112,28 +120,39 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, setCurrentView, onLogout
         </div>
 
         {/* Rodapé do Menu */}
-        <div className="p-4 border-t border-slate-800 space-y-2">
+        <div className={`border-t border-slate-800 space-y-2 ${collapsed ? 'p-2 md:p-2' : 'p-4'}`}>
+          {onToggleCollapsed && (
+            <button
+              onClick={onToggleCollapsed}
+              className="hidden md:flex items-center justify-center w-full py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl transition-colors"
+              title={collapsed ? 'Expandir menu' : 'Recolher menu'}
+            >
+              {collapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
+            </button>
+          )}
           <button 
             onClick={toggleTheme}
-            className="flex items-center gap-3 px-4 py-3 w-full text-left text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl transition-colors"
-            >
+            title={collapsed ? (theme === 'light' ? 'Modo Claro' : 'Modo Escuro') : undefined}
+            className={`flex items-center w-full text-left text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl transition-colors ${collapsed ? 'justify-center md:justify-center py-3 px-0' : 'gap-3 px-4 py-3'}`}
+          >
             {theme === 'light' ? <Sun size={20} /> : <Moon size={20} />}
-            <span className="font-medium">
-                {theme === 'light' ? 'Modo Claro' : 'Modo Escuro'}
-            </span>
+            {!collapsed && <span className="font-medium">{theme === 'light' ? 'Modo Claro' : 'Modo Escuro'}</span>}
           </button>
           <button 
             onClick={onLogout}
-            className="flex items-center gap-3 px-4 py-3 w-full text-left text-red-400 hover:bg-slate-800 hover:text-red-300 rounded-xl transition-colors"
+            title={collapsed ? 'Sair' : undefined}
+            className={`flex items-center w-full text-left text-red-400 hover:bg-slate-800 hover:text-red-300 rounded-xl transition-colors ${collapsed ? 'justify-center md:justify-center py-3 px-0' : 'gap-3 px-4 py-3'}`}
           >
             <LogOut size={20} />
-            <span className="font-medium">Sair</span>
+            {!collapsed && <span className="font-medium">Sair</span>}
           </button>
           
-          <div className="bg-slate-800/50 rounded-lg p-3 text-center">
-            <p className="text-xs text-slate-500 font-medium">InstaCard Generator</p>
-            <p className="text-[10px] text-slate-600 mt-1">Versão 1.0.0 Free</p>
-          </div>
+          {!collapsed && (
+            <div className="bg-slate-800/50 rounded-lg p-3 text-center">
+              <p className="text-xs text-slate-500 font-medium">InstaCard Generator</p>
+              <p className="text-[10px] text-slate-600 mt-1">Versão 1.0.0 Free</p>
+            </div>
+          )}
         </div>
       </div>
     </>
