@@ -939,8 +939,8 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                 </div>
             ); break;
         case 'sign': {
-            // Caixa colada ao texto: w-fit + padding mínimo; centralização pelo pai (items-center)
-            const signBox = 'inline-block w-fit px-2 py-1 rounded-md';
+            // Caixa colada ao texto: w-fit + padding mínimo; flex para centralizar texto no centro vertical e horizontal
+            const signBox = 'inline-flex items-center justify-center w-fit px-2 py-1 rounded-md';
             const signBoxSecondary = { backgroundColor: profile.secondaryColor };
             const signBoxCta = { backgroundColor: ctaTextColor === '#fff' || ctaTextColor === 'white' ? profile.primaryColor : ctaTextColor };
             splitTitlePart = (
