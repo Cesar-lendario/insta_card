@@ -1584,7 +1584,8 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                 </div>
               )}
               
-              {/* Desktop-only Hover Overlay */}
+              {/* Desktop-only Hover Overlay (oculto quando "Mover com mouse" está ligado para não atrapalhar o arraste) */}
+              {!(textPosition === 'split' && splitDragEnabled) && (
               <div 
                  data-html2canvas-ignore="true"
                  className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity hidden md:flex items-center justify-center gap-4 z-20"
@@ -1598,6 +1599,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                   {isDownloading ? <RefreshCw className="animate-spin" size={24}/> : <Download size={24} />}
                 </button>
               </div>
+              )}
             </div>
 
             <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm group focus-within:ring-2 focus-within:ring-blue-500 transition-shadow relative">
