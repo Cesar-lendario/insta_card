@@ -388,6 +388,13 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
   const downloadSingleImage = async (filename: string) => {
     if (!cardRef.current) return;
     try {
+        // #region agent log
+        const capCard = result?.[activeSlideIndex];
+        const signEl = cardRef.current.querySelector('[data-debug-sign-box]');
+        const rect = signEl ? (signEl as HTMLElement).getBoundingClientRect() : null;
+        const compWidth = signEl ? window.getComputedStyle(signEl as Element).width : null;
+        fetch('http://127.0.0.1:7243/ingest/cd8fde45-2163-49f7-9806-f80163f0603c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'Generator.tsx:downloadSingleImage',message:'before html2canvas',data:{activeSlideIndex,capturingCardStyle:capCard?.textStyle,signBoxFound:!!signEl,signBoxWidth:rect?.width,computedWidth:compWidth},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H1_H2_H3'})}).catch(()=>{});
+        // #endregion
         const originalRadius = cardRef.current.style.borderRadius;
         const hadClass = cardRef.current.classList.contains('rounded-xl');
         
@@ -581,6 +588,9 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
       splitDragState: { block: SplitDragBlock; startX: number; startY: number; startOffsetX: number; startOffsetY: number } | null;
     }
   ) => {
+    // #region agent log
+    fetch('http://127.0.0.1:7243/ingest/cd8fde45-2163-49f7-9806-f80163f0603c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'Generator.tsx:renderTextOverlay',message:'renderTextOverlay entry',data:{cardTextStyle:card.textStyle,cardTextPosition:card.textPosition},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H2_H4'})}).catch(()=>{});
+    // #endregion
     const primaryColor = getBrandColor();
     // Calcula a cor do título: predefinidas (white, black, brand) ou cor personalizada (hex)
     // Se houver previewColor, usa ela para pré-visualização
@@ -939,52 +949,65 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                 </div>
             ); break;
         case 'sign': {
-            // Caixa colada ao texto: w-fit + padding mínimo; flex para centralizar texto no centro vertical e horizontal
-            const signBox = 'inline-flex items-center justify-center w-fit px-2 py-1 rounded-md';
-            const signBoxSecondary = { backgroundColor: profile.secondaryColor };
-            const signBoxCta = { backgroundColor: ctaTextColor === '#fff' || ctaTextColor === 'white' ? profile.primaryColor : ctaTextColor };
+            // Caixa colada ao texto: largura max-content limitada pelo wrapper; centralização inline para export
+            const signBox = 'px-2 py-1 rounded-md';
+            const signBoxStyle: React.CSSProperties = {
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                textAlign: 'center',
+                width: 'max-content',
+                maxWidth: '100%',
+                boxSizing: 'border-box',
+            };
+            const signTextStyle: React.CSSProperties = { fontFamily: '"Montserrat", sans-serif', margin: 0 };
+            // #region agent log
+            fetch('http://127.0.0.1:7243/ingest/cd8fde45-2163-49f7-9806-f80163f0603c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'Generator.tsx:sign case',message:'sign style branch',data:{signBoxClass:signBox},timestamp:Date.now(),sessionId:'debug-session',runId:'post-fix',hypothesisId:'H3_H5'})}).catch(()=>{});
+            // #endregion
+            const signBoxSecondary = { ...signBoxStyle, backgroundColor: profile.secondaryColor };
+            const signBoxCta = { ...signBoxStyle, backgroundColor: ctaTextColor === '#fff' || ctaTextColor === 'white' ? profile.primaryColor : ctaTextColor };
             splitTitlePart = (
-                <div className="flex flex-col items-center">
-                    <div className={`${signBox}`} style={signBoxSecondary}>
-                         <h2 className="text-2xl md:text-3xl font-black text-white leading-tight whitespace-pre-line pointer-events-none block text-center" style={{ fontFamily: '"Montserrat", sans-serif' }}>
+                <div className="flex flex-col items-center min-w-0 max-w-full">
+                    <div className={signBox} style={signBoxSecondary} data-debug-sign-box="1">
+                         <h2 className="text-2xl md:text-3xl font-black text-white leading-tight whitespace-pre-line pointer-events-none block text-center" style={signTextStyle}>
                              {card.headline}
                          </h2>
                     </div>
                 </div>
             );
             splitBottomPart = (
-                <div className="flex flex-col items-center gap-2">
+                <div className="flex flex-col items-center gap-2 min-w-0 max-w-full">
                     {card.subHeadline && (
-                        <div className={`${signBox}`} style={signBoxSecondary}>
-                            <h3 className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line pointer-events-none block text-center" style={{ fontFamily: '"Montserrat", sans-serif' }}>
+                        <div className={signBox} style={signBoxSecondary} data-debug-sign-box="1">
+                            <h3 className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line pointer-events-none block text-center" style={signTextStyle}>
                                 {card.subHeadline}
                             </h3>
                         </div>
                     )}
                     {card.cta && (
-                        <div className={`${signBox}`} style={signBoxCta}>
-                            <span className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line pointer-events-none block text-center" style={{ fontFamily: '"Montserrat", sans-serif' }}>{card.cta}</span>
+                        <div className={`${signBox}`} style={signBoxCta} data-debug-sign-box="1">
+                            <span className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line pointer-events-none block text-center" style={signTextStyle}>{card.cta}</span>
                         </div>
                     )}
                 </div>
             );
             textContent = (
-                <div className="flex flex-col items-center gap-2">
-                    <div className={signBox} style={signBoxSecondary}>
-                         <h2 className="text-2xl md:text-3xl font-black text-white leading-tight whitespace-pre-line block text-center" style={{ fontFamily: '"Montserrat", sans-serif' }}>
+                <div className="flex flex-col items-center gap-2 w-full min-w-0 max-w-full">
+                    <div className={signBox} style={signBoxSecondary} data-debug-sign-box="1">
+                         <h2 className="text-2xl md:text-3xl font-black text-white leading-tight whitespace-pre-line block text-center" style={signTextStyle}>
                              {card.headline}
                          </h2>
                     </div>
                     {card.subHeadline && (
-                        <div className={signBox} style={signBoxSecondary}>
-                            <h3 className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line block text-center" style={{ fontFamily: '"Montserrat", sans-serif' }}>
+                        <div className={signBox} style={signBoxSecondary} data-debug-sign-box="1">
+                            <h3 className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line block text-center" style={signTextStyle}>
                                 {card.subHeadline}
                             </h3>
                         </div>
                     )}
                     {card.cta && (
-                        <div className={signBox} style={signBoxCta}>
-                            <span className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line block text-center" style={{ fontFamily: '"Montserrat", sans-serif' }}>{card.cta}</span>
+                        <div className={signBox} style={signBoxCta} data-debug-sign-box="1">
+                            <span className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line block text-center" style={signTextStyle}>{card.cta}</span>
                         </div>
                     )}
                 </div>
