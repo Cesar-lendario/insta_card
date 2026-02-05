@@ -38,7 +38,7 @@ export interface GeneratedContent {
   textColor: 'white' | 'black' | 'brand' | string; // Aceita cores predefinidas ou hex personalizado
   subHeadlineColor: 'white' | 'black' | 'brand' | string; // Cor independente para o subtítulo
   ctaColor: 'white' | 'black' | 'brand' | string; // Cor independente para o CTA
-  textPosition: 'top' | 'center' | 'bottom';
+  textPosition: 'top' | 'center' | 'bottom' | 'split';
   textStyle: TextStyleId;
   logoPosition: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
   logoDisplayMode: 'logo-name' | 'logo-only'; // Exibir logo com nome ou apenas logo
@@ -72,7 +72,7 @@ export interface GeneratorState {
   textColor: 'white' | 'black' | 'brand' | string; // Aceita cores predefinidas ou hex personalizado
   subHeadlineColor: 'white' | 'black' | 'brand' | string; // Cor independente para o subtítulo
   ctaColor: 'white' | 'black' | 'brand' | string; // Cor independente para o CTA
-  textPosition: 'top' | 'center' | 'bottom';
+  textPosition: 'top' | 'center' | 'bottom' | 'split';
   textStyle: TextStyleId;
   logoPosition: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
   logoDisplayMode: 'logo-name' | 'logo-only'; // Exibir logo com nome ou apenas logo

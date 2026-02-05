@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { BusinessProfile, GeneratedContent, GeneratorState, TextStyleId } from '../types';
 import { FORMATS, TONES, LANGUAGES } from '../constants';
 import { generateCards, generateCardText, regenerateTextOnly, getDefaultTextStyle } from '../services/geminiService';
-import { Sparkles, Download, Copy, RefreshCw, Share2, Type, Palette, Pencil, Image as ImageIcon, Upload, X, PenTool, ArrowUpToLine, ArrowDownToLine, AlignVerticalJustifyCenter, Shuffle, Highlighter, BoxSelect, AlertCircle, LayoutTemplate, AlertTriangle, ArrowUpLeft, ArrowUpRight, ArrowDownRight, ArrowDownLeft, Info, ChevronLeft, ChevronRight, Tag, Circle, Pipette } from 'lucide-react';
+import { Sparkles, Download, Copy, RefreshCw, Share2, Type, Palette, Pencil, Image as ImageIcon, Upload, X, PenTool, ArrowUpToLine, ArrowDownToLine, AlignVerticalJustifyCenter, ArrowUpDown, Shuffle, Highlighter, BoxSelect, AlertCircle, LayoutTemplate, AlertTriangle, ArrowUpLeft, ArrowUpRight, ArrowDownRight, ArrowDownLeft, Info, ChevronLeft, ChevronRight, Tag, Circle, Pipette } from 'lucide-react';
 // @ts-ignore
 import html2canvas from 'html2canvas';
 import useAutoResizeTextarea from '../hooks/useAutoResizeTextarea';
@@ -550,9 +550,10 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
 
     const textPositionClass = (() => {
       switch(card.textPosition) {
-        case 'top': return 'top-8 pt-12 items-center justify-start'; 
+        case 'top': return 'top-8 pt-12 items-center justify-start';
         case 'center': return 'top-0 h-full items-center justify-center';
         case 'bottom': return 'bottom-0 pb-16 items-center justify-end';
+        case 'split': return 'inset-0 flex flex-col justify-between py-12';
         default: return 'bottom-0 pb-16 items-center justify-end';
       }
     })();
@@ -564,6 +565,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             case 'top': return `bg-gradient-to-b ${opacity} via-black/20 to-transparent top-0 h-2/3`;
             case 'center': return 'bg-black/40 inset-0 h-full';
             case 'bottom': return `bg-gradient-to-t ${opacity} via-black/40 to-transparent bottom-0 h-2/3`;
+            case 'split': return `bg-gradient-to-b ${opacity} via-transparent to-black/80 top-0 h-full`;
             default: return `bg-gradient-to-t ${opacity} via-black/40 to-transparent bottom-0 h-2/3`;
         }
     })();
@@ -764,11 +766,34 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             ); break;
     }
     
+    const isSplit = card.textPosition === 'split';
+    const splitContent = isSplit && (
+      <>
+        <div className="flex flex-col items-center justify-start pt-8 px-4">
+          <h2 className="text-3xl md:text-4xl font-extrabold leading-tight whitespace-pre-line text-center" style={{ color: mainColor, fontFamily: '"Inter", sans-serif' }}>
+            {card.headline}
+          </h2>
+        </div>
+        <div className="flex flex-col items-center justify-end pb-16 px-4 text-center">
+          {card.subHeadline && (
+            <h3 className="text-lg md:text-xl font-semibold whitespace-pre-line mb-2" style={{ color: subColor }}>
+              {card.subHeadline}
+            </h3>
+          )}
+          {card.cta && (
+            <p className="text-base font-semibold whitespace-pre-line" style={{ color: ctaTextColor }}>
+              {card.cta}
+            </p>
+          )}
+        </div>
+      </>
+    );
+
     return (
         <>
             <div className={`absolute w-full pointer-events-none transition-all duration-300 ${gradientClass}`}></div>
             <div className={`absolute left-0 right-0 px-8 flex flex-col pointer-events-none z-10 transition-all duration-300 ${textPositionClass}`}>
-                {textContent}
+                {isSplit ? splitContent : textContent}
             </div>
         </>
     );
@@ -1304,6 +1329,13 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                              title="Posição Texto: Base"
                             >
                                <ArrowDownToLine size={18} />
+                           </button>
+                           <button 
+                             onClick={() => handleDesignChange('textPosition', 'split')}
+                             className={`p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 ${textPosition === 'split' ? 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400' : ''}`}
+                             title="Título em cima, Subtítulo e CTA embaixo"
+                            >
+                               <ArrowUpDown size={18} />
                            </button>
                        </div>
                        
