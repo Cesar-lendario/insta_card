@@ -39,8 +39,12 @@ export interface GeneratedContent {
   subHeadlineColor: 'white' | 'black' | 'brand' | string; // Cor independente para o subtítulo
   ctaColor: 'white' | 'black' | 'brand' | string; // Cor independente para o CTA
   textPosition: 'top' | 'center' | 'bottom' | 'split';
+  /** Offset horizontal do título no modo split (%). Negativo = esquerda, positivo = direita. */
+  splitTitleOffsetX?: number;
   /** Offset vertical do título no modo split (%). Valores negativos = mais acima. */
   splitTitleOffsetY?: number;
+  /** Offset horizontal do bloco subtítulo+CTA no modo split (%). */
+  splitBottomOffsetX?: number;
   /** Offset vertical do bloco subtítulo+CTA no modo split (%). Valores positivos = mais abaixo. */
   splitBottomOffsetY?: number;
   textStyle: TextStyleId;

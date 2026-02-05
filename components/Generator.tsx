@@ -101,12 +101,24 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
   const splitOverlayRef = useRef<HTMLDivElement>(null);
 
   type SplitDragBlock = 'title' | 'bottom';
-  const [splitDragState, setSplitDragState] = useState<{ block: SplitDragBlock; startY: number; startOffset: number } | null>(null);
+  const [splitDragState, setSplitDragState] = useState<{
+    block: SplitDragBlock;
+    startX: number;
+    startY: number;
+    startOffsetX: number;
+    startOffsetY: number;
+  } | null>(null);
   /** Liga/desliga o modo de arrastar título e subtítulo+CTA com o mouse (só no posicionamento split). */
   const [splitDragEnabled, setSplitDragEnabled] = useState(false);
 
-  const handleSplitDragStart = (block: SplitDragBlock, clientY: number, currentOffset: number) => {
-    setSplitDragState({ block, startY: clientY, startOffset: currentOffset });
+  const handleSplitDragStart = (
+    block: SplitDragBlock,
+    clientX: number,
+    clientY: number,
+    currentOffsetX: number,
+    currentOffsetY: number
+  ) => {
+    setSplitDragState({ block, startX: clientX, startY: clientY, startOffsetX: currentOffsetX, startOffsetY: currentOffsetY });
   };
 
   useEffect(() => {
@@ -115,13 +127,20 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
     const onMove = (e: MouseEvent) => {
       if (!overlayEl) return;
       const rect = overlayEl.getBoundingClientRect();
-      const height = rect.height;
-      if (height <= 0) return;
+      const { width, height } = rect;
+      if (height <= 0 || width <= 0) return;
+      const deltaX = e.clientX - splitDragState.startX;
       const deltaY = e.clientY - splitDragState.startY;
-      const percentDelta = (deltaY / height) * 100;
-      const raw = splitDragState.startOffset + percentDelta;
-      const clamped = Math.max(-80, Math.min(80, raw));
-      handleDesignChange(splitDragState.block === 'title' ? 'splitTitleOffsetY' : 'splitBottomOffsetY', Math.round(clamped * 10) / 10);
+      const percentDeltaX = (deltaX / width) * 100;
+      const percentDeltaY = (deltaY / height) * 100;
+      const rawX = splitDragState.startOffsetX + percentDeltaX;
+      const rawY = splitDragState.startOffsetY + percentDeltaY;
+      const clampedX = Math.max(-50, Math.min(50, rawX));
+      const clampedY = Math.max(-80, Math.min(80, rawY));
+      const round = (v: number) => Math.round(v * 10) / 10;
+      const prefix = splitDragState.block === 'title' ? 'splitTitle' : 'splitBottom';
+      handleDesignChange(`${prefix}OffsetX` as keyof GeneratedContent, round(clampedX));
+      handleDesignChange(`${prefix}OffsetY` as keyof GeneratedContent, round(clampedY));
     };
     const onUp = () => setSplitDragState(null);
     window.addEventListener('mousemove', onMove);
@@ -558,8 +577,8 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
     card: GeneratedContent,
     splitDragOptions?: {
       overlayRef: React.RefObject<HTMLDivElement | null>;
-      onSplitDragStart: (block: 'title' | 'bottom', clientY: number, currentOffset: number) => void;
-      splitDragState: { block: SplitDragBlock; startY: number; startOffset: number } | null;
+      onSplitDragStart: (block: 'title' | 'bottom', clientX: number, clientY: number, currentOffsetX: number, currentOffsetY: number) => void;
+      splitDragState: { block: SplitDragBlock; startX: number; startY: number; startOffsetX: number; startOffsetY: number } | null;
     }
   ) => {
     const primaryColor = getBrandColor();
@@ -815,15 +834,17 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
     }
     
     const isSplit = card.textPosition === 'split';
-    const titleOffset = card.splitTitleOffsetY ?? -20;
-    const bottomOffset = card.splitBottomOffsetY ?? 20;
+    const titleOffsetX = card.splitTitleOffsetX ?? 0;
+    const titleOffsetY = card.splitTitleOffsetY ?? -20;
+    const bottomOffsetX = card.splitBottomOffsetX ?? 0;
+    const bottomOffsetY = card.splitBottomOffsetY ?? 20;
     const canDrag = isSplit && splitDragOptions;
     const splitContent = isSplit && (
       <>
         <div
           className={`flex flex-col items-center justify-start pt-8 px-4 transition-transform ${canDrag ? 'cursor-grab active:cursor-grabbing pointer-events-auto select-none' : ''} ${splitDragOptions?.splitDragState?.block === 'title' ? 'cursor-grabbing' : ''}`}
-          style={{ transform: `translateY(${titleOffset}%)` }}
-          onMouseDown={canDrag ? (e) => { e.preventDefault(); splitDragOptions!.onSplitDragStart('title', e.clientY, titleOffset); } : undefined}
+          style={{ transform: `translate(${titleOffsetX}%, ${titleOffsetY}%)` }}
+          onMouseDown={canDrag ? (e) => { e.preventDefault(); splitDragOptions!.onSplitDragStart('title', e.clientX, e.clientY, titleOffsetX, titleOffsetY); } : undefined}
         >
           <h2 className="text-3xl md:text-4xl font-extrabold leading-tight whitespace-pre-line text-center pointer-events-none" style={{ color: mainColor, fontFamily: '"Inter", sans-serif' }}>
             {card.headline}
@@ -831,8 +852,8 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
         </div>
         <div
           className={`flex flex-col items-center justify-end pb-16 px-4 text-center transition-transform ${canDrag ? 'cursor-grab active:cursor-grabbing pointer-events-auto select-none' : ''} ${splitDragOptions?.splitDragState?.block === 'bottom' ? 'cursor-grabbing' : ''}`}
-          style={{ transform: `translateY(${bottomOffset}%)` }}
-          onMouseDown={canDrag ? (e) => { e.preventDefault(); splitDragOptions!.onSplitDragStart('bottom', e.clientY, bottomOffset); } : undefined}
+          style={{ transform: `translate(${bottomOffsetX}%, ${bottomOffsetY}%)` }}
+          onMouseDown={canDrag ? (e) => { e.preventDefault(); splitDragOptions!.onSplitDragStart('bottom', e.clientX, e.clientY, bottomOffsetX, bottomOffsetY); } : undefined}
         >
           {card.subHeadline && (
             <h3 className="text-lg md:text-xl font-semibold whitespace-pre-line mb-2 pointer-events-none" style={{ color: subColor }}>
