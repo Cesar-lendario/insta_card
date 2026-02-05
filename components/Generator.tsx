@@ -941,8 +941,8 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
         case 'sign':
             splitTitlePart = (
                 <div className="flex flex-col items-center">
-                    <div className="px-3 py-1.5 text-center" style={{ backgroundColor: profile.secondaryColor }}>
-                         <h2 className="text-2xl md:text-3xl font-black text-white leading-tight whitespace-pre-line pointer-events-none" style={{ fontFamily: '"Montserrat", sans-serif' }}>
+                    <div className="flex items-center justify-center px-3 py-1.5 w-full" style={{ backgroundColor: profile.secondaryColor }}>
+                         <h2 className="text-2xl md:text-3xl font-black text-white leading-tight whitespace-pre-line text-center pointer-events-none" style={{ fontFamily: '"Montserrat", sans-serif' }}>
                              {card.headline}
                          </h2>
                     </div>
@@ -951,36 +951,36 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             splitBottomPart = (
                 <div className="flex flex-col items-center gap-2">
                     {card.subHeadline && (
-                        <div className="px-3 py-1.5 text-center" style={{ backgroundColor: profile.secondaryColor }}>
-                            <h3 className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line pointer-events-none" style={{ fontFamily: '"Montserrat", sans-serif' }}>
+                        <div className="flex items-center justify-center px-3 py-1.5 w-full" style={{ backgroundColor: profile.secondaryColor }}>
+                            <h3 className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line text-center pointer-events-none" style={{ fontFamily: '"Montserrat", sans-serif' }}>
                                 {card.subHeadline}
                             </h3>
                         </div>
                     )}
                     {card.cta && (
-                        <div className="px-3 py-1.5 text-center rounded-md" style={{ backgroundColor: ctaTextColor === '#fff' || ctaTextColor === 'white' ? profile.primaryColor : ctaTextColor }}>
-                            <span className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line pointer-events-none" style={{ fontFamily: '"Montserrat", sans-serif' }}>{card.cta}</span>
+                        <div className="flex items-center justify-center px-3 py-1.5 w-full rounded-md" style={{ backgroundColor: ctaTextColor === '#fff' || ctaTextColor === 'white' ? profile.primaryColor : ctaTextColor }}>
+                            <span className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line text-center pointer-events-none" style={{ fontFamily: '"Montserrat", sans-serif' }}>{card.cta}</span>
                         </div>
                     )}
                 </div>
             );
             textContent = (
                 <div className="flex flex-col items-center gap-2">
-                    <div className="px-3 py-1.5 text-center" style={{ backgroundColor: profile.secondaryColor }}>
-                         <h2 className="text-2xl md:text-3xl font-black text-white leading-tight whitespace-pre-line" style={{ fontFamily: '"Montserrat", sans-serif' }}>
+                    <div className="flex items-center justify-center px-3 py-1.5 w-full" style={{ backgroundColor: profile.secondaryColor }}>
+                         <h2 className="text-2xl md:text-3xl font-black text-white leading-tight whitespace-pre-line text-center" style={{ fontFamily: '"Montserrat", sans-serif' }}>
                              {card.headline}
                          </h2>
                     </div>
                     {card.subHeadline && (
-                        <div className="px-3 py-1.5 text-center" style={{ backgroundColor: profile.secondaryColor }}>
-                            <h3 className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line" style={{ fontFamily: '"Montserrat", sans-serif' }}>
+                        <div className="flex items-center justify-center px-3 py-1.5 w-full" style={{ backgroundColor: profile.secondaryColor }}>
+                            <h3 className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line text-center" style={{ fontFamily: '"Montserrat", sans-serif' }}>
                                 {card.subHeadline}
                             </h3>
                         </div>
                     )}
                     {card.cta && (
-                        <div className="px-3 py-1.5 text-center rounded-md" style={{ backgroundColor: ctaTextColor === '#fff' || ctaTextColor === 'white' ? profile.primaryColor : ctaTextColor }}>
-                            <span className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line" style={{ fontFamily: '"Montserrat", sans-serif' }}>{card.cta}</span>
+                        <div className="flex items-center justify-center px-3 py-1.5 w-full rounded-md" style={{ backgroundColor: ctaTextColor === '#fff' || ctaTextColor === 'white' ? profile.primaryColor : ctaTextColor }}>
+                            <span className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line text-center" style={{ fontFamily: '"Montserrat", sans-serif' }}>{card.cta}</span>
                         </div>
                     )}
                 </div>
