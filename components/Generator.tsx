@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { BusinessProfile, GeneratedContent, GeneratorState, TextStyleId } from '../types';
 import { FORMATS, TONES, LANGUAGES } from '../constants';
 import { generateCards, generateCardText, regenerateTextOnly, getDefaultTextStyle } from '../services/geminiService';
-import { Sparkles, Download, Copy, RefreshCw, Share2, Type, Palette, Pencil, Image as ImageIcon, Upload, X, PenTool, ArrowUpToLine, ArrowDownToLine, AlignVerticalJustifyCenter, ArrowUpDown, Shuffle, Highlighter, BoxSelect, AlertCircle, LayoutTemplate, AlertTriangle, ArrowUpLeft, ArrowUpRight, ArrowDownRight, ArrowDownLeft, Info, ChevronLeft, ChevronRight, Tag, Circle, Pipette } from 'lucide-react';
+import { Sparkles, Download, Copy, RefreshCw, Share2, Type, Palette, Pencil, Image as ImageIcon, Upload, X, PenTool, ArrowUpToLine, ArrowDownToLine, AlignVerticalJustifyCenter, ArrowUpDown, Hand, Shuffle, Highlighter, BoxSelect, AlertCircle, LayoutTemplate, AlertTriangle, ArrowUpLeft, ArrowUpRight, ArrowDownRight, ArrowDownLeft, Info, ChevronLeft, ChevronRight, Tag, Circle, Pipette } from 'lucide-react';
 // @ts-ignore
 import html2canvas from 'html2canvas';
 import useAutoResizeTextarea from '../hooks/useAutoResizeTextarea';
@@ -102,6 +102,8 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
 
   type SplitDragBlock = 'title' | 'bottom';
   const [splitDragState, setSplitDragState] = useState<{ block: SplitDragBlock; startY: number; startOffset: number } | null>(null);
+  /** Liga/desliga o modo de arrastar título e subtítulo+CTA com o mouse (só no posicionamento split). */
+  const [splitDragEnabled, setSplitDragEnabled] = useState(false);
 
   const handleSplitDragStart = (block: SplitDragBlock, clientY: number, currentOffset: number) => {
     setSplitDragState({ block, startY: clientY, startOffset: currentOffset });
@@ -133,6 +135,10 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
   useEffect(() => {
     setSplitDragState(null);
   }, [activeSlideIndex]);
+
+  useEffect(() => {
+    if (textPosition !== 'split') setSplitDragEnabled(false);
+  }, [textPosition]);
 
   // Paleta de cores Material Design UX/UI
   const COLOR_PALETTE = [
@@ -1393,6 +1399,17 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                             >
                                <ArrowUpDown size={18} />
                            </button>
+                           {textPosition === 'split' && (
+                             <button
+                               type="button"
+                               onClick={() => setSplitDragEnabled(v => !v)}
+                               className={`flex items-center gap-1.5 px-2 py-1.5 rounded text-xs font-medium border transition-colors ${splitDragEnabled ? 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800' : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'}`}
+                               title={splitDragEnabled ? 'Desligar: não arrastar com o mouse' : 'Ligar: arrastar título e subtítulo com o mouse no card'}
+                             >
+                               <Hand size={16} />
+                               <span className="hidden sm:inline">{splitDragEnabled ? 'Arrastar ligado' : 'Mover com mouse'}</span>
+                             </button>
+                           )}
                        </div>
                        
                        <div className="flex items-center gap-1 border-l border-slate-200 dark:border-slate-800 pl-3">
@@ -1518,7 +1535,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                   </div>
                 )}
 
-                {renderTextOverlay(activeCard, activeCard?.textPosition === 'split' ? { overlayRef: splitOverlayRef, onSplitDragStart: handleSplitDragStart, splitDragState } : undefined)}
+                {renderTextOverlay(activeCard, activeCard?.textPosition === 'split' && splitDragEnabled ? { overlayRef: splitOverlayRef, onSplitDragStart: handleSplitDragStart, splitDragState } : undefined)}
               </div>
 
               {/* Mobile-only Download Button */}
