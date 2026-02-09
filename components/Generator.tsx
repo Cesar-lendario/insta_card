@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { BusinessProfile, GeneratedContent, GeneratorState, TextStyleId } from '../types';
 import { FORMATS, TONES, LANGUAGES } from '../constants';
 import { generateCards, generateCardText, regenerateTextOnly, getDefaultTextStyle } from '../services/geminiService';
-import { Sparkles, Download, Copy, RefreshCw, Share2, Type, Palette, Pencil, Image as ImageIcon, Upload, X, PenTool, ArrowUpToLine, ArrowDownToLine, AlignVerticalJustifyCenter, ArrowUpDown, Hand, Shuffle, Highlighter, BoxSelect, AlertCircle, LayoutTemplate, AlertTriangle, ArrowUpLeft, ArrowUpRight, ArrowDownRight, ArrowDownLeft, Info, ChevronLeft, ChevronRight, Tag, Circle, Pipette } from 'lucide-react';
+import { Sparkles, Download, Copy, RefreshCw, Share2, Type, Palette, Pencil, Image as ImageIcon, Upload, X, PenTool, ArrowUpToLine, ArrowDownToLine, AlignVerticalJustifyCenter, ArrowUpDown, Hand, Shuffle, Highlighter, BoxSelect, AlertCircle, LayoutTemplate, AlertTriangle, Eye, ArrowUpLeft, ArrowUpRight, ArrowDownRight, ArrowDownLeft, Info, ChevronLeft, ChevronRight, Tag, Circle, Pipette } from 'lucide-react';
 // @ts-ignore
 import html2canvas from 'html2canvas';
 import useAutoResizeTextarea from '../hooks/useAutoResizeTextarea';
@@ -27,6 +27,7 @@ const TEXT_STYLES: { id: TextStyleId; label: string; icon: any }[] = [
   { id: 'minimal', label: 'Minimal', icon: AlignVerticalJustifyCenter },
   { id: 'badge', label: 'Selo', icon: LayoutTemplate },
   { id: 'sign', label: 'Aviso', icon: AlertTriangle },
+  { id: 'signTransparent', label: 'Aviso Transparente', icon: Eye },
 ];
 
 function ZapIcon(props: any) {
@@ -637,7 +638,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
 
     const gradientClass = (() => {
         const opacity = card.textStyle === 'minimal' ? 'from-black/20' : 'from-black/80';
-        if (['retail', 'viral', 'sign'].includes(card.textStyle)) return '';
+        if (['retail', 'viral', 'sign', 'signTransparent'].includes(card.textStyle)) return '';
         switch(card.textPosition) {
             case 'top': return `bg-gradient-to-b ${opacity} via-black/20 to-transparent top-0 h-2/3`;
             case 'center': return 'bg-black/40 inset-0 h-full';
@@ -995,6 +996,83 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                     )}
                     {card.cta && (
                         <div className={`${signBox}`} style={signBoxCta} data-debug-sign-box="1">
+                            <span className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line pointer-events-none block text-center" style={signTextStyle}>{card.cta}</span>
+                        </div>
+                    )}
+                </div>
+            );
+            textContent = (
+                <div className="flex flex-col items-center gap-2 w-full min-w-0 max-w-full">
+                    <div className={signBox} style={signBoxSecondary} data-debug-sign-box="1">
+                         <h2 className="text-2xl md:text-3xl font-black text-white leading-tight whitespace-pre-line block text-center" style={signTextStyle}>
+                             {card.headline}
+                         </h2>
+                    </div>
+                    {card.subHeadline && (
+                        <div className={signBox} style={signBoxSecondary} data-debug-sign-box="1">
+                            <h3 className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line block text-center" style={signTextStyle}>
+                                {card.subHeadline}
+                            </h3>
+                        </div>
+                    )}
+                    {card.cta && (
+                        <div className={signBox} style={signBoxCta} data-debug-sign-box="1">
+                            <span className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line block text-center" style={signTextStyle}>{card.cta}</span>
+                        </div>
+                    )}
+                </div>
+            ); break;
+        }
+        case 'signTransparent': {
+            const hexToRgba = (hex: string, alpha: number): string => {
+                let h = hex.replace('#', '');
+                if (h.length === 3) h = h.split('').map(c => c + c).join('');
+                const r = parseInt(h.substring(0, 2), 16);
+                const g = parseInt(h.substring(2, 4), 16);
+                const b = parseInt(h.substring(4, 6), 16);
+                return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+            };
+            const signBox = 'px-2 pt-1 pb-3 rounded-md flex items-center justify-center';
+            const signBoxStyle: React.CSSProperties = {
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                textAlign: 'center',
+                width: 'max-content',
+                maxWidth: '100%',
+                boxSizing: 'border-box',
+            };
+            const signTextStyle: React.CSSProperties = {
+                fontFamily: '"Montserrat", sans-serif',
+                margin: 0,
+                padding: 0,
+                lineHeight: 1.25,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+            };
+            const signBoxSecondary = { ...signBoxStyle, backgroundColor: hexToRgba(profile.secondaryColor, 0.35) };
+            const signBoxCta = { ...signBoxStyle, backgroundColor: hexToRgba(ctaTextColor === '#fff' || ctaTextColor === 'white' ? profile.primaryColor : ctaTextColor, 0.35) };
+            splitTitlePart = (
+                <div className="flex flex-col items-center min-w-0 max-w-full">
+                    <div className={signBox} style={signBoxSecondary} data-debug-sign-box="1">
+                         <h2 className="text-2xl md:text-3xl font-black text-white leading-tight whitespace-pre-line pointer-events-none block text-center" style={signTextStyle}>
+                             {card.headline}
+                         </h2>
+                    </div>
+                </div>
+            );
+            splitBottomPart = (
+                <div className="flex flex-col items-center gap-2 min-w-0 max-w-full">
+                    {card.subHeadline && (
+                        <div className={signBox} style={signBoxSecondary} data-debug-sign-box="1">
+                            <h3 className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line pointer-events-none block text-center" style={signTextStyle}>
+                                {card.subHeadline}
+                            </h3>
+                        </div>
+                    )}
+                    {card.cta && (
+                        <div className={signBox} style={signBoxCta} data-debug-sign-box="1">
                             <span className="text-sm font-bold text-white uppercase tracking-wide whitespace-pre-line pointer-events-none block text-center" style={signTextStyle}>{card.cta}</span>
                         </div>
                     )}

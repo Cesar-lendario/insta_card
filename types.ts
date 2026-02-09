@@ -1,7 +1,7 @@
 import React from 'react';
 
 // Exportado do Generator.tsx para ser usado globalmente
-export type TextStyleId = 'modern' | 'retail' | 'luxury' | 'viral' | 'neon' | 'handwritten' | 'minimal' | 'badge' | 'sign';
+export type TextStyleId = 'modern' | 'retail' | 'luxury' | 'viral' | 'neon' | 'handwritten' | 'minimal' | 'badge' | 'sign' | 'signTransparent';
 
 export interface BusinessProfile {
   name: string;
