@@ -950,7 +950,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             ); break;
         case 'sign': {
             // Caixa colada ao texto: largura max-content limitada pelo wrapper; centralização inline para export
-            const signBox = 'px-2 py-1 rounded-md';
+            const signBox = 'px-2 py-1 rounded-md flex items-center justify-center';
             const signBoxStyle: React.CSSProperties = {
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -960,7 +960,15 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                 maxWidth: '100%',
                 boxSizing: 'border-box',
             };
-            const signTextStyle: React.CSSProperties = { fontFamily: '"Montserrat", sans-serif', margin: 0 };
+            const signTextStyle: React.CSSProperties = {
+                fontFamily: '"Montserrat", sans-serif',
+                margin: 0,
+                padding: 0,
+                lineHeight: 1.25,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+            };
             // #region agent log
             fetch('http://127.0.0.1:7243/ingest/cd8fde45-2163-49f7-9806-f80163f0603c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'Generator.tsx:sign case',message:'sign style branch',data:{signBoxClass:signBox},timestamp:Date.now(),sessionId:'debug-session',runId:'post-fix',hypothesisId:'H3_H5'})}).catch(()=>{});
             // #endregion
