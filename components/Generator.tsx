@@ -949,8 +949,9 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                 </div>
             ); break;
         case 'sign': {
-            // Caixa colada ao texto: largura max-content limitada pelo wrapper; centralização inline para export
-            const signBox = 'px-2 py-1 rounded-md flex items-center justify-center';
+            // Caixa colada ao texto: largura max-content limitada pelo wrapper; padding-bottom maior para fundo
+            // estender para baixo e dar aparência de centralização vertical no export
+            const signBox = 'px-2 pt-1 pb-3 rounded-md flex items-center justify-center';
             const signBoxStyle: React.CSSProperties = {
                 display: 'inline-flex',
                 alignItems: 'center',
