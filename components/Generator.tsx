@@ -108,8 +108,9 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
     startY: number;
     startOffsetX: number;
     startOffsetY: number;
+    touchId?: number;
   } | null>(null);
-  /** Liga/desliga o modo de arrastar título e subtítulo+CTA com o mouse (só no posicionamento split). */
+  /** Liga/desliga o modo de arrastar título e subtítulo+CTA com o mouse/toque (só no posicionamento split). */
   const [splitDragEnabled, setSplitDragEnabled] = useState(false);
 
   const handleSplitDragStart = (
@@ -117,21 +118,39 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
     clientX: number,
     clientY: number,
     currentOffsetX: number,
-    currentOffsetY: number
+    currentOffsetY: number,
+    touchId?: number
   ) => {
-    setSplitDragState({ block, startX: clientX, startY: clientY, startOffsetX: currentOffsetX, startOffsetY: currentOffsetY });
+    setSplitDragState({ block, startX: clientX, startY: clientY, startOffsetX: currentOffsetX, startOffsetY: currentOffsetY, touchId });
   };
 
   useEffect(() => {
     if (!splitDragState) return;
     const overlayEl = splitOverlayRef.current;
-    const onMove = (e: MouseEvent) => {
+    const getCoords = (e: MouseEvent | TouchEvent): { x: number; y: number } => {
+      if ('touches' in e && e.touches.length > 0) {
+        const touch = splitDragState.touchId !== undefined
+          ? Array.from(e.touches).find(t => t.identifier === splitDragState.touchId)
+          : e.touches[0];
+        return touch ? { x: touch.clientX, y: touch.clientY } : { x: splitDragState.startX, y: splitDragState.startY };
+      }
+      return { x: (e as MouseEvent).clientX, y: (e as MouseEvent).clientY };
+    };
+    const onMove = (e: MouseEvent | TouchEvent) => {
       if (!overlayEl) return;
+      if ('touches' in e) {
+        if (splitDragState.touchId === undefined) return;
+        e.preventDefault();
+        e.stopPropagation();
+      } else if (splitDragState.touchId !== undefined) {
+        return;
+      }
+      const { x: clientX, y: clientY } = getCoords(e);
       const rect = overlayEl.getBoundingClientRect();
       const { width, height } = rect;
       if (height <= 0 || width <= 0) return;
-      const deltaX = e.clientX - splitDragState.startX;
-      const deltaY = e.clientY - splitDragState.startY;
+      const deltaX = clientX - splitDragState.startX;
+      const deltaY = clientY - splitDragState.startY;
       const percentDeltaX = (deltaX / width) * 100;
       const percentDeltaY = (deltaY / height) * 100;
       const rawX = splitDragState.startOffsetX + percentDeltaX;
@@ -146,9 +165,15 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
     const onUp = () => setSplitDragState(null);
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
+    window.addEventListener('touchmove', onMove, { passive: false });
+    window.addEventListener('touchend', onUp);
+    window.addEventListener('touchcancel', onUp);
     return () => {
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('mouseup', onUp);
+      window.removeEventListener('touchmove', onMove);
+      window.removeEventListener('touchend', onUp);
+      window.removeEventListener('touchcancel', onUp);
     };
   }, [splitDragState]);
 
@@ -1153,16 +1178,18 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
     const splitContent = isSplit && (
       <>
         <div
-          className={`flex flex-col items-center justify-start pt-8 px-4 transition-transform ${canDrag ? 'cursor-grab active:cursor-grabbing pointer-events-auto select-none' : ''} ${splitDragOptions?.splitDragState?.block === 'title' ? 'cursor-grabbing' : ''}`}
+          className={`flex flex-col items-center justify-start pt-8 px-4 transition-transform ${canDrag ? 'cursor-grab active:cursor-grabbing pointer-events-auto select-none touch-none' : ''} ${splitDragOptions?.splitDragState?.block === 'title' ? 'cursor-grabbing' : ''}`}
           style={{ transform: `translate(${titleOffsetX}%, ${titleOffsetY}%)` }}
           onMouseDown={canDrag ? (e) => { e.preventDefault(); splitDragOptions!.onSplitDragStart('title', e.clientX, e.clientY, titleOffsetX, titleOffsetY); } : undefined}
+          onTouchStart={canDrag ? (e) => { e.preventDefault(); e.stopPropagation(); const t = e.touches[0]; splitDragOptions!.onSplitDragStart('title', t.clientX, t.clientY, titleOffsetX, titleOffsetY, t.identifier); } : undefined}
         >
           {splitTitlePart}
         </div>
         <div
-          className={`flex flex-col items-center justify-end pb-16 px-4 text-center transition-transform ${canDrag ? 'cursor-grab active:cursor-grabbing pointer-events-auto select-none' : ''} ${splitDragOptions?.splitDragState?.block === 'bottom' ? 'cursor-grabbing' : ''}`}
+          className={`flex flex-col items-center justify-end pb-16 px-4 text-center transition-transform ${canDrag ? 'cursor-grab active:cursor-grabbing pointer-events-auto select-none touch-none' : ''} ${splitDragOptions?.splitDragState?.block === 'bottom' ? 'cursor-grabbing' : ''}`}
           style={{ transform: `translate(${bottomOffsetX}%, ${bottomOffsetY}%)` }}
           onMouseDown={canDrag ? (e) => { e.preventDefault(); splitDragOptions!.onSplitDragStart('bottom', e.clientX, e.clientY, bottomOffsetX, bottomOffsetY); } : undefined}
+          onTouchStart={canDrag ? (e) => { e.preventDefault(); e.stopPropagation(); const t = e.touches[0]; splitDragOptions!.onSplitDragStart('bottom', t.clientX, t.clientY, bottomOffsetX, bottomOffsetY, t.identifier); } : undefined}
         >
           {splitBottomPart}
         </div>
@@ -1315,12 +1342,12 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Formato</label>
-                  <div className="grid grid-cols-1 gap-2">
+                  <div className="flex flex-wrap gap-2">
                     {FORMATS.map((f) => (
                       <button
                         key={f.id}
                         onClick={() => setGeneratorState(s => ({ ...s, format: f.id as any, result: null }))}
-                        className={`px-4 py-2 rounded-lg text-sm font-medium transition-all border ${
+                        className={`px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all border flex-1 min-w-0 sm:flex-initial ${
                           format === f.id
                             ? 'bg-blue-50 dark:bg-blue-600/20 border-blue-500 text-blue-700 dark:text-blue-300'
                             : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-blue-300 dark:hover:border-blue-700'
@@ -1472,10 +1499,69 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
       </div>
 
       {/* Right: Preview */}
-      <div className="flex flex-col h-full min-h-[500px]">
+      <div className="flex flex-col h-full min-h-[500px] min-w-0 w-full">
         {activeCard ? (
-          <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 space-y-4">
+          <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 space-y-4 min-w-0 w-full">
             
+            {/* Seletor de Formato - visível no mobile para aplicar formato sem rolar */}
+            <div className="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-1 min-w-0">
+                  <div className="grid grid-cols-3 sm:flex gap-2">
+                    {FORMATS.map((f) => (
+                      <button
+                        key={f.id}
+                        onClick={() => setGeneratorState(s => ({ ...s, format: f.id as any }))}
+                        className={`px-2 sm:px-3 py-2 rounded-lg text-xs font-medium transition-all border truncate ${
+                          format === f.id
+                            ? 'bg-blue-50 dark:bg-blue-600/20 border-blue-500 text-blue-700 dark:text-blue-300'
+                            : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-blue-300 dark:hover:border-blue-700'
+                        }`}
+                        title={f.label}
+                      >
+                        <span className="sm:hidden">{f.id === 'feed' ? 'Feed' : f.id === 'story' ? 'Story' : 'Carrossel'}</span>
+                        <span className="hidden sm:inline">{f.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                  {format === 'carousel' && (
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                      <span className="text-xs text-slate-500 dark:text-slate-400">Slides:</span>
+                      <div className="flex bg-slate-100 dark:bg-slate-800 p-0.5 rounded-md">
+                        {[2, 3].map(count => (
+                          <button
+                            key={count}
+                            onClick={() => setGeneratorState(s => ({ ...s, carouselSlidesCount: count }))}
+                            className={`px-2 py-1 rounded text-xs font-medium ${carouselSlidesCount === count ? 'bg-white dark:bg-slate-700 text-blue-600 shadow-sm' : 'text-slate-500 dark:text-slate-400'}`}
+                          >
+                            {count}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <button
+                  onClick={() => handleGenerate(false)}
+                  disabled={isGenerating || !topic.trim() || (mode === 'upload' && !uploadedImage) || (mode === 'prompt' && !customImagePrompt.trim())}
+                  className="w-full sm:w-auto py-2.5 px-4 rounded-lg text-sm font-bold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-md disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+                >
+                  {isGenerating ? (
+                    <>
+                      <RefreshCw size={16} className="animate-spin" />
+                      Gerando...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles size={16} />
+                      Gerar com este formato
+                    </>
+                  )}
+                </button>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">Altere o formato e gere novamente para aplicar.</p>
+            </div>
+
             <div className="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col gap-3">
                <div className="flex flex-col gap-2 w-full">
                    <div className="flex items-start gap-2">
@@ -1725,7 +1811,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                                type="button"
                                onClick={() => setSplitDragEnabled(v => !v)}
                                className={`flex items-center gap-1.5 px-2 py-1.5 rounded text-xs font-medium border transition-colors ${splitDragEnabled ? 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800' : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'}`}
-                               title={splitDragEnabled ? 'Desligar: não arrastar com o mouse' : 'Ligar: arrastar título e subtítulo com o mouse no card'}
+                               title={splitDragEnabled ? 'Desligar modo arrastar' : 'Ligar: arrastar título e subtítulo com o dedo ou mouse no card'}
                              >
                                <Hand size={16} />
                                <span className="hidden sm:inline">{splitDragEnabled ? 'Arrastar ligado' : 'Mover com mouse'}</span>
@@ -1762,8 +1848,13 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             </div>
 
             <div 
-              className="relative w-full rounded-xl overflow-hidden shadow-2xl bg-slate-900 group"
-              style={{ aspectRatio: format === 'story' ? '9/16' : '4/5' }}
+              className="w-full max-w-full min-w-0 rounded-xl overflow-hidden shadow-2xl bg-slate-900 group"
+              style={{ 
+                position: 'relative',
+                // 9:16 = (16/9)*100% ≈ 177.78% | 4:5 = (5/4)*100% = 125% - compatível com mobile
+                paddingBottom: format === 'story' ? `${(16 / 9) * 100}%` : '125%',
+                height: 0,
+              }}
               onTouchStart={onTouchStart}
               onTouchMove={onTouchMove}
               onTouchEnd={onTouchEnd}
@@ -1784,7 +1875,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                 </div>
               )}
 
-              <div ref={cardRef} id="card-capture-target" className="w-full h-full relative">
+              <div ref={cardRef} id="card-capture-target" className="absolute inset-0 w-full h-full">
                 {(isGenerating || isImageLoading) && (
                     <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/80 backdrop-blur-sm z-30 text-white transition-opacity duration-300">
                         <RefreshCw className="animate-spin mb-3" size={32} />
