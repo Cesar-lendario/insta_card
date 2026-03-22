@@ -426,26 +426,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
     targetCanvas.height = targetHeight;
     const ctx = targetCanvas.getContext('2d');
     if (!ctx) return sourceCanvas;
-    const sourceWidth = sourceCanvas.width;
-    const sourceHeight = sourceCanvas.height;
-    const sourceAspect = sourceWidth / sourceHeight;
-    const targetAspect = targetWidth / targetHeight;
-    let sx: number;
-    let sy: number;
-    let sw: number;
-    let sh: number;
-    if (sourceAspect > targetAspect) {
-      sh = sourceHeight;
-      sw = sourceHeight * targetAspect;
-      sx = (sourceWidth - sw) / 2;
-      sy = 0;
-    } else {
-      sw = sourceWidth;
-      sh = sourceWidth / targetAspect;
-      sx = 0;
-      sy = (sourceHeight - sh) / 2;
-    }
-    ctx.drawImage(sourceCanvas, sx, sy, sw, sh, 0, 0, targetWidth, targetHeight);
+    ctx.drawImage(sourceCanvas, 0, 0, targetWidth, targetHeight);
     return targetCanvas;
   };
 
@@ -1943,8 +1924,16 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                 />
                 
                 {/* Logo com modo de exibição: logo-name ou logo-only */}
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                  <div className="pointer-events-auto" style={{ transform: 'scale(0.75)', transformOrigin: 'center center' }}>
+                    {renderTextOverlay(activeCard, activeCard?.textPosition === 'split' && splitDragEnabled ? { overlayRef: splitOverlayRef, onSplitDragStart: handleSplitDragStart, splitDragState } : undefined)}
+                  </div>
+                </div>
+                
+                {/* Logo wrapper for 25% smaller */}
+                <div className={`absolute z-10 ${getLogoPositionClass(activeCard)}`} style={{ transform: 'scale(0.75)', transformOrigin: 'top left' }}>
                 {(activeCard.logoDisplayMode || 'logo-name') === 'logo-name' ? (
-                  <div className={`absolute bg-white/95 dark:bg-black/80 backdrop-blur-md px-3 py-2 rounded-xl shadow-lg flex items-center gap-2.5 z-10 ${getLogoPositionClass(activeCard)}`}>
+                  <div className="bg-white/95 dark:bg-black/80 backdrop-blur-md px-3 py-2 rounded-xl shadow-lg flex items-center gap-2.5">
                     {profile.logoUrl && (
                       <div className="w-12 h-12 rounded-full overflow-hidden flex items-center justify-center shrink-0">
                         <img
@@ -1959,7 +1948,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                     <span className="text-sm font-bold text-slate-900 dark:text-white">{profile.name || 'Sua Empresa'}</span>
                   </div>
                 ) : (
-                  <div className={`absolute z-10 ${getLogoPositionClass(activeCard)}`}>
+                  <>
                     {profile.logoUrl ? (
                       <div
                         className="w-[72px] h-[72px] rounded-full overflow-hidden flex items-center justify-center"
@@ -1984,10 +1973,55 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                         {profile.name ? profile.name.substring(0, 2).toUpperCase() : 'ME'}
                       </div>
                     )}
-                  </div>
+                  </>
                 )}
-
-                {renderTextOverlay(activeCard, activeCard?.textPosition === 'split' && splitDragEnabled ? { overlayRef: splitOverlayRef, onSplitDragStart: handleSplitDragStart, splitDragState } : undefined)}
+                </div>
+              </div>
+                {/* Logo wrapper for 25% smaller */}
+                <div className={`absolute z-10 ${getLogoPositionClass(activeCard)}`} style={{ transform: 'scale(0.75)', transformOrigin: 'top left' }}>
+                {(activeCard.logoDisplayMode || 'logo-name') === 'logo-name' ? (
+                  <div className="bg-white/95 dark:bg-black/80 backdrop-blur-md px-3 py-2 rounded-xl shadow-lg flex items-center gap-2.5">
+                    {profile.logoUrl && (
+                      <div className="w-12 h-12 rounded-full overflow-hidden flex items-center justify-center shrink-0">
+                        <img
+                          src={profile.logoUrl}
+                          alt="Logo"
+                          className="w-full h-full object-cover"
+                          crossOrigin="anonymous"
+                          style={{ transform: `scale(${profile.logoScale ?? 1})` }}
+                        />
+                      </div>
+                    )}
+                    <span className="text-sm font-bold text-slate-900 dark:text-white">{profile.name || 'Sua Empresa'}</span>
+                  </div>
+                ) : (
+                  <>
+                    {profile.logoUrl ? (
+                      <div
+                        className="w-[72px] h-[72px] rounded-full overflow-hidden flex items-center justify-center"
+                        style={{ filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3))' }}
+                      >
+                        <img
+                          src={profile.logoUrl}
+                          alt="Logo"
+                          className="w-full h-full object-cover"
+                          crossOrigin="anonymous"
+                          style={{ transform: `scale(${profile.logoScale ?? 1})` }}
+                        />
+                      </div>
+                    ) : (
+                      <div 
+                        className="w-[72px] h-[72px] rounded-full flex items-center justify-center text-white font-bold text-xl"
+                        style={{ 
+                          backgroundColor: profile.primaryColor,
+                          boxShadow: '0 4px 12px rgba(0,0,0,0.25)'
+                        }}
+                      >
+                        {profile.name ? profile.name.substring(0, 2).toUpperCase() : 'ME'}
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
 
               {/* Mobile-only Download Button */}
