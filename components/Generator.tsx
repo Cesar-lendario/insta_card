@@ -405,9 +405,16 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
 
   const copyCaption = () => {
     if (result && result.length > 0) {
-      const fullText = `${editableCaption}\n\n${result[0].hashtags.join(' ')}`;
+      const card = result[activeSlideIndex];
+      const parts: string[] = [];
+      if (editableHeadline) parts.push(editableHeadline);
+      if (editableSubHeadline) parts.push(editableSubHeadline);
+      if (editableCaption) parts.push(editableCaption);
+      if (editableCta) parts.push(editableCta);
+      if (card.hashtags.length > 0) parts.push(card.hashtags.join(' '));
+      const fullText = parts.join('\n\n');
       navigator.clipboard.writeText(fullText);
-      alert("Legenda copiada para a área de transferência!");
+      alert("Texto copiado para a área de transferência!");
     }
   };
 
