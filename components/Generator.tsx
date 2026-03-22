@@ -1858,8 +1858,8 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
               className="w-full max-w-full min-w-0 rounded-xl overflow-hidden shadow-2xl bg-slate-900 group"
               style={{ 
                 position: 'relative',
-                // Always 9:16 (177.78%) - text/logo area constrained to 4:5 internally
-                paddingBottom: `${(16 / 9) * 100}%`,
+                // 1:1 square format (100%) for testing
+                paddingBottom: '100%',
                 height: 0,
               }}
               onTouchStart={onTouchStart}
@@ -1882,7 +1882,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                 </div>
               )}
 
-              {/* Imagem de fundo 9:16 */}
+              {/* Container 1:1 com imagem de fundo */}
               <div ref={cardRef} id="card-capture-target" className="absolute inset-0">
                 {(isGenerating || isImageLoading) && (
                     <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/80 backdrop-blur-sm z-30 text-white transition-opacity duration-300">
@@ -1897,7 +1897,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                 <img 
                   src={activeCard.imageUrl} 
                   alt="Card Gerado" 
-                  className="absolute inset-0 w-full h-full object-cover select-none pointer-events-none"
+                  className="w-full h-full object-cover select-none pointer-events-none"
                   crossOrigin="anonymous"
                   onLoad={() => setIsImageLoading(false)}
                   onError={(e) => {
@@ -1906,69 +1906,56 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                       target.onerror = null; 
                       const bgColor = profile.primaryColor.replace('#', '');
                       const txt = encodeURIComponent(activeCard.headline || "InstaCard");
-                      target.src = `https://placehold.co/1080x1920/${bgColor}/FFFFFF?text=${txt}`;
+                      target.src = `https://placehold.co/1080x1080/${bgColor}/FFFFFF?text=${txt}`;
                   }}
                 />
-
-                {/* Container 4:5 centralizado para texto/logo */}
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  <div 
-                    className="relative h-full bg-transparent"
-                    style={{ width: '56.25%' }} // 4/5 = 80%, mas em 9:16 = 56.25%
-                  >
-                    {/* Logo com modo de exibição: logo-name ou logo-only */}
-                    <div className={`absolute pointer-events-auto z-10 ${getLogoPositionClass(activeCard)}`}>
-                      {(activeCard.logoDisplayMode || 'logo-name') === 'logo-name' ? (
-                        <div className="bg-white/95 dark:bg-black/80 backdrop-blur-md px-3 py-2 rounded-xl shadow-lg flex items-center gap-2.5">
-                          {profile.logoUrl && (
-                            <div className="w-12 h-12 rounded-full overflow-hidden flex items-center justify-center shrink-0">
-                              <img
-                                src={profile.logoUrl}
-                                alt="Logo"
-                                className="w-full h-full object-cover"
-                                crossOrigin="anonymous"
-                                style={{ transform: `scale(${profile.logoScale ?? 1})` }}
-                              />
-                            </div>
-                          )}
-                          <span className="text-sm font-bold text-slate-900 dark:text-white">{profile.name || 'Sua Empresa'}</span>
-                        </div>
-                      ) : (
-                        <div>
-                          {profile.logoUrl ? (
-                            <div
-                              className="w-[72px] h-[72px] rounded-full overflow-hidden flex items-center justify-center"
-                              style={{ filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3))' }}
-                            >
-                              <img
-                                src={profile.logoUrl}
-                                alt="Logo"
-                                className="w-full h-full object-cover"
-                                crossOrigin="anonymous"
-                                style={{ transform: `scale(${profile.logoScale ?? 1})` }}
-                              />
-                            </div>
-                          ) : (
-                            <div 
-                              className="w-[72px] h-[72px] rounded-full flex items-center justify-center text-white font-bold text-xl"
-                              style={{ 
-                                backgroundColor: profile.primaryColor,
-                                boxShadow: '0 4px 12px rgba(0,0,0,0.25)'
-                              }}
-                            >
-                              {profile.name ? profile.name.substring(0, 2).toUpperCase() : 'ME'}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Texto overlay */}
-                    <div className="absolute inset-0 pointer-events-auto">
-                      {renderTextOverlay(activeCard, activeCard?.textPosition === 'split' && splitDragEnabled ? { overlayRef: splitOverlayRef, onSplitDragStart: handleSplitDragStart, splitDragState } : undefined)}
-                    </div>
+                
+                {/* Logo com modo de exibição: logo-name ou logo-only */}
+                {(activeCard.logoDisplayMode || 'logo-name') === 'logo-name' ? (
+                  <div className={`absolute bg-white/95 dark:bg-black/80 backdrop-blur-md px-3 py-2 rounded-xl shadow-lg flex items-center gap-2.5 z-10 ${getLogoPositionClass(activeCard)}`}>
+                    {profile.logoUrl && (
+                      <div className="w-12 h-12 rounded-full overflow-hidden flex items-center justify-center shrink-0">
+                        <img
+                          src={profile.logoUrl}
+                          alt="Logo"
+                          className="w-full h-full object-cover"
+                          crossOrigin="anonymous"
+                          style={{ transform: `scale(${profile.logoScale ?? 1})` }}
+                        />
+                      </div>
+                    )}
+                    <span className="text-sm font-bold text-slate-900 dark:text-white">{profile.name || 'Sua Empresa'}</span>
                   </div>
-                </div>
+                ) : (
+                  <div className={`absolute z-10 ${getLogoPositionClass(activeCard)}`}>
+                    {profile.logoUrl ? (
+                      <div
+                        className="w-[72px] h-[72px] rounded-full overflow-hidden flex items-center justify-center"
+                        style={{ filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3))' }}
+                      >
+                        <img
+                          src={profile.logoUrl}
+                          alt="Logo"
+                          className="w-full h-full object-cover"
+                          crossOrigin="anonymous"
+                          style={{ transform: `scale(${profile.logoScale ?? 1})` }}
+                        />
+                      </div>
+                    ) : (
+                      <div 
+                        className="w-[72px] h-[72px] rounded-full flex items-center justify-center text-white font-bold text-xl"
+                        style={{ 
+                          backgroundColor: profile.primaryColor,
+                          boxShadow: '0 4px 12px rgba(0,0,0,0.25)'
+                        }}
+                      >
+                        {profile.name ? profile.name.substring(0, 2).toUpperCase() : 'ME'}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {renderTextOverlay(activeCard, activeCard?.textPosition === 'split' && splitDragEnabled ? { overlayRef: splitOverlayRef, onSplitDragStart: handleSplitDragStart, splitDragState } : undefined)}
               </div>
 
               {/* Mobile-only Download Button */}

@@ -25,9 +25,8 @@ export default async function handler(req, res) {
   try {
     const { prompt, format = 'feed' } = req.body;
 
-    // OpenAI DALL-E 3 does not support 4:5 natively
-    // Use 9:16 (1024x1792) for all formats - text/logo area will be constrained to 4:5
-    const imageSize = '1024x1792';
+    // OpenAI DALL-E 3: using 1:1 (1024x1024) for testing
+    const imageSize = '1024x1024';
 
     const response = await fetch("https://api.openai.com/v1/images/generations", {
       method: "POST",
