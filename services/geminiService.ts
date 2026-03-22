@@ -61,6 +61,8 @@ const callImageAPI = async (prompt: string, format: CardFormat = 'feed'): Promis
   // @ts-ignore - Vite define
   const apiKey = typeof process !== 'undefined' && process.env?.XAI_API_KEY;
   
+  // Feed Instagram: 4:5 ideal. Grok suporta 3:4 (mais próximo disponível na API).
+  // O container do preview no frontend já exibe em 4:5 real (125% paddingBottom).
   const aspectRatio = format === 'story' ? '9:16' : '3:4';
 
   // Se temos a API key no cliente (dev mode), chamar diretamente

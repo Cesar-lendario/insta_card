@@ -25,6 +25,8 @@ export default async function handler(req, res) {
   try {
     const { prompt, format = 'feed' } = req.body;
 
+    // Feed Instagram: 4:5 ideal. Grok suporta 3:4 (mais próximo disponível).
+    // Story/Reel: 9:16 nativo.
     const aspectRatio = format === 'story' ? '9:16' : '3:4';
 
     const response = await fetch("https://api.x.ai/v1/images/generations", {

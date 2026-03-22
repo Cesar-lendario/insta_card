@@ -1858,9 +1858,8 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
               className="w-full max-w-full min-w-0 rounded-xl overflow-hidden shadow-2xl bg-slate-900 group"
               style={{ 
                 position: 'relative',
-                // Grok API: 3:4 (≈4:5) e 9:16 nativamente
-                // 3:4 = 133.33% | 9:16 ≈ 177.78%
-                paddingBottom: format === 'story' ? `${(16 / 9) * 100}%` : '133.33%',
+                // Feed Instagram: 4:5 (125%) | Story/Reel: 9:16 (~177.78%)
+                paddingBottom: format === 'story' ? `${(16 / 9) * 100}%` : '125%',
                 height: 0,
               }}
               onTouchStart={onTouchStart}
