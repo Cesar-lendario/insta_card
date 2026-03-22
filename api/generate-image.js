@@ -39,6 +39,7 @@ export default async function handler(req, res) {
         prompt: prompt,
         n: 1,
         size: imageSize,
+        quality: "hd",
         response_format: "b64_json"
       })
     });

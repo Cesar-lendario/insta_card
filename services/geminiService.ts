@@ -68,6 +68,7 @@ const callImageAPI = async (prompt: string, format: CardFormat = 'feed'): Promis
         prompt: prompt,
         n: 1,
         size: imageSize,
+        quality: "hd",
         response_format: "b64_json"
       })
     });
@@ -202,7 +203,7 @@ Retorne APENAS um objeto JSON válido (sem markdown, sem \`\`\`):
   "cta": "CTA específico ao negócio (ex: Garanta já, Clique na bio, Vem com a gente)",
   "caption": "Legenda completa seguindo a estrutura acima. Gancho com emoji, quebras de linha, metáforas, CTA específico. 80-150 palavras.",
   "hashtags": ["#tag1", "#tag2", "#tag3", "#tag4", "#tag5"],
-  "imagePrompt": "Descrição ULTRA DETALHADA em inglês para gerar imagem fotorrealista. OBRIGATÓRIO incluir: 1) Cena principal com ação específica, 2) Pessoas (quantidade, idade, etnia, roupas, expressões), 3) Objetos/veículos com cores e detalhes específicos, 4) Ambiente/cenário com localização exata, 5) Iluminação (natural/artificial, hora do dia), 6) Atmosfera/emoção da cena, 7) Ângulo da câmera e composição. Estilo: fotografia profissional, ultra realista, alta resolução 8K, sem texto na imagem."
+  "imagePrompt": "Descrição ULTRA DETALHADA em inglês para gerar imagem fotorrealista de qualidade profissional. OBRIGATÓRIO incluir: 1) Cena principal com ação específica e contexto, 2) Pessoas REAIS (quantidade, idade aproximada, etnia diversa, roupas profissionais/casuais com cores específicas, expressões autênticas), 3) Objetos/produtos/serviços com cores, texturas e detalhes específicos, 4) Ambiente/cenário real com localização ou setting específico, 5) Iluminação cinematográfica (golden hour, blue hour, natural daylight, studio lighting) com hora do dia exata, 6) Atmosfera e emoção autêntica da cena, 7) Especificações técnicas:shot type (close-up, medium shot, wide shot, establishing shot), lens (35mm, 50mm, 85mm portrait), depth of field (shallow DOF com bokeh, deep focus), perspective (eye level, low angle, high angle, bird's eye view). Estilo: RAW photo, unprocessed, authentic documentary photography, natural skin textures, realistic shadows, lens flare opcional, grain sutil, sem texto, sem watermark, sem logos, sem sobreposições."
 }`;
 
     const userPrompt = `Tópico do Post: ${topic}
@@ -253,16 +254,16 @@ export const generateCardImage = async (
 ): Promise<string> => {
   try {
     // Definir estilo de iluminação e atmosfera baseado no tom
-    let atmosphere = "natural daylight, professional photography";
+    let atmosphere = "natural daylight, soft shadows, professional photography, authentic moment, candid shot";
     const t = tone.toLowerCase();
 
-    if (t.includes('luxuoso')) atmosphere = "golden hour lighting, cinematic, elegant, premium quality, sophisticated atmosphere";
-    else if (t.includes('minimalista')) atmosphere = "soft diffused light, minimalist composition, clean background, simple elegance";
-    else if (t.includes('divertido')) atmosphere = "vibrant natural colors, energetic mood, bright daylight, cheerful atmosphere";
-    else if (t.includes('urgente')) atmosphere = "high contrast dramatic lighting, bold composition, attention-grabbing";
+    if (t.includes('luxuoso')) atmosphere = "golden hour lighting, warm tones, cinematic bokeh, elegant atmosphere, magazine cover quality, shallow depth of field";
+    else if (t.includes('minimalista')) atmosphere = "soft diffused natural light, clean minimalist composition, white/neutral background, simple elegant framing, even lighting, no harsh shadows";
+    else if (t.includes('divertido')) atmosphere = "vibrant natural daylight, warm golden tones, energetic mood, authentic laughter, dynamic composition, lifestyle photography, candid moment";
+    else if (t.includes('urgente')) atmosphere = "high contrast dramatic lighting, bold shadows, cinematic composition, attention-grabbing, editorial photography style";
 
-    // Sufixo de qualidade para todas as imagens
-    const qualitySuffix = "photorealistic, ultra detailed, 8K resolution, sharp focus, professional DSLR photo, no text overlay, no watermarks, no logos";
+    // Sufixo de qualidade técnica para fotorrealismo
+    const qualitySuffix = "RAW photo quality, unprocessed, authentic documentary style, natural skin textures with pores and imperfections, realistic reflections, sharp focus on subject, soft background bokeh, cinematic color grading, subtle grain, lens flare natural, no text overlay, no watermarks, no logos, no text in image, no overlays";
 
     let finalPrompt = "";
     
@@ -274,7 +275,7 @@ export const generateCardImage = async (
       finalPrompt = `${aiOptimizedPrompt}. Style: ${atmosphere}, ${qualitySuffix}`;
     } else {
       // Fallback genérico
-      finalPrompt = `Professional photorealistic scene of ${topic}, ${profile.industry || 'business'} context, ${atmosphere}, ${qualitySuffix}`;
+      finalPrompt = `Professional photorealistic scene of ${topic}, ${profile.industry || 'business'} context. Authentic real-world setting with natural lighting, real people in professional attire, realistic textures and materials, candid emotional moment. Shot on professional camera with ${atmosphere}, ${qualitySuffix}`;
     }
 
     // Chamar a API de Imagens da OpenAI
@@ -326,7 +327,7 @@ Retorne APENAS um objeto JSON válido (sem markdown, sem \`\`\`) seguindo este e
     {
       "headline": "Título do slide (Max 5 palavras)",
       "sub_headline": "Subtítulo do slide (Max 8 palavras)",
-      "image_prompt": "Descrição detalhada em inglês para gerar uma imagem profissional para este slide."
+      "image_prompt": "Descrição ULTRA DETALHADA em inglês para gerar imagem fotorrealista de qualidade profissional. OBRIGATÓRIO: cena principal com ação específica, pessoas REAIS com roupas e expressões autênticas, objetos com texturas realistas, ambiente real, iluminação cinematográfica (golden hour/natural/estúdio), hora do dia específica, atmosfera autêntica. Especificações técnicas: shot type, lens mm, depth of field, perspective. Estilo: RAW photo, unprocessed, documentary photography, natural skin textures, realistic shadows, no text, no watermarks, no logos."
     }
   ]
 }
