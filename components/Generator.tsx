@@ -421,6 +421,9 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
   const resizeCanvasToFeed = (sourceCanvas: HTMLCanvasElement): HTMLCanvasElement => {
     const targetWidth = 1080;
     const targetHeight = 1350;
+    const safeMarginPercent = 0.08;
+    const safeMarginX = Math.floor(targetWidth * safeMarginPercent);
+    const safeMarginY = Math.floor(targetHeight * safeMarginPercent);
     const targetCanvas = document.createElement('canvas');
     targetCanvas.width = targetWidth;
     targetCanvas.height = targetHeight;
@@ -431,21 +434,23 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
     const sourceWidth = sourceCanvas.width;
     const sourceHeight = sourceCanvas.height;
     const sourceAspect = sourceWidth / sourceHeight;
-    const targetAspect = targetWidth / targetHeight;
+    const innerWidth = targetWidth - (safeMarginX * 2);
+    const innerHeight = targetHeight - (safeMarginY * 2);
+    const innerAspect = innerWidth / innerHeight;
     let drawWidth: number;
     let drawHeight: number;
     let drawX: number;
     let drawY: number;
-    if (sourceAspect > targetAspect) {
-      drawWidth = targetWidth;
-      drawHeight = targetWidth / sourceAspect;
-      drawX = 0;
-      drawY = (targetHeight - drawHeight) / 2;
+    if (sourceAspect > innerAspect) {
+      drawWidth = innerWidth;
+      drawHeight = innerWidth / sourceAspect;
+      drawX = safeMarginX;
+      drawY = safeMarginY + (innerHeight - drawHeight) / 2;
     } else {
-      drawHeight = targetHeight;
-      drawWidth = targetHeight * sourceAspect;
-      drawX = (targetWidth - drawWidth) / 2;
-      drawY = 0;
+      drawHeight = innerHeight;
+      drawWidth = innerHeight * sourceAspect;
+      drawX = safeMarginX + (innerWidth - drawWidth) / 2;
+      drawY = safeMarginY;
     }
     ctx.drawImage(sourceCanvas, drawX, drawY, drawWidth, drawHeight);
     return targetCanvas;
