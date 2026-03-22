@@ -419,41 +419,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
   };
 
   const resizeCanvasToFeed = (sourceCanvas: HTMLCanvasElement): HTMLCanvasElement => {
-    const targetWidth = 1080;
-    const targetHeight = 1350;
-    const safeMarginPercent = 0.08;
-    const safeMarginX = Math.floor(targetWidth * safeMarginPercent);
-    const safeMarginY = Math.floor(targetHeight * safeMarginPercent);
-    const targetCanvas = document.createElement('canvas');
-    targetCanvas.width = targetWidth;
-    targetCanvas.height = targetHeight;
-    const ctx = targetCanvas.getContext('2d');
-    if (!ctx) return sourceCanvas;
-    ctx.fillStyle = '#000000';
-    ctx.fillRect(0, 0, targetWidth, targetHeight);
-    const sourceWidth = sourceCanvas.width;
-    const sourceHeight = sourceCanvas.height;
-    const sourceAspect = sourceWidth / sourceHeight;
-    const innerWidth = targetWidth - (safeMarginX * 2);
-    const innerHeight = targetHeight - (safeMarginY * 2);
-    const innerAspect = innerWidth / innerHeight;
-    let drawWidth: number;
-    let drawHeight: number;
-    let drawX: number;
-    let drawY: number;
-    if (sourceAspect > innerAspect) {
-      drawWidth = innerWidth;
-      drawHeight = innerWidth / sourceAspect;
-      drawX = safeMarginX;
-      drawY = safeMarginY + (innerHeight - drawHeight) / 2;
-    } else {
-      drawHeight = innerHeight;
-      drawWidth = innerHeight * sourceAspect;
-      drawX = safeMarginX + (innerWidth - drawWidth) / 2;
-      drawY = safeMarginY;
-    }
-    ctx.drawImage(sourceCanvas, drawX, drawY, drawWidth, drawHeight);
-    return targetCanvas;
+    return sourceCanvas;
   };
 
   const downloadSingleImage = async (filename: string) => {
@@ -483,11 +449,9 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
         if (hadClass) cardRef.current.classList.add('rounded-xl');
         cardRef.current.style.borderRadius = originalRadius;
 
-        const finalCanvas = resizeCanvasToFeed(canvas);
-
         const link = document.createElement('a');
         link.download = filename;
-        link.href = finalCanvas.toDataURL('image/png');
+        link.href = canvas.toDataURL('image/png');
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -520,9 +484,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             if (hadClass) cardElement.classList.add('rounded-xl');
             cardElement.style.borderRadius = originalRadius;
 
-            const finalCanvas = resizeCanvasToFeed(canvas);
-
-            finalCanvas.toBlob((blob) => {
+            canvas.toBlob((blob) => {
                 if (blob) {
                     resolve(blob);
                 } else {
@@ -647,11 +609,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
 
   const getLogoPositionClass = (card: GeneratedContent) => {
     switch(card.logoPosition) {
-      case 'top-left': return 'top-4 left-4';
-      case 'top-right': return 'top-4 right-4';
-      case 'bottom-left': return 'bottom-4 left-4';
-      case 'bottom-right': return 'bottom-4 right-4';
-      default: return 'top-4 left-4';
+      case 'top-left': return 'top-6 left-6';
+      case 'top-right': return 'top-6 right-6';
+      case 'bottom-left': return 'bottom-6 left-6';
+      case 'bottom-right': return 'bottom-6 right-6';
+      default: return 'top-6 left-6';
     }
   };
 
@@ -702,11 +664,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
 
     const textPositionClass = (() => {
       switch(card.textPosition) {
-        case 'top': return 'top-8 pt-12 items-center justify-start';
+        case 'top': return 'top-10 pt-14 px-8 items-center justify-start';
         case 'center': return 'top-0 h-full items-center justify-center';
-        case 'bottom': return 'bottom-0 pb-16 items-center justify-end';
-        case 'split': return 'inset-0 flex flex-col justify-between py-12';
-        default: return 'bottom-0 pb-16 items-center justify-end';
+        case 'bottom': return 'bottom-0 pb-16 px-8 items-center justify-end';
+        case 'split': return 'inset-0 flex flex-col justify-between py-14 px-8';
+        default: return 'bottom-0 pb-16 px-8 items-center justify-end';
       }
     })();
 
@@ -1900,8 +1862,8 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
               className="w-full max-w-full min-w-0 rounded-xl overflow-hidden shadow-2xl bg-slate-900 group"
               style={{ 
                 position: 'relative',
-                // 1:1 square format (100%) for testing
-                paddingBottom: '100%',
+                // 4:5 aspect ratio for Instagram Feed
+                paddingBottom: '125%',
                 height: 0,
               }}
               onTouchStart={onTouchStart}
