@@ -13,8 +13,8 @@ O **InstaCard Generator** é uma aplicação web Full-Stack projetada para Peque
 - **Fontes:** Google Fonts (Inter, Anton, Bebas Neue, Montserrat, etc.)
 
 ### Inteligência Artificial (xAI/Grok)
-- **Geração de Texto:** Modelo `grok-3` via API `/v1/chat/completions`
-- **Geração de Imagens:** Modelo `grok-2-image-1212` (baseado em FLUX.1) via API `/v1/images/generations`
+- **Geração de Texto:** Modelo `grok-4-1-fast-reasoning` via API `/v1/chat/completions`
+- **Geração de Imagens:** Modelo `grok-imagine-image` via API `/v1/images/generations`
 - **Formato de Imagem:** Base64 (evita problemas de CORS)
 
 ### Backend (Vercel Serverless Functions)
@@ -32,8 +32,8 @@ O **InstaCard Generator** é uma aplicação web Full-Stack projetada para Peque
 ```
 /
 ├── api/                     # Vercel Serverless Functions
-│   ├── generate-text.js     # Proxy para API de texto (Grok 3)
-│   ├── generate-image.js    # Proxy para API de imagens (Grok 2 Image)
+│   ├── generate-text.js     # Proxy para API de texto (grok-4-1-fast-reasoning)
+│   ├── generate-image.js    # Proxy para API de imagens (grok-imagine-image)
 │   └── chat.js              # API de chat auxiliar
 ├── components/              # Componentes React da UI
 │   ├── Generator.tsx        # Núcleo da aplicação: controla o fluxo de geração e preview
@@ -79,8 +79,8 @@ O app persiste um objeto `BusinessProfile` contendo:
 
 ### C. Geração de Carrosséis
 O sistema suporta a criação de carrosséis de múltiplos slides.
-- Gera um roteiro JSON estruturado via `grok-3`.
-- Gera múltiplas imagens em paralelo via `grok-2-image-1212`.
+- Gera um roteiro JSON estruturado via `grok-4-1-fast-reasoning`.
+- Gera múltiplas imagens em paralelo via `grok-imagine-image`.
 - Permite download em lote (ZIP).
 
 ### D. Customização Visual
@@ -136,15 +136,15 @@ Frontend → Vercel Serverless Function → xAI API
 ```
 
 ### Funções Principais
-- **`generateCardText`:** Chama `/api/generate-text` → Grok 3 → Retorna JSON com manchetes, legendas, hashtags e prompt de imagem.
-- **`generateCardImage`:** Chama `/api/generate-image` → Grok 2 Image → Retorna imagem em base64.
+- **`generateCardText`:** Chama `/api/generate-text` → `grok-4-1-fast-reasoning` → Retorna JSON com manchetes, legendas, hashtags e prompt de imagem.
+- **`generateCardImage`:** Chama `/api/generate-image` → `grok-imagine-image` → Retorna imagem em base64.
 - **`generateCards`:** Orquestrador que decide se gera um card único ou um carrossel.
 
 ### Modelos Utilizados
 | Função | Modelo | Endpoint |
 |--------|--------|----------|
-| Texto | `grok-3` | `/v1/chat/completions` |
-| Imagem | `grok-2-image-1212` | `/v1/images/generations` |
+| Texto | `grok-4-1-fast-reasoning` | `/v1/chat/completions` |
+| Imagem | `grok-imagine-image` | `/v1/images/generations` |
 
 ## 6. Configuração de Ambiente
 
@@ -162,7 +162,7 @@ Frontend → Vercel Serverless Function → xAI API
 
 ### Obter API Key
 - Acesse: https://console.x.ai/
-- Crie uma API Key com acesso aos modelos `grok-3` e `grok-2-image-1212`
+- Crie uma API Key com acesso aos modelos `grok-4-1-fast-reasoning` e `grok-imagine-image`
 
 ## 7. Dados e Persistência
 
@@ -216,8 +216,8 @@ npm run preview
 2. Vá para `api/generate-image.js` e altere o modelo de imagem.
 
 ### Modelos Disponíveis na xAI
-- **Texto:** `grok-3`, `grok-3-mini`, `grok-2-1212`
-- **Imagem:** `grok-2-image-1212`
+- **Texto:** `grok-4-1-fast-reasoning`, `grok-3`, `grok-3-mini`
+- **Imagem:** `grok-imagine-image`, `grok-2-image-1212`
 
 ## 10. Problemas Conhecidos / Melhorias Futuras
 
@@ -228,6 +228,12 @@ npm run preview
 - **Otimização de Imagens:** Comprimir imagens base64 para reduzir payload.
 
 ## 11. Changelog
+
+### v1.5.0 (Março 2026)
+- **Atualização de modelos de IA:** Migração para modelos mais recentes da xAI
+- **Texto/Legenda:** Novo modelo `grok-4-1-fast-reasoning` via `/v1/chat/completions`
+- **Imagens:** Novo modelo `grok-imagine-image` via `/v1/images/generations`
+- Endpoint unificado: todas as APIs agora usam `api.x.ai`
 
 ### v1.4.0 (Fevereiro 2026)
 - **Posicionamento Split:** Novo modo de posicionamento em que o título fica em cima e o subtítulo e o CTA embaixo (quarto botão na barra de posição, ícone de setas vertical).
