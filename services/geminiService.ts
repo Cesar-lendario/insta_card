@@ -1,15 +1,15 @@
 import { BusinessProfile, GeneratedContent, CardFormat, TextStyleId } from "../types";
 
 /**
- * Chama a API de texto - usa OpenAI API (mais rápido e barato)
+ * Chama a API de texto - usa xAI/Grok API (grok-4-1-fast-reasoning)
  */
 const callGrokAPI = async (systemPrompt: string, userPrompt: string): Promise<string> => {
   // @ts-ignore - Vite define
-  const apiKey = typeof process !== 'undefined' && process.env?.OPENAI_API_KEY;
+  const apiKey = typeof process !== 'undefined' && process.env?.XAI_API_KEY;
   
   // Se temos a API key no cliente (dev mode), chamar diretamente
   if (apiKey) {
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    const response = await fetch("https://api.x.ai/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -20,7 +20,7 @@ const callGrokAPI = async (systemPrompt: string, userPrompt: string): Promise<st
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt }
         ],
-        model: "gpt-4o-mini",
+        model: "grok-4-1-fast-reasoning",
         stream: false,
         temperature: 0.7
       })
@@ -28,7 +28,7 @@ const callGrokAPI = async (systemPrompt: string, userPrompt: string): Promise<st
 
     if (!response.ok) {
       const errorText = await response.text();
-      throw new Error(`OpenAI API Error: ${response.status} - ${errorText}`);
+      throw new Error(`xAI API Error: ${response.status} - ${errorText}`);
     }
 
     const data = await response.json();
@@ -55,20 +55,17 @@ const callGrokAPI = async (systemPrompt: string, userPrompt: string): Promise<st
 
 /**
  * Chama a API de imagens - usa API direta em dev, serverless em produção
- * Usa xAI Grok Image API (grok-2-image-1212)
+ * Usa xAI Grok Image API (grok-imagine-image)
  */
 const callImageAPI = async (prompt: string, format: CardFormat = 'feed'): Promise<string> => {
   // @ts-ignore - Vite define
   const apiKey = typeof process !== 'undefined' && process.env?.XAI_API_KEY;
   
-  // Mapear formato para aspect_ratio do Grok
-  // Grok suporta: 1:1, 3:4, 4:3, 9:16, 16:9, 2:3, 3:2, etc.
-  // Instagram: 4:5 ≈ usar 3:4 (mais próximo), 9:16 ✅
   const aspectRatio = format === 'story' ? '9:16' : '3:4';
 
   // Se temos a API key no cliente (dev mode), chamar diretamente
   if (apiKey) {
-    const response = await fetch("https://api.x.ai/v1/images/generations", {
+    const response = await fetch("https://api.x.ai/v1/image/generations", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
