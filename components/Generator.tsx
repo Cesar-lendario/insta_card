@@ -418,6 +418,39 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
     }
   };
 
+  const resizeCanvasToFeed = (sourceCanvas: HTMLCanvasElement): HTMLCanvasElement => {
+    const targetWidth = 1080;
+    const targetHeight = 1350;
+    const targetCanvas = document.createElement('canvas');
+    targetCanvas.width = targetWidth;
+    targetCanvas.height = targetHeight;
+    const ctx = targetCanvas.getContext('2d');
+    if (!ctx) return sourceCanvas;
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, targetWidth, targetHeight);
+    const sourceWidth = sourceCanvas.width;
+    const sourceHeight = sourceCanvas.height;
+    const sourceAspect = sourceWidth / sourceHeight;
+    const targetAspect = targetWidth / targetHeight;
+    let drawWidth: number;
+    let drawHeight: number;
+    let drawX: number;
+    let drawY: number;
+    if (sourceAspect > targetAspect) {
+      drawHeight = targetHeight;
+      drawWidth = targetHeight * sourceAspect;
+      drawX = (targetWidth - drawWidth) / 2;
+      drawY = 0;
+    } else {
+      drawWidth = targetWidth;
+      drawHeight = targetWidth / sourceAspect;
+      drawX = 0;
+      drawY = (targetHeight - drawHeight) / 2;
+    }
+    ctx.drawImage(sourceCanvas, drawX, drawY, drawWidth, drawHeight);
+    return targetCanvas;
+  };
+
   const downloadSingleImage = async (filename: string) => {
     if (!cardRef.current) return;
     try {
@@ -445,9 +478,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
         if (hadClass) cardRef.current.classList.add('rounded-xl');
         cardRef.current.style.borderRadius = originalRadius;
 
+        const finalCanvas = resizeCanvasToFeed(canvas);
+
         const link = document.createElement('a');
         link.download = filename;
-        link.href = canvas.toDataURL('image/png');
+        link.href = finalCanvas.toDataURL('image/png');
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -480,7 +515,9 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             if (hadClass) cardElement.classList.add('rounded-xl');
             cardElement.style.borderRadius = originalRadius;
 
-            canvas.toBlob((blob) => {
+            const finalCanvas = resizeCanvasToFeed(canvas);
+
+            finalCanvas.toBlob((blob) => {
                 if (blob) {
                     resolve(blob);
                 } else {
