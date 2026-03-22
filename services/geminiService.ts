@@ -73,7 +73,7 @@ const callImageAPI = async (prompt: string, format: CardFormat = 'feed'): Promis
         "Authorization": `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: "grok-2-image-1212",
+        model: "grok-imagine-image",
         prompt: prompt,
         n: 1,
         aspect_ratio: aspectRatio,
