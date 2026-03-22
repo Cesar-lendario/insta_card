@@ -1,15 +1,15 @@
 import { BusinessProfile, GeneratedContent, CardFormat, TextStyleId } from "../types";
 
 /**
- * Chama a API de texto - usa API direta em dev, serverless em produção
+ * Chama a API de texto - usa OpenAI API (mais rápido e barato)
  */
 const callGrokAPI = async (systemPrompt: string, userPrompt: string): Promise<string> => {
   // @ts-ignore - Vite define
-  const apiKey = typeof process !== 'undefined' && process.env?.XAI_API_KEY;
+  const apiKey = typeof process !== 'undefined' && process.env?.OPENAI_API_KEY;
   
   // Se temos a API key no cliente (dev mode), chamar diretamente
   if (apiKey) {
-    const response = await fetch("https://api.x.ai/v1/chat/completions", {
+    const response = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -20,7 +20,7 @@ const callGrokAPI = async (systemPrompt: string, userPrompt: string): Promise<st
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt }
         ],
-        model: "grok-3",
+        model: "gpt-4o-mini",
         stream: false,
         temperature: 0.7
       })
@@ -28,7 +28,7 @@ const callGrokAPI = async (systemPrompt: string, userPrompt: string): Promise<st
 
     if (!response.ok) {
       const errorText = await response.text();
-      throw new Error(`xAI API Error: ${response.status} - ${errorText}`);
+      throw new Error(`OpenAI API Error: ${response.status} - ${errorText}`);
     }
 
     const data = await response.json();

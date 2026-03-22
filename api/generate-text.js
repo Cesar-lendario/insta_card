@@ -17,16 +17,16 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
-  const apiKey = process.env.XAI_API_KEY;
+  const apiKey = process.env.OPENAI_API_KEY;
 
   if (!apiKey) {
-    return res.status(500).json({ error: 'XAI_API_KEY not configured on server' });
+    return res.status(500).json({ error: 'OPENAI_API_KEY not configured on server' });
   }
 
   try {
     const { systemPrompt, userPrompt } = req.body;
 
-    const response = await fetch("https://api.x.ai/v1/chat/completions", {
+    const response = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -37,7 +37,7 @@ export default async function handler(req, res) {
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt }
         ],
-        model: "grok-3",
+        model: "gpt-4o-mini",
         stream: false,
         temperature: 0.7
       })
@@ -45,7 +45,7 @@ export default async function handler(req, res) {
 
     if (!response.ok) {
       const errorText = await response.text();
-      throw new Error(`xAI API Error: ${response.status} - ${errorText}`);
+      throw new Error(`OpenAI API Error: ${response.status} - ${errorText}`);
     }
 
     const data = await response.json();
