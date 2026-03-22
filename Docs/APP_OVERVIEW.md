@@ -16,7 +16,8 @@ O **InstaCard Generator** é uma aplicação web Full-Stack projetada para Peque
 - **Geração de Texto:** Modelo `gpt-4o-mini` via API `/v1/chat/completions`
 - **Geração de Imagens:** Modelo `dall-e-3` via API `/v1/images/generations`
 - **Formato de Imagem:** Base64 (evita problemas de CORS)
-- **Formatos suportados:** 4:5 (Feed Instagram nativo), 9:16 (Stories/Reels)
+- **Formatos suportados pela API:** 1:1 (1024x1024), 9:16 (1024x1792), 16:9 (1792x1024)
+- **Nota:** DALL-E 3 não suporta 4:5 nativamente. O app utiliza 1:1 para testes.
 
 ### Backend (Vercel Serverless Functions)
 - **`/api/generate-text.js`:** Proxy para API de texto da OpenAI (evita CORS)
@@ -145,7 +146,7 @@ Frontend → Vercel Serverless Function → OpenAI API
 | Função | Modelo | Endpoint | Formato |
 |--------|--------|----------|---------|
 | Texto | `gpt-4o-mini` | `/v1/chat/completions` | - |
-| Imagem | `dall-e-3` | `/v1/images/generations` | 4:5 (1024x1280), 9:16 (1024x1792) |
+| Imagem | `dall-e-3` | `/v1/images/generations` | 1:1 (1024x1024), 9:16 (1024x1792), 16:9 (1792x1024) |
 
 ## 6. Configuração de Ambiente
 
@@ -224,19 +225,22 @@ npm run preview
 
 - ✅ ~~Proxy de Imagens (CORS)~~ - Resolvido usando base64
 - ✅ ~~Migração para Vercel~~ - Concluída
-- ✅ ~~Suporte nativo ao formato 4:5 do Instagram~~ - Resolvido com DALL-E 3
+- ⚠️ **Formato 4:5:** DALL-E 3 não suporta 4:5 nativamente. Usando 1:1 para testes.
 - **Autenticação Real:** Implementar Firebase Auth ou Supabase.
 - **Histórico Persistente:** Mover o histórico do LocalStorage para um banco de dados.
 - **Otimização de Imagens:** Comprimir imagens base64 para reduzir payload.
 
 ## 11. Changelog
 
+### v1.6.1 (Março 2026)
+- **Teste com formato 1:1:** DALL-E 3 não suporta 4:5 nativamente
+- **Formato atual:** 1:1 (1024x1024) para testes de qualidade
+- Layout simplificado sem constraints de container
+
 ### v1.6.0 (Março 2026)
 - **Migração de xAI/Grok para OpenAI:** Atualização completa da API
 - **Texto/Legenda:** Novo modelo `gpt-4o-mini` via `/v1/chat/completions`
 - **Imagens:** Novo modelo `dall-e-3` via `/v1/images/generations`
-- **Formato 4:5 nativo:** DALL-E 3 suporta o formato oficial do Instagram Feed (1024x1280)
-- **Formato 9:16:** Stories e Reels (1024x1792)
 - Endpoint unificado: todas as APIs agora usam `api.openai.com`
 
 ### v1.5.0 (Março 2026)
