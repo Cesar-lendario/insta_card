@@ -12,14 +12,15 @@ O **InstaCard Generator** é uma aplicação web Full-Stack projetada para Peque
 - **Ícones:** Lucide React
 - **Fontes:** Google Fonts (Inter, Anton, Bebas Neue, Montserrat, etc.)
 
-### Inteligência Artificial (xAI/Grok)
-- **Geração de Texto:** Modelo `grok-4-1-fast-reasoning` via API `/v1/chat/completions`
-- **Geração de Imagens:** Modelo `grok-imagine-image` via API `/v1/images/generations`
+### Inteligência Artificial (OpenAI)
+- **Geração de Texto:** Modelo `gpt-4o-mini` via API `/v1/chat/completions`
+- **Geração de Imagens:** Modelo `dall-e-3` via API `/v1/images/generations`
 - **Formato de Imagem:** Base64 (evita problemas de CORS)
+- **Formatos suportados:** 4:5 (Feed Instagram nativo), 9:16 (Stories/Reels)
 
 ### Backend (Vercel Serverless Functions)
-- **`/api/generate-text.js`:** Proxy para API de texto do Grok (evita CORS)
-- **`/api/generate-image.js`:** Proxy para API de imagens do Grok (retorna base64)
+- **`/api/generate-text.js`:** Proxy para API de texto da OpenAI (evita CORS)
+- **`/api/generate-image.js`:** Proxy para API de imagens da OpenAI (retorna base64)
 
 ### Utilitários
 - **Captura de Tela:** `html2canvas` (para converter os componentes DOM em imagens para download)
@@ -32,8 +33,8 @@ O **InstaCard Generator** é uma aplicação web Full-Stack projetada para Peque
 ```
 /
 ├── api/                     # Vercel Serverless Functions
-│   ├── generate-text.js     # Proxy para API de texto (grok-4-1-fast-reasoning)
-│   ├── generate-image.js    # Proxy para API de imagens (grok-imagine-image)
+│   ├── generate-text.js     # Proxy para API de texto (gpt-4o-mini)
+│   ├── generate-image.js    # Proxy para API de imagens (dall-e-3)
 │   └── chat.js              # API de chat auxiliar
 ├── components/              # Componentes React da UI
 │   ├── Generator.tsx        # Núcleo da aplicação: controla o fluxo de geração e preview
@@ -79,8 +80,8 @@ O app persiste um objeto `BusinessProfile` contendo:
 
 ### C. Geração de Carrosséis
 O sistema suporta a criação de carrosséis de múltiplos slides.
-- Gera um roteiro JSON estruturado via `grok-4-1-fast-reasoning`.
-- Gera múltiplas imagens em paralelo via `grok-imagine-image`.
+- Gera um roteiro JSON estruturado via `gpt-4o-mini`.
+- Gera múltiplas imagens em paralelo via `dall-e-3`.
 - Permite download em lote (ZIP).
 
 ### D. Customização Visual
@@ -122,13 +123,13 @@ O sistema permite adicionar um terceiro campo de texto chamado CTA:
   | Badge | Texto dentro do selo |
   | Sign | Botão colorido sólido |
 
-## 5. Integração com xAI/Grok API (`services/geminiService.ts`)
+## 5. Integração com OpenAI API (`services/geminiService.ts`)
 
 A lógica de IA está centralizada neste serviço, que se comunica via Vercel Serverless Functions para evitar problemas de CORS.
 
 ### Fluxo de Requisições
 ```
-Frontend → Vercel Serverless Function → xAI API
+Frontend → Vercel Serverless Function → OpenAI API
                     ↓
               Resposta processada
                     ↓
@@ -136,15 +137,15 @@ Frontend → Vercel Serverless Function → xAI API
 ```
 
 ### Funções Principais
-- **`generateCardText`:** Chama `/api/generate-text` → `grok-4-1-fast-reasoning` → Retorna JSON com manchetes, legendas, hashtags e prompt de imagem.
-- **`generateCardImage`:** Chama `/api/generate-image` → `grok-imagine-image` → Retorna imagem em base64.
+- **`generateCardText`:** Chama `/api/generate-text` → `gpt-4o-mini` → Retorna JSON com manchetes, legendas, hashtags e prompt de imagem.
+- **`generateCardImage`:** Chama `/api/generate-image` → `dall-e-3` → Retorna imagem em base64.
 - **`generateCards`:** Orquestrador que decide se gera um card único ou um carrossel.
 
 ### Modelos Utilizados
-| Função | Modelo | Endpoint |
-|--------|--------|----------|
-| Texto | `grok-4-1-fast-reasoning` | `/v1/chat/completions` |
-| Imagem | `grok-imagine-image` | `/v1/images/generations` |
+| Função | Modelo | Endpoint | Formato |
+|--------|--------|----------|---------|
+| Texto | `gpt-4o-mini` | `/v1/chat/completions` | - |
+| Imagem | `dall-e-3` | `/v1/images/generations` | 4:5 (1024x1280), 9:16 (1024x1792) |
 
 ## 6. Configuração de Ambiente
 
@@ -152,17 +153,17 @@ Frontend → Vercel Serverless Function → xAI API
 
 | Variável | Descrição | Obrigatória |
 |----------|-----------|-------------|
-| `XAI_API_KEY` | Chave da API xAI/Grok | ✅ Sim |
+| `OPENAI_API_KEY` | Chave da API OpenAI | ✅ Sim |
 
 ### Como Configurar na Vercel
 1. Acesse o dashboard do projeto na Vercel
 2. Vá em **Settings** → **Environment Variables**
-3. Adicione `XAI_API_KEY` com sua chave da xAI
+3. Adicione `OPENAI_API_KEY` com sua chave da OpenAI
 4. Faça redeploy
 
 ### Obter API Key
-- Acesse: https://console.x.ai/
-- Crie uma API Key com acesso aos modelos `grok-4-1-fast-reasoning` e `grok-imagine-image`
+- Acesse: https://platform.openai.com/api-keys
+- Crie uma API Key com acesso aos modelos `gpt-4o-mini` e `dall-e-3`
 
 ## 7. Dados e Persistência
 
@@ -185,7 +186,7 @@ Atualmente, o aplicativo opera sem um banco de dados backend tradicional. A pers
 
 2. **Via Dashboard:**
    - Importe o repositório do GitHub
-   - Configure a variável `XAI_API_KEY`
+   - Configure a variável `OPENAI_API_KEY`
    - Deploy automático!
 
 ### Build Local
@@ -215,19 +216,28 @@ npm run preview
 1. Vá para `api/generate-text.js` e altere o modelo de texto.
 2. Vá para `api/generate-image.js` e altere o modelo de imagem.
 
-### Modelos Disponíveis na xAI
-- **Texto:** `grok-4-1-fast-reasoning`, `grok-3`, `grok-3-mini`
-- **Imagem:** `grok-imagine-image`, `grok-2-image-1212`
+### Modelos Disponíveis na OpenAI
+- **Texto:** `gpt-4o`, `gpt-4o-mini`, `gpt-4-turbo`, `gpt-3.5-turbo`
+- **Imagem:** `dall-e-3`, `dall-e-2`
 
 ## 10. Problemas Conhecidos / Melhorias Futuras
 
 - ✅ ~~Proxy de Imagens (CORS)~~ - Resolvido usando base64
 - ✅ ~~Migração para Vercel~~ - Concluída
+- ✅ ~~Suporte nativo ao formato 4:5 do Instagram~~ - Resolvido com DALL-E 3
 - **Autenticação Real:** Implementar Firebase Auth ou Supabase.
 - **Histórico Persistente:** Mover o histórico do LocalStorage para um banco de dados.
 - **Otimização de Imagens:** Comprimir imagens base64 para reduzir payload.
 
 ## 11. Changelog
+
+### v1.6.0 (Março 2026)
+- **Migração de xAI/Grok para OpenAI:** Atualização completa da API
+- **Texto/Legenda:** Novo modelo `gpt-4o-mini` via `/v1/chat/completions`
+- **Imagens:** Novo modelo `dall-e-3` via `/v1/images/generations`
+- **Formato 4:5 nativo:** DALL-E 3 suporta o formato oficial do Instagram Feed (1024x1280)
+- **Formato 9:16:** Stories e Reels (1024x1792)
+- Endpoint unificado: todas as APIs agora usam `api.openai.com`
 
 ### v1.5.0 (Março 2026)
 - **Atualização de modelos de IA:** Migração para modelos mais recentes da xAI
