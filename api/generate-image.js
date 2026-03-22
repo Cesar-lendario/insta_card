@@ -16,38 +16,38 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
-  const apiKey = process.env.XAI_API_KEY;
+  const apiKey = process.env.OPENAI_API_KEY;
 
   if (!apiKey) {
-    return res.status(500).json({ error: 'XAI_API_KEY not configured on server' });
+    return res.status(500).json({ error: 'OPENAI_API_KEY not configured on server' });
   }
 
   try {
     const { prompt, format = 'feed' } = req.body;
 
-    // Feed Instagram: 4:5 ideal. Grok suporta 3:4 (mais próximo disponível).
-    // Story/Reel: 9:16 nativo.
-    const aspectRatio = format === 'story' ? '9:16' : '3:4';
+    // OpenAI DALL-E 3 supports 4:5 natively (1024x1280 for feed)
+    // Story/Reel: 9:16 (1024x1792)
+    const imageSize = format === 'story' ? '1024x1792' : '1024x1280';
 
-    const response = await fetch("https://api.x.ai/v1/images/generations", {
+    const response = await fetch("https://api.openai.com/v1/images/generations", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: "grok-imagine-image",
+        model: "dall-e-3",
         prompt: prompt,
         n: 1,
-        aspect_ratio: aspectRatio,
+        size: imageSize,
         response_format: "b64_json"
       })
     });
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error("Grok Image API Error:", errorText);
-      throw new Error(`Grok Image API Error: ${response.status} - ${errorText}`);
+      console.error("OpenAI Image API Error:", errorText);
+      throw new Error(`OpenAI Image API Error: ${response.status} - ${errorText}`);
     }
 
     const data = await response.json();

@@ -1,15 +1,11 @@
 import { BusinessProfile, GeneratedContent, CardFormat, TextStyleId } from "../types";
 
-/**
- * Chama a API de texto - usa xAI/Grok API (grok-4-1-fast-reasoning)
- */
-const callGrokAPI = async (systemPrompt: string, userPrompt: string): Promise<string> => {
+const callOpenAIAPI = async (systemPrompt: string, userPrompt: string): Promise<string> => {
   // @ts-ignore - Vite define
-  const apiKey = typeof process !== 'undefined' && process.env?.XAI_API_KEY;
+  const apiKey = typeof process !== 'undefined' && process.env?.OPENAI_API_KEY;
   
-  // Se temos a API key no cliente (dev mode), chamar diretamente
   if (apiKey) {
-    const response = await fetch("https://api.x.ai/v1/chat/completions", {
+    const response = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -20,7 +16,7 @@ const callGrokAPI = async (systemPrompt: string, userPrompt: string): Promise<st
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt }
         ],
-        model: "grok-4-1-fast-reasoning",
+        model: "gpt-4o-mini",
         stream: false,
         temperature: 0.7
       })
@@ -28,7 +24,7 @@ const callGrokAPI = async (systemPrompt: string, userPrompt: string): Promise<st
 
     if (!response.ok) {
       const errorText = await response.text();
-      throw new Error(`xAI API Error: ${response.status} - ${errorText}`);
+      throw new Error(`OpenAI API Error: ${response.status} - ${errorText}`);
     }
 
     const data = await response.json();
@@ -53,38 +49,33 @@ const callGrokAPI = async (systemPrompt: string, userPrompt: string): Promise<st
   return data.content || "";
 };
 
-/**
- * Chama a API de imagens - usa API direta em dev, serverless em produção
- * Usa xAI Grok Image API (grok-imagine-image)
- */
 const callImageAPI = async (prompt: string, format: CardFormat = 'feed'): Promise<string> => {
   // @ts-ignore - Vite define
-  const apiKey = typeof process !== 'undefined' && process.env?.XAI_API_KEY;
+  const apiKey = typeof process !== 'undefined' && process.env?.OPENAI_API_KEY;
   
-  // Feed Instagram: 4:5 ideal. Grok suporta 3:4 (mais próximo disponível na API).
-  // O container do preview no frontend já exibe em 4:5 real (125% paddingBottom).
-  const aspectRatio = format === 'story' ? '9:16' : '3:4';
+  // OpenAI DALL-E 3 supports 4:5 natively (1024x1280 for feed)
+  // Story: 9:16 (1024x1792)
+  const imageSize = format === 'story' ? '1024x1792' : '1024x1280';
 
-  // Se temos a API key no cliente (dev mode), chamar diretamente
   if (apiKey) {
-    const response = await fetch("https://api.x.ai/v1/images/generations", {
+    const response = await fetch("https://api.openai.com/v1/images/generations", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: "grok-imagine-image",
+        model: "dall-e-3",
         prompt: prompt,
         n: 1,
-        aspect_ratio: aspectRatio,
+        size: imageSize,
         response_format: "b64_json"
       })
     });
 
     if (!response.ok) {
       const errorText = await response.text();
-      throw new Error(`Grok Image API Error: ${response.status} - ${errorText}`);
+      throw new Error(`OpenAI Image API Error: ${response.status} - ${errorText}`);
     }
 
     const data = await response.json();
@@ -110,9 +101,8 @@ const callImageAPI = async (prompt: string, format: CardFormat = 'feed'): Promis
       const errorData = await response.json();
       if (errorData?.error) errorMsg = errorData.error;
     } catch {
-      // Resposta não é JSON (ex: 404 do SPA)
       if (response.status === 404) {
-        errorMsg = "API de imagens indisponível. Execute com 'vercel dev' ou configure XAI_API_KEY no .env para desenvolvimento.";
+        errorMsg = "API de imagens indisponível. Execute com 'vercel dev' ou configure OPENAI_API_KEY no .env para desenvolvimento.";
       }
     }
     throw new Error(errorMsg);
@@ -159,7 +149,7 @@ const getCaptionToneGuide = (tone: string): string => {
 };
 
 /**
- * Gera o texto do card (Legenda, Hashtags, Títulos) usando a API do Grok.
+ * Gera o texto do card (Legenda, Hashtags, Títulos) usando a API da OpenAI.
  */
 export const generateCardText = async (
   profile: BusinessProfile,
@@ -222,7 +212,7 @@ ${variationInstruction}
 
 Gere o conteúdo em JSON agora.`;
 
-    const responseText = await callGrokAPI(systemPrompt, userPrompt);
+    const responseText = await callOpenAIAPI(systemPrompt, userPrompt);
     
     // Limpar a resposta de possíveis marcadores markdown
     let jsonStr = responseText.trim();
@@ -244,13 +234,13 @@ Gere o conteúdo em JSON agora.`;
     };
 
   } catch (error) {
-    console.error("Erro ao gerar texto com Grok:", error);
-    throw error; // Propaga para o usuário ver a mensagem (ex: XAI_API_KEY não configurada)
+    console.error("Erro ao gerar texto com OpenAI:", error);
+    throw error;
   }
 };
 
 /**
- * Gera uma imagem usando a API de Imagens da xAI (grok-2-image-1212)
+ * Gera uma imagem usando a API de Imagens da OpenAI (DALL-E 3)
  */
 export const generateCardImage = async (
   profile: BusinessProfile,
@@ -288,19 +278,19 @@ export const generateCardImage = async (
       finalPrompt = `Professional photorealistic scene of ${topic}, ${profile.industry || 'business'} context, ${atmosphere}, ${qualitySuffix}`;
     }
 
-    // Chamar a API de Imagens xAI via Vercel
+    // Chamar a API de Imagens da OpenAI
     const imageUrl = await callImageAPI(finalPrompt, format);
     return imageUrl;
 
   } catch (error: any) {
-    console.error("Erro ao gerar imagem (Grok):", error);
-    throw error; // Propaga o erro para o usuário ver a mensagem
+    console.error("Erro ao gerar imagem (OpenAI):", error);
+    throw error;
   }
 };
 
 
 /**
- * Gera um roteiro para carrossel usando a API do Grok.
+ * Gera um roteiro para carrossel usando a API da OpenAI.
  */
 const generateCarouselScript = async (
   profile: BusinessProfile,
@@ -350,7 +340,7 @@ Número de Slides: ${slidesCount}
 Gere o roteiro JSON agora.`;
 
   try {
-    const responseText = await callGrokAPI(systemPrompt, userPrompt);
+    const responseText = await callOpenAIAPI(systemPrompt, userPrompt);
 
     // Limpar a resposta de possíveis marcadores markdown
     let jsonStr = responseText.trim();
@@ -367,7 +357,7 @@ Gere o roteiro JSON agora.`;
 
     return JSON.parse(jsonStr);
   } catch (error) {
-    console.error("Erro ao gerar roteiro com Grok:", error);
+    console.error("Erro ao gerar roteiro com OpenAI:", error);
     return {
       main_caption: "Confira este carrossel incrível!",
       hashtags: ["#conteudo", "#dicas", "#instagram", "#marketing", "#negocios"],
