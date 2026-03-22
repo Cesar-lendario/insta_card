@@ -62,7 +62,9 @@ const callImageAPI = async (prompt: string, format: CardFormat = 'feed'): Promis
   const apiKey = typeof process !== 'undefined' && process.env?.XAI_API_KEY;
   
   // Mapear formato para aspect_ratio do Grok
-  const aspectRatio = format === 'story' ? '9:16' : '4:5';
+  // Grok suporta: 1:1, 3:4, 4:3, 9:16, 16:9, 2:3, 3:2, etc.
+  // Instagram: 4:5 ≈ usar 3:4 (mais próximo), 9:16 ✅
+  const aspectRatio = format === 'story' ? '9:16' : '3:4';
 
   // Se temos a API key no cliente (dev mode), chamar diretamente
   if (apiKey) {

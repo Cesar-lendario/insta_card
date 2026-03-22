@@ -27,7 +27,9 @@ export default async function handler(req, res) {
     const { prompt, format = 'feed' } = req.body;
 
     // Mapear formato para aspect_ratio do Grok
-    const aspectRatio = format === 'story' ? '9:16' : '4:5';
+    // Grok suporta: 1:1, 3:4, 4:3, 9:16, 16:9, 2:3, 3:2, etc.
+    // Instagram: 4:5 ≈ usar 3:4 (mais próximo), 9:16 ✅
+    const aspectRatio = format === 'story' ? '9:16' : '3:4';
 
     // xAI Grok Image API
     const response = await fetch("https://api.x.ai/v1/images/generations", {
