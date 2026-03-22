@@ -426,26 +426,28 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
     targetCanvas.height = targetHeight;
     const ctx = targetCanvas.getContext('2d');
     if (!ctx) return sourceCanvas;
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, targetWidth, targetHeight);
     const sourceWidth = sourceCanvas.width;
     const sourceHeight = sourceCanvas.height;
     const sourceAspect = sourceWidth / sourceHeight;
     const targetAspect = targetWidth / targetHeight;
-    let sourceX: number;
-    let sourceY: number;
-    let sourceDrawWidth: number;
-    let sourceDrawHeight: number;
+    let drawWidth: number;
+    let drawHeight: number;
+    let drawX: number;
+    let drawY: number;
     if (sourceAspect > targetAspect) {
-      sourceDrawHeight = sourceHeight;
-      sourceDrawWidth = sourceHeight * targetAspect;
-      sourceX = (sourceWidth - sourceDrawWidth) / 2;
-      sourceY = 0;
+      drawWidth = targetWidth;
+      drawHeight = targetWidth / sourceAspect;
+      drawX = 0;
+      drawY = (targetHeight - drawHeight) / 2;
     } else {
-      sourceDrawWidth = sourceWidth;
-      sourceDrawHeight = sourceWidth / targetAspect;
-      sourceX = 0;
-      sourceY = (sourceHeight - sourceDrawHeight) / 2;
+      drawHeight = targetHeight;
+      drawWidth = targetHeight * sourceAspect;
+      drawX = (targetWidth - drawWidth) / 2;
+      drawY = 0;
     }
-    ctx.drawImage(sourceCanvas, sourceX, sourceY, sourceDrawWidth, sourceDrawHeight, 0, 0, targetWidth, targetHeight);
+    ctx.drawImage(sourceCanvas, drawX, drawY, drawWidth, drawHeight);
     return targetCanvas;
   };
 
