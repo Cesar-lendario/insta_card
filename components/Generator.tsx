@@ -419,7 +419,34 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
   };
 
   const resizeCanvasToFeed = (sourceCanvas: HTMLCanvasElement): HTMLCanvasElement => {
-    return sourceCanvas;
+    const targetWidth = 1080;
+    const targetHeight = 1350;
+    const targetCanvas = document.createElement('canvas');
+    targetCanvas.width = targetWidth;
+    targetCanvas.height = targetHeight;
+    const ctx = targetCanvas.getContext('2d');
+    if (!ctx) return sourceCanvas;
+    const sourceWidth = sourceCanvas.width;
+    const sourceHeight = sourceCanvas.height;
+    const sourceAspect = sourceWidth / sourceHeight;
+    const targetAspect = targetWidth / targetHeight;
+    let sx: number;
+    let sy: number;
+    let sw: number;
+    let sh: number;
+    if (sourceAspect > targetAspect) {
+      sh = sourceHeight;
+      sw = sourceHeight * targetAspect;
+      sx = (sourceWidth - sw) / 2;
+      sy = 0;
+    } else {
+      sw = sourceWidth;
+      sh = sourceWidth / targetAspect;
+      sx = 0;
+      sy = (sourceHeight - sh) / 2;
+    }
+    ctx.drawImage(sourceCanvas, sx, sy, sw, sh, 0, 0, targetWidth, targetHeight);
+    return targetCanvas;
   };
 
   const downloadSingleImage = async (filename: string) => {
@@ -449,9 +476,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
         if (hadClass) cardRef.current.classList.add('rounded-xl');
         cardRef.current.style.borderRadius = originalRadius;
 
+        const finalCanvas = resizeCanvasToFeed(canvas);
+
         const link = document.createElement('a');
         link.download = filename;
-        link.href = canvas.toDataURL('image/png');
+        link.href = finalCanvas.toDataURL('image/png');
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -609,11 +638,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
 
   const getLogoPositionClass = (card: GeneratedContent) => {
     switch(card.logoPosition) {
-      case 'top-left': return 'top-6 left-6';
-      case 'top-right': return 'top-6 right-6';
-      case 'bottom-left': return 'bottom-6 left-6';
-      case 'bottom-right': return 'bottom-6 right-6';
-      default: return 'top-6 left-6';
+      case 'top-left': return 'top-8 left-8';
+      case 'top-right': return 'top-8 right-8';
+      case 'bottom-left': return 'bottom-8 left-8';
+      case 'bottom-right': return 'bottom-8 right-8';
+      default: return 'top-8 left-8';
     }
   };
 
@@ -1862,8 +1891,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
               className="w-full max-w-full min-w-0 rounded-xl overflow-hidden shadow-2xl bg-slate-900 group"
               style={{ 
                 position: 'relative',
-                // 4:5 aspect ratio for Instagram Feed
-                paddingBottom: '125%',
+                paddingBottom: '100%',
                 height: 0,
               }}
               onTouchStart={onTouchStart}
