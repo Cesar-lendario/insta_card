@@ -14,10 +14,11 @@ O **InstaCard Generator** é uma aplicação web Full-Stack projetada para Peque
 
 ### Inteligência Artificial (OpenAI)
 - **Geração de Texto:** Modelo `gpt-4o-mini` via API `/v1/chat/completions`
-- **Geração de Imagens:** Modelo `dall-e-3` via API `/v1/images/generations`
+- **Geração de Imagens:** Modelo `dall-e-3` via API `/v1/images/generations` com qualidade HD
 - **Formato de Imagem:** Base64 (evita problemas de CORS)
 - **Formatos suportados pela API:** 1:1 (1024x1024), 9:16 (1024x1792), 16:9 (1792x1024)
 - **Nota:** DALL-E 3 não suporta 4:5 nativamente. O app utiliza 1:1 para testes.
+- **Prompts Fotorrealistas:** Sistema de geração de prompts otimizado para fotorrealismo com especificações técnicas de câmera, estilo RAW photo, iluminação cinematográfica e detalhes autênticos.
 
 ### Backend (Vercel Serverless Functions)
 - **`/api/generate-text.js`:** Proxy para API de texto da OpenAI (evita CORS)
@@ -143,10 +144,10 @@ Frontend → Vercel Serverless Function → OpenAI API
 - **`generateCards`:** Orquestrador que decide se gera um card único ou um carrossel.
 
 ### Modelos Utilizados
-| Função | Modelo | Endpoint | Formato |
-|--------|--------|----------|---------|
-| Texto | `gpt-4o-mini` | `/v1/chat/completions` | - |
-| Imagem | `dall-e-3` | `/v1/images/generations` | 1:1 (1024x1024), 9:16 (1024x1792), 16:9 (1792x1024) |
+| Função | Modelo | Endpoint | Formato | Qualidade |
+|--------|--------|----------|---------|-----------|
+| Texto | `gpt-4o-mini` | `/v1/chat/completions` | - | - |
+| Imagem | `dall-e-3` | `/v1/images/generations` | 1:1 (1024x1024), 9:16 (1024x1792), 16:9 (1792x1024) | HD |
 
 ## 6. Configuração de Ambiente
 
@@ -225,12 +226,54 @@ npm run preview
 
 - ✅ ~~Proxy de Imagens (CORS)~~ - Resolvido usando base64
 - ✅ ~~Migração para Vercel~~ - Concluída
+- ✅ ~~Qualidade HD para DALL-E 3~~ - Implementado com parâmetro `quality: "hd"`
+- ✅ ~~Prompts Fotorrealistas~~ - Sistema aprimorado com especificações técnicas
 - ⚠️ **Formato 4:5:** DALL-E 3 não suporta 4:5 nativamente. Usando 1:1 para testes.
 - **Autenticação Real:** Implementar Firebase Auth ou Supabase.
 - **Histórico Persistente:** Mover o histórico do LocalStorage para um banco de dados.
 - **Otimização de Imagens:** Comprimir imagens base64 para reduzir payload.
 
-## 11. Changelog
+## 11. Geração de Imagens Fotorrealistas
+
+O sistema de geração de imagens foi aprimorado para produzir resultados mais realistas e profissionais:
+
+### Especificações Técnicas de Câmera
+- **Shot Types:** close-up, medium shot, wide shot, establishing shot
+- **Lentes:** 35mm, 50mm, 85mm portrait
+- **Depth of Field:** shallow DOF com bokeh, deep focus
+- **Perspectivas:** eye level, low angle, high angle, bird's eye view
+
+### Estilos de Iluminação por Tom
+| Tom | Iluminação | Características |
+|-----|------------|-----------------|
+| Luxuoso | Golden hour, cinematic bokeh | Magazine cover, shallow DOF |
+| Minimalista | Soft diffused, even lighting | Clean backgrounds, no harsh shadows |
+| Divertido | Vibrant natural daylight | Warm golden tones, candid moments |
+| Urgente | High contrast dramatic | Bold shadows, editorial style |
+| Padrão | Natural daylight | Soft shadows, authentic moment |
+
+### Padrões de Prompt (geminiService.ts)
+O sistema gera prompts otimizados com:
+- **Estilo RAW Photo:** unprocessed, authentic documentary photography
+- **Texturas Naturais:** natural skin textures with pores and imperfections
+- **Reflexos Realistas:** realistic reflections, subtle grain
+- **Bokeh Cinematográfico:** shallow background bokeh, lens flare natural
+- **Proibições:** no text, no watermarks, no logos, no overlays
+
+### Modelos de Prompt
+1. **Auto (IA):** Gera prompt detalhado incluindo cena, pessoas, objetos, iluminação, specifications técnicas
+2. **Descrição:** Enriches o prompt do usuário com atmosfera e qualidade técnica
+3. **Fallback:** Prompt genérico com "real people in professional attire, realistic textures"
+
+## 12. Changelog
+
+### v1.6.2 (Março 2026)
+- **Qualidade HD:** Adicionado parâmetro `quality: "hd"` às chamadas DALL-E 3
+- **Prompts Fotorrealistas:** Sistema de prompts aprimorado com especificações técnicas de câmera
+- **Estilo RAW Photo:** Implementado estilo documentary photography para autenticidade
+- **Iluminação Cinematográfica:** Configurações por tom (luxury, minimal, fun, urgent)
+- **Fallback Melhorado:** Prompt genérico com pessoas reais e momentos autênticos
+- **Carrosséis:** Prompts de carrossel também aprimorados com as mesmas especificações
 
 ### v1.6.1 (Março 2026)
 - **Teste com formato 1:1:** DALL-E 3 não suporta 4:5 nativamente
