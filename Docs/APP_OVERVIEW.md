@@ -125,6 +125,13 @@ O sistema permite adicionar um terceiro campo de texto chamado CTA:
   | Badge | Texto dentro do selo |
   | Sign | Botão colorido sólido |
 
+### H. Download de Imagens (Instagram Feed 4:5)
+- **Formato de download:** 1080x1350 pixels (proporção 4:5 ideal para Instagram Feed)
+- **Redimensionamento automático:** A imagem é redimensionada mantendo a proporção original
+- **Letterbox:** Barras pretas preenchem espaços vazios quando necessário
+- **Alta qualidade:** Exportação em PNG com scale 2x
+- **Carrosséis:** Download em ZIP também aplica o formato 4:5 a todos os slides
+
 ## 5. Integração com OpenAI API (`services/geminiService.ts`)
 
 A lógica de IA está centralizada neste serviço, que se comunica via Vercel Serverless Functions para evitar problemas de CORS.
@@ -228,12 +235,32 @@ npm run preview
 - ✅ ~~Migração para Vercel~~ - Concluída
 - ✅ ~~Qualidade HD para DALL-E 3~~ - Implementado com parâmetro `quality: "hd"`
 - ✅ ~~Prompts Fotorrealistas~~ - Sistema aprimorado com especificações técnicas
+- ✅ ~~Download 4:5 para Instagram Feed~~ - Imagens redimensionadas para 1080x1350 no download
 - ⚠️ **Formato 4:5:** DALL-E 3 não suporta 4:5 nativamente. Usando 1:1 para testes.
 - **Autenticação Real:** Implementar Firebase Auth ou Supabase.
 - **Histórico Persistente:** Mover o histórico do LocalStorage para um banco de dados.
 - **Otimização de Imagens:** Comprimir imagens base64 para reduzir payload.
 
-## 11. Geração de Imagens Fotorrealistas
+## 11. Download de Imagens (Instagram Feed 4:5)
+
+O sistema redimensiona automaticamente as imagens para o formato ideal do Instagram Feed:
+
+### Especificações
+- **Resolução:** 1080x1350 pixels (proporção 4:5)
+- **Método:** Contain mode - a imagem é redimensionada mantendo a proporção original
+- **Background:** Barras pretas (letterbox) para preencher espaços vazios
+- **Aplicação:** Downloads individuais e carrosséis (ZIP)
+
+### Implementação (Generator.tsx)
+```
+Função: resizeCanvasToFeed()
+- Captura o card via html2canvas
+- Redimensiona para 1080x1350 mantendo aspect ratio
+- Centraliza a imagem com barras pretas nas bordas
+- Output em PNG de alta qualidade
+```
+
+## 12. Geração de Imagens Fotorrealistas
 
 O sistema de geração de imagens foi aprimorado para produzir resultados mais realistas e profissionais:
 
@@ -265,7 +292,12 @@ O sistema gera prompts otimizados com:
 2. **Descrição:** Enriches o prompt do usuário com atmosfera e qualidade técnica
 3. **Fallback:** Prompt genérico com "real people in professional attire, realistic textures"
 
-## 12. Changelog
+## 13. Changelog
+
+### v1.6.3 (Março 2026)
+- **Download 4:5 para Instagram Feed:** Imagens redimensionadas automaticamente para 1080x1350 ao baixar
+- **Contain Mode:** Imagem redimensionada mantendo proporção com barras pretas nas bordas
+- **Carrosséis:** Download em ZIP também aplica o redimensionamento 4:5
 
 ### v1.6.2 (Março 2026)
 - **Qualidade HD:** Adicionado parâmetro `quality: "hd"` às chamadas DALL-E 3
