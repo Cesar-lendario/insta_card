@@ -126,9 +126,10 @@ O sistema permite adicionar um terceiro campo de texto chamado CTA:
   | Sign | Botão colorido sólido |
 
 ### H. Download de Imagens (Instagram Feed 4:5)
+- **Preview:** Exibição em 1:1 (quadrado) para visualização
 - **Formato de download:** 1080x1350 pixels (proporção 4:5 ideal para Instagram Feed)
-- **Redimensionamento automático:** A imagem é redimensionada mantendo a proporção original
-- **Letterbox:** Barras pretas preenchem espaços vazios quando necessário
+- **Método de conversão:** Crop centralizado - a imagem é recortada para 4:5 sem barras pretas
+- **Margens seguras:** Logo e texto posicionados com 8% de margem das bordas
 - **Alta qualidade:** Exportação em PNG com scale 2x
 - **Carrosséis:** Download em ZIP também aplica o formato 4:5 a todos os slides
 
@@ -243,21 +244,22 @@ npm run preview
 
 ## 11. Download de Imagens (Instagram Feed 4:5)
 
-O sistema redimensiona automaticamente as imagens para o formato ideal do Instagram Feed:
+O sistema converte automaticamente as imagens para o formato ideal do Instagram Feed:
 
 ### Especificações
 - **Resolução:** 1080x1350 pixels (proporção 4:5)
-- **Método:** Contain mode - a imagem é redimensionada mantendo a proporção original
-- **Background:** Barras pretas (letterbox) para preencher espaços vazios
+- **Preview:** 1:1 (quadrado) para visualização no app
+- **Método:** Crop centralizado - a imagem é recortada para 4:5 sem barras pretas
+- **Margens seguras:** Logo (8%) e texto (8% px) posicionados internamente
 - **Aplicação:** Downloads individuais e carrosséis (ZIP)
 
 ### Implementação (Generator.tsx)
 ```
 Função: resizeCanvasToFeed()
-- Captura o card via html2canvas
-- Redimensiona para 1080x1350 mantendo aspect ratio
-- Centraliza a imagem com barras pretas nas bordas
-- Output em PNG de alta qualidade
+- Captura o card via html2canvas em 1:1
+- Calcula crop central baseado no aspect ratio 4:5
+- Recorta a imagem mantendo proporção sem barras pretas
+- Output em PNG de alta qualidade (1080x1350)
 ```
 
 ## 12. Geração de Imagens Fotorrealistas
@@ -294,9 +296,14 @@ O sistema gera prompts otimizados com:
 
 ## 13. Changelog
 
+### v1.6.4 (Março 2026)
+- **Download 4:5 para Instagram Feed:** Crop centralizado 1080x1350 sem barras pretas
+- **Preview 1:1:** Visualização em quadrado, download em 4:5
+- **Margens seguras:** Logo e texto com 8% de margem das bordas
+- **Carrosséis:** Download em ZIP também aplica o crop 4:5
+
 ### v1.6.3 (Março 2026)
 - **Download 4:5 para Instagram Feed:** Imagens redimensionadas automaticamente para 1080x1350 ao baixar
-- **Contain Mode:** Imagem redimensionada mantendo proporção com barras pretas nas bordas
 - **Carrosséis:** Download em ZIP também aplica o redimensionamento 4:5
 
 ### v1.6.2 (Março 2026)
