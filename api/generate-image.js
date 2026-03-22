@@ -27,7 +27,7 @@ export default async function handler(req, res) {
 
     const aspectRatio = format === 'story' ? '9:16' : '3:4';
 
-    const response = await fetch("https://api.x.ai/v1/image/generations", {
+    const response = await fetch("https://api.x.ai/v1/images/generations", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

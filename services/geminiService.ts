@@ -65,7 +65,7 @@ const callImageAPI = async (prompt: string, format: CardFormat = 'feed'): Promis
 
   // Se temos a API key no cliente (dev mode), chamar diretamente
   if (apiKey) {
-    const response = await fetch("https://api.x.ai/v1/image/generations", {
+    const response = await fetch("https://api.x.ai/v1/images/generations", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
