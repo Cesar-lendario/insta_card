@@ -1851,7 +1851,8 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
               className="w-full max-w-full min-w-0 rounded-xl overflow-hidden shadow-2xl bg-slate-900 group"
               style={{ 
                 position: 'relative',
-                // 9:16 = (16/9)*100% ≈ 177.78% | 4:5 = (5/4)*100% = 125% - compatível com mobile
+                // Grok API suporta 4:5 e 9:16 nativamente
+                // 4:5 = 125% | 9:16 ≈ 177.78%
                 paddingBottom: format === 'story' ? `${(16 / 9) * 100}%` : '125%',
                 height: 0,
               }}

@@ -17,6 +17,64 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
+  const apiKey = process.env.XAI_API_KEY;
+
+  if (!apiKey) {
+    return res.status(500).json({ error: 'XAI_API_KEY not configured on server' });
+  }
+
+  try {
+    const { prompt, format = 'feed' } = req.body;
+
+    // Mapear formato para aspect_ratio do Grok
+    const aspectRatio = format === 'story' ? '9:16' : '4:5';
+
+    // xAI Grok Image API
+    const response = await fetch("https://api.x.ai/v1/images/generations", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model: "grok-2-image-1212",
+        prompt: prompt,
+        n: 1,
+        aspect_ratio: aspectRatio,
+        response_format: "b64_json"
+      })
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("Grok Image API Error:", errorText);
+      throw new Error(`Grok Image API Error: ${response.status} - ${errorText}`);
+    }
+
+    const data = await response.json();
+    
+    // Verificar se há imagem na resposta (base64)
+    if (data.data && data.data.length > 0) {
+      const imageData = data.data[0];
+      if (imageData.b64_json) {
+        // Retornar como data URL (evita CORS)
+        res.status(200).json({ imageUrl: `data:image/png;base64,${imageData.b64_json}` });
+      } else {
+        throw new Error("No base64 image in response");
+      }
+    } else {
+      throw new Error("No image data returned from API");
+    }
+  } catch (error) {
+    console.error("Serverless Function Error:", error);
+    res.status(500).json({ error: error.message });
+  }
+}
+
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method Not Allowed' });
+  }
+
   const apiKey = process.env.OPENAI_API_KEY;
 
   if (!apiKey) {
@@ -24,7 +82,12 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { prompt } = req.body;
+    const { prompt, format = 'feed' } = req.body;
+
+    // API gpt-image-1 supports: 1024x1024, 1024x1536, 1536x1024
+    // Instagram: 4:5 (1080x1350) = portrait 2:3 → use 1024x1536
+    // Instagram: 9:16 (1080x1920) = 9:16 → API doesn't support, use 1024x1024 (square)
+    const imageSize = format === 'story' ? '1024x1024' : '1024x1536';
 
     // OpenAI Images API - GPT-Image (gpt-image-1)
     // Usando b64_json para evitar CORS com URLs externas
@@ -38,7 +101,7 @@ export default async function handler(req, res) {
         model: "gpt-image-1",
         prompt: prompt,
         n: 1,
-        size: "1024x1024"
+        size: imageSize
       })
     });
 

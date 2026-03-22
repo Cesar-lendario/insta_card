@@ -55,31 +55,35 @@ const callGrokAPI = async (systemPrompt: string, userPrompt: string): Promise<st
 
 /**
  * Chama a API de imagens - usa API direta em dev, serverless em produção
- * Usa OpenAI Images API (GPT-Image / gpt-image-1)
+ * Usa xAI Grok Image API (grok-2-image-1212)
  */
-const callImageAPI = async (prompt: string): Promise<string> => {
+const callImageAPI = async (prompt: string, format: CardFormat = 'feed'): Promise<string> => {
   // @ts-ignore - Vite define
-  const apiKey = typeof process !== 'undefined' && process.env?.OPENAI_API_KEY;
+  const apiKey = typeof process !== 'undefined' && process.env?.XAI_API_KEY;
   
+  // Mapear formato para aspect_ratio do Grok
+  const aspectRatio = format === 'story' ? '9:16' : '4:5';
+
   // Se temos a API key no cliente (dev mode), chamar diretamente
   if (apiKey) {
-    const response = await fetch("https://api.openai.com/v1/images/generations", {
+    const response = await fetch("https://api.x.ai/v1/images/generations", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: "gpt-image-1",
+        model: "grok-2-image-1212",
         prompt: prompt,
         n: 1,
-        size: "1024x1024"
+        aspect_ratio: aspectRatio,
+        response_format: "b64_json"
       })
     });
 
     if (!response.ok) {
       const errorText = await response.text();
-      throw new Error(`OpenAI Image API Error: ${response.status} - ${errorText}`);
+      throw new Error(`Grok Image API Error: ${response.status} - ${errorText}`);
     }
 
     const data = await response.json();
@@ -96,7 +100,7 @@ const callImageAPI = async (prompt: string): Promise<string> => {
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ prompt })
+    body: JSON.stringify({ prompt, format })
   });
 
   if (!response.ok) {
@@ -107,7 +111,7 @@ const callImageAPI = async (prompt: string): Promise<string> => {
     } catch {
       // Resposta não é JSON (ex: 404 do SPA)
       if (response.status === 404) {
-        errorMsg = "API de imagens indisponível. Execute com 'vercel dev' ou configure OPENAI_API_KEY no .env para desenvolvimento.";
+        errorMsg = "API de imagens indisponível. Execute com 'vercel dev' ou configure XAI_API_KEY no .env para desenvolvimento.";
       }
     }
     throw new Error(errorMsg);
@@ -284,11 +288,11 @@ export const generateCardImage = async (
     }
 
     // Chamar a API de Imagens xAI via Vercel
-    const imageUrl = await callImageAPI(finalPrompt);
+    const imageUrl = await callImageAPI(finalPrompt, format);
     return imageUrl;
 
   } catch (error: any) {
-    console.error("Erro ao gerar imagem (OpenAI):", error);
+    console.error("Erro ao gerar imagem (Grok):", error);
     throw error; // Propaga o erro para o usuário ver a mensagem
   }
 };
