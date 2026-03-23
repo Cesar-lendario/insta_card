@@ -619,11 +619,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
 
   const getLogoPositionClass = (card: GeneratedContent) => {
     switch(card.logoPosition) {
-      case 'top-left': return 'top-[10%] left-[10%]';
-      case 'top-right': return 'top-[10%] right-[10%]';
-      case 'bottom-left': return 'bottom-[10%] left-[10%]';
-      case 'bottom-right': return 'bottom-[10%] right-[10%]';
-      default: return 'top-[10%] left-[10%]';
+      case 'top-left': return 'top-[10%] left-[20%]';
+      case 'top-right': return 'top-[10%] right-[20%]';
+      case 'bottom-left': return 'bottom-[10%] left-[20%]';
+      case 'bottom-right': return 'bottom-[10%] right-[20%]';
+      default: return 'top-[10%] left-[20%]';
     }
   };
 
