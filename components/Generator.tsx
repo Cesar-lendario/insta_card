@@ -1924,8 +1924,10 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                 />
                 
                 {/* Logo com modo de exibição: logo-name ou logo-only */}
-                <div className="pointer-events-none">
-                  {renderTextOverlay(activeCard, activeCard?.textPosition === 'split' && splitDragEnabled ? { overlayRef: splitOverlayRef, onSplitDragStart: handleSplitDragStart, splitDragState } : undefined)}
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                  <div className="pointer-events-auto" style={{ transform: 'scale(0.85)', transformOrigin: 'center center' }}>
+                    {renderTextOverlay(activeCard, activeCard?.textPosition === 'split' && splitDragEnabled ? { overlayRef: splitOverlayRef, onSplitDragStart: handleSplitDragStart, splitDragState } : undefined)}
+                  </div>
                 </div>
                 
                 {/* Logo wrapper for 10% smaller */}
