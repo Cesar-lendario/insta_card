@@ -674,11 +674,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
 
     const textPositionClass = (() => {
       switch(card.textPosition) {
-        case 'top': return 'top-10 pt-14 px-8 items-center justify-start';
+        case 'top': return 'top-10 pt-14 px-[25%] items-center justify-start';
         case 'center': return 'top-0 h-full items-center justify-center';
-        case 'bottom': return 'bottom-0 pb-16 px-8 items-center justify-end';
-        case 'split': return 'inset-0 flex flex-col justify-between py-14 px-8';
-        default: return 'bottom-0 pb-16 px-8 items-center justify-end';
+        case 'bottom': return 'bottom-0 pb-16 px-[25%] items-center justify-end';
+        case 'split': return 'inset-0 flex flex-col justify-between py-14 px-[25%]';
+        default: return 'bottom-0 pb-16 px-[25%] items-center justify-end';
       }
     })();
 
@@ -1924,10 +1924,8 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                 />
                 
                 {/* Logo com modo de exibição: logo-name ou logo-only */}
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  <div className="pointer-events-auto" style={{ transform: 'scale(0.85)', transformOrigin: 'center center' }}>
-                    {renderTextOverlay(activeCard, activeCard?.textPosition === 'split' && splitDragEnabled ? { overlayRef: splitOverlayRef, onSplitDragStart: handleSplitDragStart, splitDragState } : undefined)}
-                  </div>
+                <div className="pointer-events-none">
+                  {renderTextOverlay(activeCard, activeCard?.textPosition === 'split' && splitDragEnabled ? { overlayRef: splitOverlayRef, onSplitDragStart: handleSplitDragStart, splitDragState } : undefined)}
                 </div>
                 
                 {/* Logo wrapper for 10% smaller */}
