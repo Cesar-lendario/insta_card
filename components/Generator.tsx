@@ -619,11 +619,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
 
   const getLogoPositionClass = (card: GeneratedContent) => {
     switch(card.logoPosition) {
-      case 'top-left': return 'top-[10%] left-[25%]';
-      case 'top-right': return 'top-[10%] right-[25%]';
-      case 'bottom-left': return 'bottom-[10%] left-[25%]';
-      case 'bottom-right': return 'bottom-[10%] right-[25%]';
-      default: return 'top-[10%] left-[25%]';
+      case 'top-left': return 'top-[4%] left-[4%]';
+      case 'top-right': return 'top-[4%] right-[4%]';
+      case 'bottom-left': return 'bottom-[4%] left-[4%]';
+      case 'bottom-right': return 'bottom-[4%] right-[4%]';
+      default: return 'top-[4%] left-[4%]';
     }
   };
 
@@ -674,11 +674,11 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
 
     const textPositionClass = (() => {
       switch(card.textPosition) {
-        case 'top': return 'top-10 pt-14 px-[25%] items-center justify-start';
-        case 'center': return 'top-0 h-full items-center justify-center';
-        case 'bottom': return 'bottom-0 pb-16 px-[25%] items-center justify-end';
-        case 'split': return 'inset-0 flex flex-col justify-between py-14 px-[25%]';
-        default: return 'bottom-0 pb-16 px-[25%] items-center justify-end';
+        case 'top': return 'top-0 pt-[8%] px-[8%] items-center justify-start';
+        case 'center': return 'top-0 h-full items-center justify-center px-[8%]';
+        case 'bottom': return 'bottom-0 pb-[8%] px-[8%] items-center justify-end';
+        case 'split': return 'inset-0 flex flex-col justify-between py-[8%] px-[8%]';
+        default: return 'bottom-0 pb-[8%] px-[8%] items-center justify-end';
       }
     })();
 
@@ -1222,7 +1222,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
             <div className={`absolute w-full pointer-events-none transition-all duration-300 ${gradientClass}`}></div>
             <div
               ref={isSplit && splitDragOptions ? splitDragOptions.overlayRef : undefined}
-              className={`absolute left-0 right-0 px-8 flex flex-col pointer-events-none z-10 transition-all duration-300 ${textPositionClass}`}
+              className={`absolute left-0 right-0 flex flex-col pointer-events-none z-10 transition-all duration-300 ${textPositionClass}`}
             >
                 {isSplit ? splitContent : textContent}
             </div>
@@ -1924,8 +1924,8 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                 />
                 
                 {/* Logo com modo de exibição: logo-name ou logo-only */}
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  <div className="pointer-events-auto" style={{ transform: 'scale(0.85)', transformOrigin: 'center center' }}>
+                <div className="absolute inset-0 pointer-events-none">
+                  <div className="pointer-events-auto absolute inset-0 w-full h-full">
                     {renderTextOverlay(activeCard, activeCard?.textPosition === 'split' && splitDragEnabled ? { overlayRef: splitOverlayRef, onSplitDragStart: handleSplitDragStart, splitDragState } : undefined)}
                   </div>
                 </div>
