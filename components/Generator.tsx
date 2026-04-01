@@ -433,13 +433,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
   const downloadSingleImage = async (filename: string) => {
     if (!cardRef.current) return;
     try {
-        // #region agent log
-        const capCard = result?.[activeSlideIndex];
-        const signEl = cardRef.current.querySelector('[data-debug-sign-box]');
-        const rect = signEl ? (signEl as HTMLElement).getBoundingClientRect() : null;
-        const compWidth = signEl ? window.getComputedStyle(signEl as Element).width : null;
-        fetch('http://127.0.0.1:7243/ingest/cd8fde45-2163-49f7-9806-f80163f0603c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'Generator.tsx:downloadSingleImage',message:'before html2canvas',data:{activeSlideIndex,capturingCardStyle:capCard?.textStyle,signBoxFound:!!signEl,signBoxWidth:rect?.width,computedWidth:compWidth},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H1_H2_H3'})}).catch(()=>{});
-        // #endregion
+        
         const originalRadius = cardRef.current.style.borderRadius;
         const hadClass = cardRef.current.classList.contains('rounded-xl');
         
@@ -635,9 +629,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
       splitDragState: { block: SplitDragBlock; startX: number; startY: number; startOffsetX: number; startOffsetY: number } | null;
     }
   ) => {
-    // #region agent log
-    fetch('http://127.0.0.1:7243/ingest/cd8fde45-2163-49f7-9806-f80163f0603c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'Generator.tsx:renderTextOverlay',message:'renderTextOverlay entry',data:{cardTextStyle:card.textStyle,cardTextPosition:card.textPosition},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H2_H4'})}).catch(()=>{});
-    // #endregion
+    
     const primaryColor = getBrandColor();
     // Calcula a cor do título: predefinidas (white, black, brand) ou cor personalizada (hex)
     // Se houver previewColor, usa ela para pré-visualização
@@ -1017,9 +1009,7 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                 alignItems: 'center',
                 justifyContent: 'center',
             };
-            // #region agent log
-            fetch('http://127.0.0.1:7243/ingest/cd8fde45-2163-49f7-9806-f80163f0603c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'Generator.tsx:sign case',message:'sign style branch',data:{signBoxClass:signBox},timestamp:Date.now(),sessionId:'debug-session',runId:'post-fix',hypothesisId:'H3_H5'})}).catch(()=>{});
-            // #endregion
+            
             const signBoxSecondary = { ...signBoxStyle, backgroundColor: profile.secondaryColor };
             const signBoxCta = { ...signBoxStyle, backgroundColor: ctaTextColor === '#fff' || ctaTextColor === 'white' ? profile.primaryColor : ctaTextColor };
             splitTitlePart = (

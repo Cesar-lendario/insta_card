@@ -1,27 +1,11 @@
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => {
-  // Load env file based on mode
-  const env = loadEnv(mode, process.cwd(), '');
-
-  return {
-    plugins: [react()],
-    define: {
-      // OpenAI API key (chat/texto e imagens) - apenas em dev para chamadas diretas; em prod usa /api
-      'process.env.OPENAI_API_KEY': JSON.stringify(mode === 'development' ? (env.OPENAI_API_KEY || '') : '')
-    },
-    build: {
-      outDir: 'dist',
-      rollupOptions: {
-        output: {
-          manualChunks: {
-            vendor: ['react', 'react-dom'],
-            utils: ['html2canvas', 'lucide-react']
-          }
-        }
-      }
-    }
-  };
+// Variáveis prefixadas com VITE_ no .env são expostas automaticamente via import.meta.env
+export default defineConfig({
+  plugins: [react()],
+  build: {
+    outDir: 'dist',
+  }
 });

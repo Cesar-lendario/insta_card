@@ -1,8 +1,7 @@
 import { BusinessProfile, GeneratedContent, CardFormat, TextStyleId } from "../types";
 
 const callOpenAIAPI = async (systemPrompt: string, userPrompt: string): Promise<string> => {
-  // @ts-ignore - Vite define
-  const apiKey = typeof process !== 'undefined' && process.env?.OPENAI_API_KEY;
+  const apiKey = import.meta.env.VITE_OPENAI_API_KEY as string | undefined;
   
   if (apiKey) {
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
@@ -50,8 +49,7 @@ const callOpenAIAPI = async (systemPrompt: string, userPrompt: string): Promise<
 };
 
 const callImageAPI = async (prompt: string, format: CardFormat = 'feed'): Promise<string> => {
-  // @ts-ignore - Vite define
-  const apiKey = typeof process !== 'undefined' && process.env?.OPENAI_API_KEY;
+  const apiKey = import.meta.env.VITE_OPENAI_API_KEY as string | undefined;
   
   // OpenAI DALL-E 3: using 1:1 (1024x1024) for testing
   const imageSize = '1024x1024';
