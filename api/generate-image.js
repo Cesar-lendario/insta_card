@@ -39,8 +39,7 @@ export default async function handler(req, res) {
         prompt: prompt,
         n: 1,
         size: imageSize,
-        quality: "hd",
-        response_format: "b64_json"
+        quality: "hd"
       })
     });
 
@@ -56,8 +55,10 @@ export default async function handler(req, res) {
       const imageData = data.data[0];
       if (imageData.b64_json) {
         res.status(200).json({ imageUrl: `data:image/png;base64,${imageData.b64_json}` });
+      } else if (imageData.url) {
+        res.status(200).json({ imageUrl: imageData.url });
       } else {
-        throw new Error("No base64 image in response");
+        throw new Error("Formato de imagem não reconhecido na resposta");
       }
     } else {
       throw new Error("No image data returned from API");
