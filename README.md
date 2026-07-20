@@ -6,7 +6,7 @@ Gerador de cards profissionais para Instagram usando IA (Google Gemini). Crie po
 
 ### Opção 1: Deploy com um clique
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/seu-usuario/instacard-generator)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Cesar-lendario/insta_card)
 
 ### Opção 2: Deploy manual via CLI
 
@@ -46,7 +46,7 @@ Após o deploy, vá em **Settings > Environment Variables** no dashboard da Verc
 
 1. **Clone o repositório:**
    ```bash
-   git clone https://github.com/seu-usuario/instacard-generator.git
+   git clone https://github.com/Cesar-lendario/insta_card.git
    cd instacard-generator
    ```
 
