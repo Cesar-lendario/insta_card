@@ -1966,6 +1966,33 @@ const Generator: React.FC<GeneratorProps> = ({ profile, generatorState, setGener
                   </>
                 )}
                 </div>
+
+                {/* Progress Bar - Skill Instagram Carousel */}
+                {result && result.length > 1 && (
+                  <div className="absolute bottom-0 left-0 right-0 z-20 flex items-center gap-2.5 px-7 py-5" style={{ paddingBottom: '20px' }}>
+                    <div className="flex-1 h-[3px] bg-white/20 rounded-full overflow-hidden">
+                      <div 
+                        className="h-full rounded-full transition-all duration-300" 
+                        style={{ 
+                          width: `${((activeSlideIndex + 1) / result.length) * 100}%`,
+                          backgroundColor: profile.primaryColor 
+                        }}
+                      />
+                    </div>
+                    <span className="text-[11px] font-medium text-white/70 whitespace-nowrap">
+                      {activeSlideIndex + 1}/{result.length}
+                    </span>
+                  </div>
+                )}
+
+                {/* Swipe Arrow - Skill Instagram Carousel */}
+                {result && result.length > 1 && activeSlideIndex < result.length - 1 && (
+                  <div className="absolute right-0 top-0 bottom-0 w-12 z-15 flex items-center justify-center pointer-events-none" style={{ background: 'linear-gradient(to right, transparent, rgba(0,0,0,0.06))' }}>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="opacity-60">
+                      <path d="M9 6l6 6-6 6" stroke="rgba(255,255,255,0.8)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  </div>
+                )}
               </div>
 
               {/* Mobile-only Download Button */}

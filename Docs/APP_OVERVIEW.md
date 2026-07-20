@@ -296,6 +296,12 @@ O sistema gera prompts otimizados com:
 
 ## 13. Changelog
 
+### v1.6.5 (Março 2026)
+- **Correção de Posicionamento e Arraste (Split):** Resolvido bug onde a altura zero do container impedia o arraste e invertia as posições Topo/Base no preview.
+- **Ajuste de Margens Seguras:** Margens de texto padronizadas em 8% para garantir que o conteúdo fique dentro da área visível do Instagram Feed (4:5).
+- **Posicionamento de Logo:** Margens de logo reduzidas para 4% nos cantos (antes 25% lateral) para evitar sobreposição com o texto principal.
+- **Otimização de Renderização:** Removido o `scale(0.85)` do wrapper global do overlay, melhorando a precisão das coordenadas de clique e arraste.
+
 ### v1.6.4 (Março 2026)
 - **Download 4:5 para Instagram Feed:** Crop centralizado 1080x1350 sem barras pretas
 - **Preview 1:1:** Visualização em quadrado, download em 4:5
