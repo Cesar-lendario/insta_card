@@ -51,8 +51,13 @@ const callOpenAIAPI = async (systemPrompt: string, userPrompt: string): Promise<
 const callImageAPI = async (prompt: string, format: CardFormat = 'feed'): Promise<string> => {
   const apiKey = import.meta.env.VITE_OPENAI_API_KEY as string | undefined;
   
-  // OpenAI DALL-E 3: using 1:1 (1024x1024) for testing
-  const imageSize = '1024x1024';
+  // gpt-image-1: suporta 1024x1024, 1024x1536, 1536x1024, auto
+  const sizeMap: Record<string, string> = {
+    feed: '1024x1024',
+    story: '1024x1536',
+    carousel: '1024x1024'
+  };
+  const imageSize = sizeMap[format] || '1024x1024';
 
   if (apiKey) {
     const response = await fetch("https://api.openai.com/v1/images/generations", {
@@ -62,12 +67,12 @@ const callImageAPI = async (prompt: string, format: CardFormat = 'feed'): Promis
         "Authorization": `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: "dall-e-3",
+        model: "gpt-image-1",
         prompt: prompt,
         n: 1,
         size: imageSize,
-        quality: "hd",
-        response_format: "b64_json"
+        quality: "high",
+        output_format: "png"
       })
     });
 
@@ -78,8 +83,12 @@ const callImageAPI = async (prompt: string, format: CardFormat = 'feed'): Promis
 
     const data = await response.json();
     
-    if (data.data && data.data.length > 0 && data.data[0].b64_json) {
-      return `data:image/png;base64,${data.data[0].b64_json}`;
+    if (data.data && data.data.length > 0) {
+      if (data.data[0].b64_json) {
+        return `data:image/png;base64,${data.data[0].b64_json}`;
+      } else if (data.data[0].url) {
+        return data.data[0].url;
+      }
     }
     throw new Error("No image data returned from API");
   }
@@ -251,30 +260,35 @@ export const generateCardImage = async (
   aiOptimizedPrompt?: string
 ): Promise<string> => {
   try {
-    // Definir estilo de iluminação e atmosfera baseado no tom
-    let atmosphere = "natural daylight, soft shadows, professional photography, authentic moment, candid shot";
+    // Estilo de fotografia profissional focado em produto/serviço
+    let photographyStyle = "professional product photography, studio lighting, clean background, sharp focus";
     const t = tone.toLowerCase();
 
-    if (t.includes('luxuoso')) atmosphere = "golden hour lighting, warm tones, cinematic bokeh, elegant atmosphere, magazine cover quality, shallow depth of field";
-    else if (t.includes('minimalista')) atmosphere = "soft diffused natural light, clean minimalist composition, white/neutral background, simple elegant framing, even lighting, no harsh shadows";
-    else if (t.includes('divertido')) atmosphere = "vibrant natural daylight, warm golden tones, energetic mood, authentic laughter, dynamic composition, lifestyle photography, candid moment";
-    else if (t.includes('urgente')) atmosphere = "high contrast dramatic lighting, bold shadows, cinematic composition, attention-grabbing, editorial photography style";
+    if (t.includes('luxuoso')) photographyStyle = "luxury product photography, elegant lighting, premium studio, shallow depth of field, bokeh background";
+    else if (t.includes('minimalista')) photographyStyle = "minimalist product photography, soft diffused light, clean white/neutral background, simple composition";
+    else if (t.includes('divertido')) photographyStyle = "lifestyle product photography, natural daylight, warm tones, energetic mood, authentic moment";
+    else if (t.includes('urgente')) photographyStyle = "high-impact product photography, dramatic lighting, bold shadows, attention-grabbing";
 
     // Sufixo de qualidade técnica para fotorrealismo
-    const qualitySuffix = "RAW photo quality, unprocessed, authentic documentary style, natural skin textures with pores and imperfections, realistic reflections, sharp focus on subject, soft background bokeh, cinematic color grading, subtle grain, lens flare natural, no text overlay, no watermarks, no logos, no text in image, no overlays";
+    const qualitySuffix = "high resolution, professional camera, crisp details, natural textures, realistic colors, no text, no watermark, no logos, no icons, no graphics, no UI elements, no overlays, RAW quality";
 
     let finalPrompt = "";
     
     if (customPrompt && !customPrompt.startsWith('manual_upload:')) {
       // Modo Descrição: usuário forneceu prompt customizado
-      finalPrompt = `${customPrompt}. Style: ${atmosphere}, ${qualitySuffix}`;
+      finalPrompt = `${customPrompt}. Style: ${photographyStyle}, ${qualitySuffix}`;
     } else if (aiOptimizedPrompt) {
       // Modo Auto: IA gerou o prompt otimizado
-      finalPrompt = `${aiOptimizedPrompt}. Style: ${atmosphere}, ${qualitySuffix}`;
+      finalPrompt = `${aiOptimizedPrompt}. Style: ${photographyStyle}, ${qualitySuffix}`;
     } else {
       // Fallback genérico
-      finalPrompt = `Professional photorealistic scene of ${topic}, ${profile.industry || 'business'} context. Authentic real-world setting with natural lighting, real people in professional attire, realistic textures and materials, candid emotional moment. Shot on professional camera with ${atmosphere}, ${qualitySuffix}`;
+      finalPrompt = `Professional product photography of ${topic}, ${profile.industry || 'business'}. Clean studio setting, professional lighting, sharp focus, high resolution. Style: ${photographyStyle}, ${qualitySuffix}`;
     }
+
+    // Log do prompt para debug
+    console.log('=== IMAGE PROMPT ===');
+    console.log(finalPrompt);
+    console.log('=====================');
 
     // Chamar a API de Imagens da OpenAI
     const imageUrl = await callImageAPI(finalPrompt, format);
@@ -316,20 +330,35 @@ TOM DE VOZ (OBRIGATÓRIO para main_caption):
 O tom selecionado é "${tone}". A legenda principal (main_caption) DEVE seguir este estilo:
 ${captionToneGuide}
 
+IMPORTANTE: O TÓPICO PRINCIPAL do post é: "${topic}"
+
+DIRETRIZES PARA IMAGENS:
+- O FOCO da imagem DEVE ser o: "${topic}" - mostre o objeto/produto/serviço específico
+- Use o headline apenas como referência, a imagem representa o "${topic}"
+- Estilo: FOTOGRAFIA REALISTA de produto/serviço profissional
+- Cena: MOSTRE O "${topic}" - objeto, produto, serviço ou pessoa fazendo algo relacionado
+- Fundo: Limpo, neutro ou ambiente real
+- Iluminação: Estúdio profissional ou luz natural suave
+- Qualidade: Foto de alta qualidade, como catálogo profissional
+- SEM texto, SEM manchete, SEM escrita, SEM watermark, SEM logos na imagem
+- SEM ícones, SEM gráficos, SEM elementos de UI
+
 INSTRUÇÕES DE RESPOSTA:
 Retorne APENAS um objeto JSON válido (sem markdown, sem \`\`\`) seguindo este esquema:
 {
-  "main_caption": "Legenda completa SEGUINDO o tom de voz. Estrutura: gancho com emoji → solução/benefício → CTA específico. NUNCA use 'Confira!' ou 'Saiba Mais' genérico. Use metáforas criativas e CTAs como 'Clique na bio', 'Garanta já'.",
+  "main_caption": "Legenda completa SEGUINDO o tom de voz. Estrutura: gancho com emoji → solução/benefício → CTA específico.",
   "hashtags": ["#tag1", "#tag2", "#tag3", "#tag4", "#tag5"],
   "slides": [
     {
       "headline": "Título do slide (Max 5 palavras)",
       "sub_headline": "Subtítulo do slide (Max 8 palavras)",
-      "image_prompt": "Descrição ULTRA DETALHADA em inglês para gerar imagem fotorrealista de qualidade profissional. OBRIGATÓRIO: cena principal com ação específica, pessoas REAIS com roupas e expressões autênticas, objetos com texturas realistas, ambiente real, iluminação cinematográfica (golden hour/natural/estúdio), hora do dia específica, atmosfera autêntica. Especificações técnicas: shot type, lens mm, depth of field, perspective. Estilo: RAW photo, unprocessed, documentary photography, natural skin textures, realistic shadows, no text, no watermarks, no logos."
+      "slide_type": "hero|problem|solution|features|details|howto|cta",
+      "components": { "pills": [], "features": [], "steps": [] },
+      "image_prompt": "FOTOGRAFIA REALISTA mostrando '${topic}'. Exemplo: se o tópico for 'promoção de óleo', mostre um frasco de óleo automotivo ou um mecânico trabalhando. Estilo: professional product photography, studio lighting, clean background or natural environment, sharp focus, high resolution, no text, no watermark, no logos, no icons, no graphics, no UI elements."
     }
   ]
 }
-O array "slides" deve ter exatamente ${slidesCount} itens.`;
+O array "slides" deve ter exatamente ${slidesCount} itens. Gere conteúdo real e específico sobre "${topic}".`;
 
   const userPrompt = `Tópico Principal: "${topic}"
 Tom de Voz: ${tone}
@@ -454,6 +483,10 @@ const generateInstaCardCarousel = async (
     textStyle: defaultTextStyle,
     logoPosition: 'top-left',
     logoDisplayMode: 'logo-name',
+    slideType: slide.slide_type || 'hero',
+    pills: slide.components?.pills || [],
+    features: slide.components?.features || [],
+    steps: slide.components?.steps || [],
   }));
 };
 

@@ -25,8 +25,13 @@ export default async function handler(req, res) {
   try {
     const { prompt, format = 'feed' } = req.body;
 
-    // OpenAI DALL-E 3: using 1:1 (1024x1024) for testing
-    const imageSize = '1024x1024';
+    // gpt-image-1: suporta 1024x1024, 1024x1536, 1536x1024, auto
+    const sizeMap = {
+      feed: '1024x1024',
+      story: '1024x1536',
+      carousel: '1024x1024'
+    };
+    const imageSize = sizeMap[format] || '1024x1024';
 
     const response = await fetch("https://api.openai.com/v1/images/generations", {
       method: "POST",
@@ -35,11 +40,12 @@ export default async function handler(req, res) {
         "Authorization": `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: "dall-e-3",
+        model: "gpt-image-1",
         prompt: prompt,
         n: 1,
         size: imageSize,
-        quality: "hd"
+        quality: "high",
+        output_format: "png"
       })
     });
 

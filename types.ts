@@ -50,6 +50,11 @@ export interface GeneratedContent {
   textStyle: TextStyleId;
   logoPosition: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
   logoDisplayMode: 'logo-name' | 'logo-only'; // Exibir logo com nome ou apenas logo
+  // Componentes visuais da skill
+  slideType?: 'hero' | 'problem' | 'solution' | 'features' | 'details' | 'howto' | 'cta';
+  pills?: string[];
+  features?: { icon: string; label: string; description: string }[];
+  steps?: { number: string; title: string; description: string }[];
 }
 
 export interface NavigationItem {
