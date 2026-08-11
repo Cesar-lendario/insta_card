@@ -30,14 +30,13 @@ O **InstaCard Generator** é uma aplicação web Full-Stack projetada para Peque
 - **Build Tool:** Vite
 - **Deploy:** Vercel
 
-## 3. Estrutura do Projeto
+### 3. Estrutura do Projeto
 
 ```
 /
 ├── api/                     # Vercel Serverless Functions
 │   ├── generate-text.js     # Proxy para API de texto (gpt-4o-mini)
-│   ├── generate-image.js    # Proxy para API de imagens (dall-e-3)
-│   └── chat.js              # API de chat auxiliar
+│   └── generate-image.js    # Proxy para API de imagens (dall-e-3)
 ├── components/              # Componentes React da UI
 │   ├── Generator.tsx        # Núcleo da aplicação: controla o fluxo de geração e preview
 │   ├── Sidebar.tsx          # Navegação lateral
@@ -75,9 +74,14 @@ O **InstaCard Generator** é uma aplicação web Full-Stack projetada para Peque
 
 ### B. Identidade Visual (`ProfileForm.tsx`)
 O app persiste um objeto `BusinessProfile` contendo:
+- Nome da empresa e ramo de atividade.
+- **Descrição/contexto do negócio** (`description`): Texto usado no System Prompt da IA para contextualizar conteúdo.
+- **Website** (`website`): URL de referência para a IA entender identidade e serviços.
+- **Slogan** (`slogan`): Frase de efeito incluída nos prompts de IA.
 - Cores da marca (Primária/Secundária).
-- Logotipo.
-- Ramo de atividade e descrição de contexto (usado no System Prompt da IA).
+- Logotipo (URL base64 ou externa).
+- **Zoom do logo** (`logoScale`): Ajuste de escala do logo dentro do círculo (1 = 100%).
+- **Modo de exibição do logo** (`logoDisplayMode`): 'logo-name' (logo + nome) ou 'logo-only' (apenas logo).
 - Estilo de texto preferido.
 
 ### C. Geração de Carrosséis
@@ -88,10 +92,12 @@ O sistema suporta a criação de carrosséis de múltiplos slides.
 
 ### D. Customização Visual
 O usuário pode alterar em tempo real no preview:
-- **Estilos de Texto:** Moderno, Varejo, Luxo, Viral, Neon, Manual, Minimalista, Selo, Aviso.
+- **Estilos de Texto:** Moderno, Varejo, Luxo, Viral, Neon, Manual, Minimalista, Selo, Aviso, **Aviso Transparente** (`signTransparent`).
 - **Posicionamento do texto:** Topo, Centro, Base e **Split** (título em cima, subtítulo e CTA embaixo).
 - **Modo Split – ajuste com o mouse:** Quando o posicionamento Split está selecionado, um botão **"Mover com mouse"** (liga/desliga) permite arrastar o título e o bloco subtítulo+CTA no card. O arraste é vertical e horizontal; as posições são salvas por card (`splitTitleOffsetX/Y`, `splitBottomOffsetX/Y`). Com o modo ligado, o overlay de download no hover fica oculto para não atrapalhar o arraste.
 - **Modo Split e estilos:** No posicionamento Split, o texto usa o mesmo estilo selecionado (Moderno, Varejo, Luxo, Viral, etc.); cada estilo define a aparência do bloco do título e do bloco subtítulo+CTA.
+- **Posicionamento do Logo:** Topo-esquerda, Topo-direita, Base-esquerda, Base-direita.
+- **Modo de exibição do Logo:** Com nome da empresa ou apenas logo.
 - **Cores Independentes:** Título, Subtítulo e CTA podem ter cores diferentes.
 - **Opções de Cor:** Branco, Preto, Cor da Marca, ou qualquer cor personalizada via paleta Material Design.
 
@@ -147,9 +153,10 @@ Frontend → Vercel Serverless Function → OpenAI API
 ```
 
 ### Funções Principais
-- **`generateCardText`:** Chama `/api/generate-text` → `gpt-4o-mini` → Retorna JSON com manchetes, legendas, hashtags e prompt de imagem.
+- **`generateCardText`:** Chama `/api/generate-text` → `gpt-4o-mini` → Retorna JSON com manchetes, legendas, hashtags, prompt de imagem e CTA.
 - **`generateCardImage`:** Chama `/api/generate-image` → `dall-e-3` → Retorna imagem em base64.
 - **`generateCards`:** Orquestrador que decide se gera um card único ou um carrossel.
+- **`regenerateTextOnly`:** Regenera apenas o texto (mane-chetes, subtítulos, CTA, legenda, hashtags) mantendo as imagens existentes. Usado pelo botão "Regenerar Texto".
 
 ### Modelos Utilizados
 | Função | Modelo | Endpoint | Formato | Qualidade |
@@ -209,9 +216,9 @@ npm run preview
 ## 9. Como Atualizar e Manter
 
 ### Adicionar novos Estilos de Texto
-1. Atualize `types.ts` (`TextStyleId`).
-2. Adicione a lógica de renderização em `components/Generator.tsx` (função `renderTextOverlay`): defina `textContent` e, para o modo Split, `splitTitlePart` e `splitBottomPart` (partes do título e subtítulo+CTA com o mesmo estilo).
-3. Adicione o botão no array `TEXT_STYLES`.
+1. Atualize `types.ts` (`TextStyleId`): adicione o novo ID ao tipo union.
+2. Adicione a lógica de renderização em `components/Generator.tsx` (função `renderTextOverlay`): defina `textContent` e, para o modo Split, `splitTitlePart` e `splitBottomPart`.
+3. Adicione o botão no array `TEXT_STYLES` com label, icon e value.
 
 ### Posicionamento e Modo Split
 - Os modos de posição do texto estão em `types.ts` em `GeneratedContent.textPosition` (`'top' | 'center' | 'bottom' | 'split'`).
@@ -225,6 +232,9 @@ npm run preview
 ### Alterar Modelos de IA
 1. Vá para `api/generate-text.js` e altere o modelo de texto.
 2. Vá para `api/generate-image.js` e altere o modelo de imagem.
+
+### Formato 'reel' (Reels Instagram)
+O tipo `CardFormat` inclui `'reel'` (9:16 vertical), embora atualmente os formatos disponíveis na UI sejam Feed, Story e Carrossel. O formato Reel está preparado para uso futuro.
 
 ### Modelos Disponíveis na OpenAI
 - **Texto:** `gpt-4o`, `gpt-4o-mini`, `gpt-4-turbo`, `gpt-3.5-turbo`

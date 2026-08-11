@@ -22,9 +22,48 @@ export const TONES = [
 ];
 
 export const FORMATS = [
-  { id: 'feed', label: 'Feed Instagram (4:5)', aspect: '4:5' },
-  { id: 'story', label: 'Story Instagram (9:16)', aspect: '9:16' },
-  { id: 'carousel', label: 'Carrossel (4:5)', aspect: '4:5' },
+  {
+    id: 'feed',
+    label: 'Feed Instagram (4:5)',
+    aspect: '4:5',
+    aspectRatio: 4 / 5,
+    resolution: { width: 1080, height: 1350 },
+    highQualityResolution: { width: 2160, height: 2700 },
+    safeZones: { top: 50, bottom: 50, left: 50, right: 50 },
+    exportSettings: {
+      colorSpace: 'sRGB' as const,
+      formats: ['PNG', 'JPG'] as const,
+      maxCompression: 0.8
+    }
+  },
+  {
+    id: 'story',
+    label: 'Story Instagram (9:16)',
+    aspect: '9:16',
+    aspectRatio: 9 / 16,
+    resolution: { width: 1080, height: 1920 },
+    safeZones: { top: 250, bottom: 250, left: 50, right: 50 },
+    exportSettings: {
+      colorSpace: 'sRGB' as const,
+      formats: ['PNG', 'JPG'] as const,
+      maxCompression: 0.8
+    }
+  },
+  {
+    id: 'carousel',
+    label: 'Carrossel (4:5)',
+    aspect: '4:5',
+    aspectRatio: 4 / 5,
+    resolution: { width: 1080, height: 1350 },
+    highQualityResolution: { width: 2160, height: 2700 },
+    safeZones: { top: 50, bottom: 50, left: 50, right: 50 },
+    exportSettings: {
+      colorSpace: 'sRGB' as const,
+      formats: ['PNG', 'JPG'] as const,
+      maxCompression: 0.8
+    },
+    note: 'Todos os cards devem manter a proporção exata de 4:5 para evitar cortes automáticos no feed'
+  },
 ];
 
 export const LANGUAGES = [
