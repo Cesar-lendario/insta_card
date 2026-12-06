@@ -40,7 +40,7 @@ export default async function handler(req, res) {
         "Authorization": `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: "gpt-image-1",
+        model: "gpt-image-2.5-sunburst",
         prompt: prompt,
         n: 1,
         size: imageSize,
